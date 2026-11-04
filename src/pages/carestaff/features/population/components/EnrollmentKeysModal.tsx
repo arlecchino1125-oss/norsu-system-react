@@ -109,7 +109,7 @@ const EnrollmentKeysModal = ({
             {/* Modal Dialog with comfortable spacing from ceiling and bottom */}
             <div className="relative z-10 bg-white rounded-3xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.28)] w-full max-w-4xl max-h-[calc(100%-2.5rem)] overflow-hidden flex flex-col border border-slate-200/90 animate-scale-in">
                 {/* Dark Purple Gradient Header Banner */}
-                <div className="bg-gradient-to-r from-[#170529] via-[#2a0b4d] to-[#170529] p-5 px-6 flex justify-between items-center text-white border-b border-purple-900/40 shrink-0">
+                <div className="bg-gradient-to-r from-[#0a192f] via-[#112a5c] to-[#0a192f] p-5 px-6 flex justify-between items-center text-white border-b border-purple-900/40 shrink-0">
                     <div>
                         <h3 className="font-extrabold text-lg sm:text-xl tracking-tight flex items-center gap-2.5 text-white">
                             <Settings size={20} className="text-purple-300" />

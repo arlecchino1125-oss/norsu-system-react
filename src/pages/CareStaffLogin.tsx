@@ -25,15 +25,15 @@ export default function CareStaffLogin() {
     } = useRoleLogin(STAFF_LOGIN_CONFIGS.careStaff);
 
     return (
-        <div className="relative flex min-h-screen w-full overflow-hidden bg-[#eef6ff] font-inter selection:bg-purple-500/30">
+        <div data-care-theme="blue" className="relative flex min-h-screen w-full overflow-hidden bg-[#eef6ff] font-inter selection:bg-blue-500/30">
             {/* Layered background accents */}
-            <div className="absolute inset-0 z-0 bg-[linear-gradient(135deg,#eef7ff_0%,#f5f0ff_52%,#eefbf7_100%)]" />
+            <div className="absolute inset-0 z-0 bg-[linear-gradient(135deg,#eef7ff_0%,#e0f2fe_52%,#eff6ff_100%)]" />
             <div
-                className="absolute inset-x-0 top-0 z-0 h-[42vh] bg-[linear-gradient(120deg,rgba(14,165,233,0.18),rgba(139,92,246,0.20),rgba(236,72,153,0.12))]"
+                className="absolute inset-x-0 top-0 z-0 h-[42vh] bg-[linear-gradient(120deg,rgba(14,165,233,0.22),rgba(37,99,235,0.22),rgba(56,189,248,0.14))]"
                 style={{ clipPath: 'polygon(0 0, 100% 0, 100% 68%, 0 100%)' }}
             />
             <div
-                className="absolute inset-x-[-8%] bottom-[-9rem] z-0 h-80 bg-[linear-gradient(95deg,rgba(255,255,255,0.78),rgba(186,230,253,0.54),rgba(221,214,254,0.62))]"
+                className="absolute inset-x-[-8%] bottom-[-9rem] z-0 h-80 bg-[linear-gradient(95deg,rgba(255,255,255,0.78),rgba(186,230,253,0.58),rgba(191,219,254,0.62))]"
                 style={{ clipPath: 'ellipse(72% 48% at 50% 48%)' }}
             />
             <div
@@ -81,7 +81,7 @@ export default function CareStaffLogin() {
                                 </div>
                             </div>
 
-                            <div className="mb-5 h-1.5 w-24 rounded-full bg-gradient-to-r from-sky-500 via-violet-500 to-fuchsia-500 shadow-lg shadow-purple-500/20 sm:mb-6" />
+                            <div className="mb-5 h-1.5 w-24 rounded-full bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 shadow-lg shadow-blue-500/20 sm:mb-6" />
 
                             <p className="max-w-xl text-base font-medium leading-7 text-slate-600 sm:text-xl sm:leading-8">
                                 Welcome back. Manage student welfare, schedule counseling services, and support our campus community in one calm, secure environment.
@@ -114,7 +114,7 @@ export default function CareStaffLogin() {
                             className="w-full max-w-[430px]"
                         >
                             <div className="relative overflow-hidden rounded-[2rem] border border-white/80 bg-white/90 p-7 shadow-[0_34px_90px_-35px_rgba(30,41,59,0.58)] backdrop-blur-3xl sm:p-9">
-                                <div className="absolute left-0 top-0 h-1.5 w-full bg-gradient-to-r from-sky-500 via-violet-500 to-fuchsia-500" />
+                                <div className="absolute left-0 top-0 h-1.5 w-full bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600" />
 
                                 <div className="mb-8 text-center">
                                     <h1 className="mb-2 text-3xl font-extrabold text-slate-900">Welcome Back</h1>
@@ -177,7 +177,7 @@ export default function CareStaffLogin() {
                                             whileTap={{ scale: 0.98 }}
                                             disabled={loading || authLoading}
                                             type="submit"
-                                            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#5b21b6] via-[#7c3aed] to-[#db2777] py-4 font-extrabold text-white shadow-[0_20px_40px_-16px_rgba(124,58,237,0.82)] transition-all hover:shadow-[0_24px_46px_-14px_rgba(124,58,237,0.9)] focus:ring-4 focus:ring-violet-500/20 disabled:cursor-not-allowed disabled:opacity-70"
+                                            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#1e3a8a] via-[#2563eb] to-[#0284c7] py-4 font-extrabold text-white shadow-[0_20px_40px_-16px_rgba(37,99,235,0.82)] transition-all hover:shadow-[0_24px_46px_-14px_rgba(37,99,235,0.9)] focus:ring-4 focus:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-70"
                                         >
                                             {loading ? (
                                                 <><div className="h-5 w-5 rounded-full border-2 border-white/30 border-t-white animate-spin" /> Authenticating...</>

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import CareStaffSupportPage from './CareStaffSupportPage';
 import { SUPPORT_STATUS } from '../../../../../utils/workflow';
@@ -98,5 +98,26 @@ describe('CareStaffSupportPage', () => {
 
         expect(screen.getByText('No requests found')).toBeInTheDocument();
         expect(screen.getByText('No records currently match this filter.')).toBeInTheDocument();
+    });
+
+    it('supports mobile pipeline summary toggle and quick search filtering', () => {
+        render(<CareStaffSupportPage />);
+
+        // Mobile pipeline summary drawer starts minimized
+        const summaryToggle = screen.getByRole('button', { name: 'Toggle support pipeline summary' });
+        expect(summaryToggle).toHaveAttribute('aria-expanded', 'false');
+
+        fireEvent.click(summaryToggle);
+        expect(summaryToggle).toHaveAttribute('aria-expanded', 'true');
+        expect(screen.getByText('In College')).toBeInTheDocument();
+
+        // Mobile search filters support requests by name/ID/category
+        const searchInput = screen.getByLabelText('Search support requests');
+        fireEvent.change(searchInput, { target: { value: 'unmatched query' } });
+        expect(screen.getByText('No requests found')).toBeInTheDocument();
+
+        // Clear search restores the request card
+        fireEvent.click(screen.getAllByRole('button', { name: 'Clear search' })[0]);
+        expect(screen.getByText('Junemi Gelacio')).toBeInTheDocument();
     });
 });

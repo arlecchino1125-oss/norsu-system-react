@@ -254,33 +254,33 @@ export default function CounselingEvaluationsList({
     return (
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
             {/* Toolbar */}
-            <div className="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="relative min-w-[240px]">
+            <div className="flex flex-col gap-2 sm:gap-3 border-b border-slate-100 p-2.5 sm:p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="relative min-w-0 sm:min-w-[240px]">
                     <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                     <input
                         type="text"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                         placeholder="Filter student or ID..."
-                        className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2 pl-9 pr-3 text-xs focus:border-purple-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-purple-200 transition"
+                        className="w-full rounded-lg sm:rounded-xl border border-slate-200 bg-slate-50/70 py-1.5 sm:py-2 pl-9 pr-3 text-xs focus:border-purple-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-purple-200 transition"
                     />
                 </div>
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2 sm:gap-2.5">
                     {!readOnly && onManageForm && (
                         <button
                             type="button"
                             onClick={onManageForm}
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 transition"
+                            className="inline-flex flex-1 sm:flex-initial justify-center items-center gap-1.5 rounded-lg sm:rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-[11px] sm:text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 transition"
                         >
-                            <FileText size={14} className="text-purple-600" />
-                            <span>{hasForm ? 'Manage Evaluation Form' : 'Build Evaluation Form'}</span>
+                            <FileText size={14} className="text-purple-600 shrink-0" />
+                            <span className="truncate">{hasForm ? 'Manage Evaluation Form' : 'Build Evaluation Form'}</span>
                         </button>
                     )}
                     {evaluations.length > 0 && (
                         <div className="relative shrink-0" ref={exportMenuRef}>
                             <button
                                 type="button"
-                                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 transition disabled:opacity-50"
+                                className="inline-flex items-center gap-1.5 rounded-lg sm:rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-[11px] sm:text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 transition disabled:opacity-50"
                                 disabled={Boolean(exportingType)}
                                 onClick={() => setExportMenuOpen((prev) => !prev)}
                             >
@@ -370,19 +370,19 @@ export default function CounselingEvaluationsList({
                                     <button
                                         type="button"
                                         onClick={() => toggle(key)}
-                                        className="flex w-full items-center gap-3.5 px-5 py-3.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
+                                        className="flex w-full items-center gap-2.5 sm:gap-3.5 px-3 py-2.5 sm:px-5 sm:py-3.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
                                     >
-                                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-purple-100 text-sm font-black text-purple-700">
+                                        <span className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full bg-purple-100 text-xs sm:text-sm font-black text-purple-700">
                                             {String(first?.student_name || 'S').charAt(0).toUpperCase()}
                                         </span>
                                         <span className="min-w-0 flex-1 overflow-hidden">
-                                            <span className="block truncate text-sm font-bold text-slate-900">
+                                            <span className="block truncate text-xs sm:text-sm font-bold text-slate-900">
                                                 {toTitleCase(first?.student_name, 'Student')}
                                             </span>
-                                            <span className="block truncate text-xs text-slate-400 mt-0.5">
+                                            <span className="block truncate text-[11px] sm:text-xs text-slate-400 mt-0.5">
                                                 {first?.student_id} · {first?.department || 'Department'} {first?.course ? `· ${first.course}` : ''}
                                             </span>
-                                            <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                                            <span className="mt-1 sm:mt-1.5 flex flex-wrap items-center gap-1 sm:gap-1.5">
                                                 <span className="inline-flex items-center rounded-lg border border-pink-200 bg-pink-50 px-2 py-0.5 text-[10px] font-semibold text-pink-700">
                                                     {first?.sex || 'Sex —'}
                                                 </span>
@@ -393,14 +393,14 @@ export default function CounselingEvaluationsList({
                                                 )}
                                             </span>
                                         </span>
-                                        <span className="flex shrink-0 items-center gap-2">
+                                        <span className="flex shrink-0 items-center gap-1.5 sm:gap-2">
                                             {openCount > 0 && (
-                                                <span className="text-xs font-bold text-amber-600">
+                                                <span className="text-[11px] sm:text-xs font-bold text-amber-600">
                                                     {openCount} open
                                                 </span>
                                             )}
                                             {linkedCount > 0 && openCount === 0 && (
-                                                <span className="text-xs font-bold text-emerald-600">
+                                                <span className="text-[11px] sm:text-xs font-bold text-emerald-600">
                                                     {linkedCount} linked
                                                 </span>
                                             )}
@@ -411,19 +411,19 @@ export default function CounselingEvaluationsList({
                                     </button>
 
                                     {isExpanded && (
-                                        <div className="border-t border-slate-100 bg-slate-50/50 p-3.5 pl-14 space-y-2">
+                                        <div className="border-t border-slate-100 bg-slate-50/50 p-2.5 sm:p-3.5 sm:pl-14 space-y-2">
                                             {responses.map((resp) => {
                                                 const isLinked = resp.counseling_request_id != null;
                                                 const isDownloadingThis = downloadingSingleId === resp.id;
                                                 return (
                                                     <div
                                                         key={resp.id}
-                                                        className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs transition hover:border-purple-200"
+                                                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 rounded-xl sm:rounded-2xl border border-slate-200/80 bg-white p-2.5 sm:p-3.5 shadow-2xs transition hover:border-purple-200"
                                                     >
                                                         <div className="min-w-0">
-                                                            <div className="flex items-center gap-2">
+                                                            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                                                                 <SourceBadge linked={isLinked} />
-                                                                <span className="text-xs font-semibold text-slate-500">
+                                                                <span className="text-[11px] sm:text-xs font-semibold text-slate-500">
                                                                     Submitted {formatDateTime(resp.submitted_at)}
                                                                 </span>
                                                             </div>
@@ -433,12 +433,12 @@ export default function CounselingEvaluationsList({
                                                                 </p>
                                                             )}
                                                         </div>
-                                                        <div className="flex items-center gap-2 shrink-0">
+                                                        <div className="flex items-center justify-end gap-2 shrink-0">
                                                             <button
                                                                 type="button"
                                                                 disabled={isDownloadingThis}
                                                                 onClick={() => handleDownloadSinglePdf(resp)}
-                                                                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-purple-700 transition"
+                                                                className="inline-flex items-center gap-1 rounded-lg sm:rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-[11px] sm:text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-purple-700 transition"
                                                             >
                                                                 {isDownloadingThis ? (
                                                                     <Loader2 size={13} className="animate-spin text-purple-600" />
@@ -452,7 +452,7 @@ export default function CounselingEvaluationsList({
                                                                 size="sm"
                                                                 onClick={() => setSelectedResponse(resp)}
                                                                 leftIcon={<Eye size={13} />}
-                                                                className="rounded-xl border border-slate-200 bg-white text-xs font-semibold px-2.5 py-1 text-slate-700 hover:bg-slate-50"
+                                                                className="rounded-lg sm:rounded-xl border border-slate-200 bg-white text-[11px] sm:text-xs font-semibold px-2.5 py-1 text-slate-700 hover:bg-slate-50"
                                                             >
                                                                 View Answers
                                                             </Button>

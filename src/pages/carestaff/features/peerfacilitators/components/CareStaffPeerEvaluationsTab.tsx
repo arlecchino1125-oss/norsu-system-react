@@ -17,6 +17,7 @@ import {
 import { supabase } from '../../../../../lib/supabase';
 import PaginationControls from '../../../../../components/PaginationControls';
 import { formatDate, toTitleCase } from '../../../../../utils/formatters';
+import { abbreviateCourseName } from '../../population/utils';
 import {
     exportPeerEventEvaluationExcel,
     exportPeerEventEvaluationPdf
@@ -376,7 +377,8 @@ export default function CareStaffPeerEvaluationsTab({
                     <div>
                         <dt className="font-bold text-slate-400 uppercase tracking-wider text-[10px]">Course</dt>
                         <dd className="font-bold text-slate-900 mt-0.5 truncate" title={viewingStudent.course}>
-                            {viewingStudent.course || '—'}
+                            <span className="md:hidden">{viewingStudent.course ? abbreviateCourseName(viewingStudent.course) : '—'}</span>
+                            <span className="hidden md:inline">{viewingStudent.course || '—'}</span>
                         </dd>
                     </div>
                     <div>
@@ -587,11 +589,11 @@ export default function CareStaffPeerEvaluationsTab({
                         {/* Paginated Table matching Analytics Page */}
                         <div
                             ref={tableRef}
-                            className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex-1 flex flex-col min-h-0"
+                            className="bg-white rounded-xl md:rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex-1 flex flex-col min-h-0"
                         >
                             <div className="flex-1 overflow-y-auto custom-scrollbar min-h-0">
-                                <table className="w-full text-left text-xs border-collapse">
-                                    <thead className="bg-slate-50 border-b border-slate-200 sticky top-0 z-10">
+                                <table role="table" className="w-full text-left text-xs border-collapse max-md:block">
+                                    <thead className="max-md:hidden bg-slate-50 border-b border-slate-200 sticky top-0 z-10">
                                         <tr>
                                             <th scope="col" className="p-0">
                                                 <button
@@ -627,10 +629,10 @@ export default function CareStaffPeerEvaluationsTab({
                                             </th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-slate-100">
+                                    <tbody className="max-md:block max-md:p-2 max-md:space-y-2 md:divide-y md:divide-slate-100">
                                         {isLoadingDetails ? (
-                                            <tr>
-                                                <td colSpan={4} className="px-6 py-16 text-center text-slate-400 font-medium">
+                                            <tr className="max-md:block">
+                                                <td colSpan={4} className="max-md:block px-6 py-16 text-center text-slate-400 font-medium">
                                                     Loading evaluation responses...
                                                 </td>
                                             </tr>
@@ -638,9 +640,9 @@ export default function CareStaffPeerEvaluationsTab({
                                             <tr
                                                 key={sub.id}
                                                 onClick={() => setViewingStudent(sub)}
-                                                className="cursor-pointer group transition-colors hover:bg-purple-50/40"
+                                                className="max-md:block max-md:relative max-md:rounded-xl max-md:border max-md:border-slate-200/85 max-md:bg-white max-md:p-3 max-md:shadow-2xs cursor-pointer group transition-colors hover:bg-purple-50/40"
                                             >
-                                                <td className="px-6 py-4">
+                                                <td className="max-md:block max-md:p-0 px-6 py-4">
                                                     <div className="font-bold text-slate-900 group-hover:text-purple-700 transition-colors">
                                                         {sub.student_name}
                                                     </div>
@@ -658,23 +660,24 @@ export default function CareStaffPeerEvaluationsTab({
                                                         )}
                                                     </div>
                                                 </td>
-                                                <td className="max-w-[20rem] px-6 py-4">
-                                                    <div className="font-medium text-slate-800 truncate" title={sub.course || undefined}>
-                                                        {sub.course || 'Unknown Course'}
+                                                <td className="max-md:block max-md:mt-1.5 max-md:rounded-lg max-md:bg-slate-50/90 max-md:border max-md:border-slate-100 max-md:px-2.5 max-md:py-1 max-w-[20rem] max-md:max-w-none px-6 py-4">
+                                                    <div className="font-medium text-slate-800 md:truncate" title={sub.course || undefined}>
+                                                        <span className="md:hidden">{sub.course ? abbreviateCourseName(sub.course) : 'Unknown Course'}</span>
+                                                        <span className="hidden md:inline">{sub.course || 'Unknown Course'}</span>
                                                     </div>
                                                     <div className="text-[10.5px] font-bold text-purple-700 mt-0.5 uppercase tracking-wider">
                                                         {sub.year_level || 'YEAR NOT SET'}
                                                     </div>
                                                 </td>
-                                                <td className="whitespace-nowrap px-6 py-4">
-                                                    <div className="font-semibold text-slate-800">
+                                                <td className="max-md:inline-block max-md:p-0 max-md:mt-2 whitespace-nowrap px-6 py-4">
+                                                    <div className="font-semibold text-slate-800 max-md:inline">
                                                         {new Date(sub.submitted_at).toLocaleDateString()}
                                                     </div>
-                                                    <div className="text-[11px] text-slate-400 mt-0.5 font-medium">
+                                                    <div className="text-[11px] text-slate-400 mt-0.5 font-medium max-md:inline max-md:ml-1.5">
                                                         {new Date(sub.submitted_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                                     </div>
                                                 </td>
-                                                <td className="px-6 py-4 text-right">
+                                                <td className="max-md:inline-block max-md:float-right max-md:p-0 max-md:mt-2 px-6 py-4 text-right">
                                                     <span className="inline-flex items-center gap-1 text-purple-600 font-bold text-xs group-hover:underline">
                                                         View answers <span aria-hidden="true">&rarr;</span>
                                                     </span>
@@ -682,8 +685,8 @@ export default function CareStaffPeerEvaluationsTab({
                                             </tr>
                                         ))}
                                         {!isLoadingDetails && filteredRespondents.length === 0 && (
-                                            <tr>
-                                                <td colSpan={4} className="px-6 py-16 text-center text-slate-400 font-medium">
+                                            <tr className="max-md:block">
+                                                <td colSpan={4} className="max-md:block px-6 py-16 text-center text-slate-400 font-medium">
                                                     No peer responses found matching your search or filters.
                                                 </td>
                                             </tr>
@@ -693,7 +696,7 @@ export default function CareStaffPeerEvaluationsTab({
                             </div>
 
                             {filteredRespondents.length > 0 && (
-                                <div className="border-t border-slate-100 p-2 shrink-0 bg-white">
+                                <div className="border-t border-slate-100 p-2 max-md:pr-14 shrink-0 bg-white">
                                     <PaginationControls
                                         page={currentPage}
                                         pageSize={RESPONDENTS_PER_PAGE}

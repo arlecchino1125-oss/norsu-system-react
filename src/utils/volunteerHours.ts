@@ -5,15 +5,23 @@ export interface VolunteerSession {
     time_out?: string | null;
 }
 
-/** Hours for one session; 0 while it is still open. */
-export const sessionHours = (session: VolunteerSession): number => {
+/**
+ * A session whose shift has not ended yet. Since the one-tap flow, time_out is
+ * the scheduled shift end, so it can sit in the future; legacy rows may be null.
+ */
+export const isSessionRunning = (session: VolunteerSession, now: number = Date.now()): boolean =>
+    !session.time_out || new Date(session.time_out).getTime() > now;
+
+/** Hours for one session; a running shift counts only the time served so far. */
+export const sessionHours = (session: VolunteerSession, now: number = Date.now()): number => {
     if (!session.time_out) return 0;
-    const ms = new Date(session.time_out).getTime() - new Date(session.time_in).getTime();
+    const end = Math.min(new Date(session.time_out).getTime(), now);
+    const ms = end - new Date(session.time_in).getTime();
     return ms > 0 ? ms / 3600000 : 0;
 };
 
-export const totalHours = (sessions: VolunteerSession[]): number =>
-    sessions.reduce((sum, session) => sum + sessionHours(session), 0);
+export const totalHours = (sessions: VolunteerSession[], now: number = Date.now()): number =>
+    sessions.reduce((sum, session) => sum + sessionHours(session, now), 0);
 
 /** "2h 30m" — hours read better than a 2.5 decimal on a timesheet. */
 export const formatHours = (hours: number): string => {
@@ -36,14 +44,17 @@ export const sessionDate = (timestamp: string): string => {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
-/** Calculates auto time-out for a volunteer session: 12:30 PM for morning, 5:30 PM for afternoon. */
+/**
+ * End of the shift a time-in belongs to: 12:00 PM for morning, 5:00 PM for afternoon.
+ * Mirrors public.peer_shift_end(), which stamps time_out at time-in.
+ */
 export const getVolunteerAutoTimeoutAt = (timeIn: string): Date => {
     const d = new Date(timeIn);
     const timeout = new Date(d);
     if (d.getHours() < 12) {
-        timeout.setHours(12, 30, 0, 0);
+        timeout.setHours(12, 0, 0, 0);
     } else {
-        timeout.setHours(17, 30, 0, 0);
+        timeout.setHours(17, 0, 0, 0);
     }
     return timeout;
 };

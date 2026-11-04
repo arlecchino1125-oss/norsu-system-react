@@ -42,7 +42,7 @@ const PopulationHeader = ({
             initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35, ease: 'easeOut' }}
-            className="bg-gradient-to-r from-[#170529] via-[#2a0b4d] to-[#170529] rounded-xl md:rounded-3xl px-3 py-2.5 sm:p-5 md:p-6 text-white shadow-md border border-purple-900/40 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2 md:gap-4 shrink-0"
+            className="bg-gradient-to-r from-[#0a192f] via-[#112a5c] to-[#0a192f] rounded-xl md:rounded-3xl px-3 py-2.5 sm:p-5 md:p-6 text-white shadow-md border border-purple-900/40 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2 md:gap-4 shrink-0"
         >
             <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
@@ -135,7 +135,7 @@ const PopulationHeader = ({
                         <button
                             type="button"
                             onClick={() => setShowEnrollmentModal(true)}
-                            className="inline-flex items-center justify-center gap-1 min-h-8 px-1.5 py-1.5 rounded-lg bg-[#8B5CF6] hover:bg-[#7C3AED] border border-purple-400/80 text-white text-[10.5px] sm:text-xs font-bold shadow-sm transition-all duration-200"
+                            className="inline-flex items-center justify-center gap-1 min-h-8 px-1.5 py-1.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] border border-purple-400/80 text-white text-[10.5px] sm:text-xs font-bold shadow-sm transition-all duration-200"
                         >
                             <Settings size={12} className="shrink-0" />
                             <span>Settings</span>
@@ -188,7 +188,7 @@ const PopulationHeader = ({
                 <button
                     type="button"
                     onClick={() => setShowEnrollmentModal(true)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#8B5CF6] hover:bg-[#7C3AED] border border-purple-400/80 text-white text-xs font-bold shadow-sm transition-all duration-200 hover:shadow-md hover:shadow-purple-500/20"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] border border-purple-400/80 text-white text-xs font-bold shadow-sm transition-all duration-200 hover:shadow-md hover:shadow-purple-500/20"
                 >
                     <Settings size={14} />
                     <span>System Settings</span>
@@ -604,7 +604,7 @@ const FilterDrawer = ({
                                                     );
                                                 }}
                                                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${isSelected
-                                                    ? 'bg-[#8B5CF6] text-white shadow-2xs border border-purple-500'
+                                                    ? 'bg-[#2563EB] text-white shadow-2xs border border-purple-500'
                                                     : 'bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100 hover:text-slate-800'
                                                     }`}
                                             >
@@ -1423,7 +1423,7 @@ const CareStaffPopulationPage = ({ functions, pendingProfileId, onProfileOpened,
                         className="absolute inset-0 bg-transparent focus:outline-none cursor-default"
                     />
                     <div className="relative z-10 bg-white rounded-3xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.28)] w-full max-w-md overflow-hidden border border-slate-200/90 animate-scale-in">
-                        <div className="bg-gradient-to-r from-[#170529] via-[#2a0b4d] to-[#170529] p-5 px-6 flex justify-between items-center text-white border-b border-purple-900/40">
+                        <div className="bg-gradient-to-r from-[#0a192f] via-[#112a5c] to-[#0a192f] p-5 px-6 flex justify-between items-center text-white border-b border-purple-900/40">
                             <div>
                                 <h3 className="font-extrabold text-base text-white">Archive Student</h3>
                                 <p className="text-purple-200/80 text-xs mt-0.5">Move student to archived storage.</p>

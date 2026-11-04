@@ -26,20 +26,20 @@ export const ClockDisplay = () => {
             <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl px-8 py-6 min-w-[260px]">
                 <div className="flex items-baseline justify-center gap-1 mb-3">
                     <span className="text-5xl md:text-6xl font-extrabold tracking-tight tabular-nums">{h}</span>
-                    <span className="text-5xl md:text-6xl font-light text-purple-300 animate-pulse">:</span>
+                    <span className="text-5xl md:text-6xl font-light text-sky-300 animate-pulse">:</span>
                     <span className="text-5xl md:text-6xl font-extrabold tracking-tight tabular-nums">{m}</span>
-                    <span className="text-5xl md:text-6xl font-light text-purple-300 animate-pulse">:</span>
-                    <span className="text-4xl md:text-5xl font-bold tracking-tight tabular-nums text-purple-300">{s}</span>
-                    <span className="text-lg font-bold text-purple-400 ml-2 self-start mt-2">{ampm}</span>
+                    <span className="text-5xl md:text-6xl font-light text-sky-300 animate-pulse">:</span>
+                    <span className="text-4xl md:text-5xl font-bold tracking-tight tabular-nums text-sky-300">{s}</span>
+                    <span className="text-lg font-bold text-sky-400 ml-2 self-start mt-2">{ampm}</span>
                 </div>
-                <p className="text-purple-300/70 text-sm font-medium">{dateString}</p>
+                <p className="text-sky-200/75 text-sm font-medium">{dateString}</p>
             </div>
-            <div className="absolute inset-0 bg-purple-500/10 blur-2xl rounded-3xl -z-10" />
+            <div className="absolute inset-0 bg-blue-500/15 blur-2xl rounded-3xl -z-10" />
         </div>
     );
 };
 
 export const GreetingText = () => {
     const { greeting } = useLiveClock();
-    return <p className="text-purple-300/80 text-sm font-medium tracking-wide uppercase mb-2 animate-fade-in-up">{greeting}</p>;
+    return <p className="text-sky-300/80 text-sm font-medium tracking-wide uppercase mb-2 animate-fade-in-up">{greeting}</p>;
 };

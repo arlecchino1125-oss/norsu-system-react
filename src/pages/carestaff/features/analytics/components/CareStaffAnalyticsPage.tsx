@@ -1581,7 +1581,7 @@ const AnalyticsHeader = ({
     }, []);
 
     return (
-        <div className="bg-gradient-to-r from-[#170529] via-[#2a0b4d] to-[#170529] rounded-xl md:rounded-3xl p-2 sm:p-5 md:p-6 text-white shadow-md border border-purple-900/40 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-1.5 sm:gap-3.5 md:gap-4 shrink-0">
+        <div className="bg-gradient-to-r from-[#0a192f] via-[#112a5c] to-[#0a192f] rounded-xl md:rounded-3xl p-2 sm:p-5 md:p-6 text-white shadow-md border border-purple-900/40 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-1.5 sm:gap-3.5 md:gap-4 shrink-0">
             {/* Title & Subtitle + Mobile Hide Button */}
             <div className="flex items-start justify-between gap-2">
                 <div>
@@ -1685,7 +1685,7 @@ const AnalyticsHeader = ({
                                 aria-label="Analytics form"
                                 value={selectedFormId || ''}
                                 onChange={e => onFormSelect(Number(e.target.value))}
-                                className="appearance-none pl-3 pr-7 py-1.5 rounded-lg bg-[#9333EA] hover:bg-[#7C3AED] border border-purple-400/80 text-white text-[10.5px] font-bold shadow-sm transition-all duration-200 hover:shadow-md hover:shadow-purple-500/20 cursor-pointer w-full truncate uppercase text-center"
+                                className="appearance-none pl-3 pr-7 py-1.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] border border-purple-400/80 text-white text-[10.5px] font-bold shadow-sm transition-all duration-200 hover:shadow-md hover:shadow-purple-500/20 cursor-pointer w-full truncate uppercase text-center"
                             >
                                 {forms.map((f: any) => (
                                     <option key={f.id} value={f.id} className="bg-slate-900 text-white">{f.title}</option>
@@ -1758,7 +1758,7 @@ const AnalyticsHeader = ({
                         aria-label="Analytics form"
                         value={selectedFormId || ''}
                         onChange={e => onFormSelect(Number(e.target.value))}
-                        className="appearance-none pl-4 pr-9 py-2 rounded-xl bg-[#8B5CF6] hover:bg-[#7C3AED] border border-purple-400/80 text-white text-xs font-bold shadow-sm transition-all duration-200 hover:shadow-md hover:shadow-purple-500/20 cursor-pointer w-full truncate uppercase"
+                        className="appearance-none pl-4 pr-9 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] border border-purple-400/80 text-white text-xs font-bold shadow-sm transition-all duration-200 hover:shadow-md hover:shadow-purple-500/20 cursor-pointer w-full truncate uppercase"
                     >
                         {forms.map((f: any) => (
                             <option key={f.id} value={f.id} className="bg-slate-900 text-white">{f.title}</option>

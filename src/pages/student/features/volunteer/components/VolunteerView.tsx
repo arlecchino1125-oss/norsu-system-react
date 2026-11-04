@@ -129,7 +129,7 @@ export default function VolunteerView({
                         {[personalInfo.firstName, personalInfo.lastName].filter(Boolean).join(' ') || 'CARE Peer Facilitator'}
                     </h2>
                     <p className="mt-1 max-w-xl text-sm font-semibold leading-6 text-slate-500">
-                        You are an active CARE Peer Facilitator. Time in and out below whenever you dedicate your time as a peer facilitator, and your hours are recorded for the CARE Office.
+                        You are an active CARE Peer Facilitator. Tap Time In once when you start a shift; it closes automatically at 12:00 PM (morning) or 5:00 PM (afternoon), and your hours are recorded for the CARE Office.
                     </p>
                 </section>
 

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../../../../../lib/supabase';
 import { Button } from '../../../../../components/ui/Button';
-import { formatHours, sessionHours, totalHours } from '../../../../../utils/volunteerHours';
+import { formatHours, isSessionRunning, sessionHours, totalHours } from '../../../../../utils/volunteerHours';
 
 const COLUMNS = 'id, student_id, time_in, time_out';
 
@@ -18,7 +18,6 @@ export default function VolunteerTimeLog({ studentId, showToast, timeInEnabled =
     const { data: sessions = [], isLoading, isError, refetch } = useQuery({
         queryKey: ['student-facilitator-hours', studentId],
         queryFn: async () => {
-            await (supabase.rpc as any)('auto_timeout_records');
             const { data, error } = await supabase
                 .from('peer_facilitator_attendance')
                 .select(COLUMNS)
@@ -30,36 +29,21 @@ export default function VolunteerTimeLog({ studentId, showToast, timeInEnabled =
     });
 
     const fetchSessions = () => refetch();
-    const openSession = sessions.find((session) => !session.time_out);
+    // One tap per shift: the server stamps time_out with the shift end (12 PM / 5 PM),
+    // so "running" just means that end is still ahead of us.
+    const openSession = sessions.find((session) => isSessionRunning(session));
 
     const handleTimeIn = async () => {
-        // ponytail: the partial unique index rejects a second open session, so no pre-check here.
+        // The stamp trigger enforces the 7 AM - 5 PM window and one time-in per shift.
         const { error } = await supabase
             .from('peer_facilitator_attendance')
             .insert([{ student_id: studentId }]);
         if (error) {
-            showToast?.(error.code === '23505'
-                ? 'You are already timed in. Time out first.'
-                : error.code === 'P0001' ? error.message
-                : 'Unable to time in. Please try again.', 'error');
+            showToast?.(error.code === 'P0001' ? error.message : 'Unable to time in. Please try again.', 'error');
             await fetchSessions();
             return;
         }
-        showToast?.('Timed in. Your volunteer hours are now running.');
-        await fetchSessions();
-    };
-
-    const handleTimeOut = async () => {
-        if (!openSession) return;
-        const { error } = await supabase
-            .from('peer_facilitator_attendance')
-            .update({ time_out: new Date().toISOString() })
-            .eq('id', openSession.id);
-        if (error) {
-            showToast?.(error.code === 'P0001' ? error.message : 'Unable to time out. Please try again.', 'error');
-            return;
-        }
-        showToast?.('Timed out. Thank you for volunteering.');
+        showToast?.('Timed in. Your shift closes automatically, no need to time out.');
         await fetchSessions();
     };
 
@@ -73,9 +57,17 @@ export default function VolunteerTimeLog({ studentId, showToast, timeInEnabled =
                         Total logged: {formatHours(totalHours(sessions))}
                         {openSession ? ` · Timed in at ${formatClock(openSession.time_in)}` : ''}
                     </p>
+                    <p className="mt-0.5 text-[11px] font-medium text-slate-400">
+                        Tap once per shift. Morning ends 12:00 PM, afternoon ends 5:00 PM.
+                    </p>
                 </div>
                 {openSession ? (
-                    <Button variant="danger" onClick={handleTimeOut} className="shrink-0">Time Out</Button>
+                    <div className="shrink-0 rounded-xl border border-emerald-100 bg-emerald-50 px-3 py-2 text-center">
+                        <p className="text-[11px] font-black uppercase tracking-[0.12em] text-emerald-600">On duty</p>
+                        <p className="text-[11px] font-semibold text-emerald-700">
+                            {openSession.time_out ? `Until ${formatClock(openSession.time_out)}` : 'Shift in progress'}
+                        </p>
+                    </div>
                 ) : timeInEnabled ? (
                     <Button variant="primary" onClick={handleTimeIn} className="shrink-0">Time In</Button>
                 ) : (
@@ -108,6 +100,7 @@ export default function VolunteerTimeLog({ studentId, showToast, timeInEnabled =
                                 </span>
                                 <span className="text-[11px] font-semibold text-slate-500">
                                     {formatClock(session.time_in)} – {session.time_out ? formatClock(session.time_out) : 'ongoing'}
+                                    {isSessionRunning(session) ? ' (on duty)' : ''}
                                 </span>
                                 <span className="text-[11px] font-black text-slate-900">
                                     {session.time_out ? formatHours(sessionHours(session)) : '—'}

@@ -456,7 +456,8 @@ export interface PublicPeerAttendanceData {
     peer_year: string;
     time_in_enabled: boolean;
     school_year: string;
-    open_session: { id: number; time_in: string } | null;
+    /** The shift currently running; time_out is its scheduled end (12 PM / 5 PM). */
+    open_session: { id: number; time_in: string; time_out?: string | null } | null;
     sessions: Array<{
         id: number;
         student_id: string;
@@ -475,14 +476,6 @@ export const getPublicPeerAttendance = async (studentId: string): Promise<Public
 
 export const submitPublicPeerTimeIn = async (studentId: string) => {
     const { data, error } = await rpc('public_peer_time_in', {
-        p_student_id: studentId.trim()
-    });
-    if (error) throw error;
-    return unwrap(data);
-};
-
-export const submitPublicPeerTimeOut = async (studentId: string) => {
-    const { data, error } = await rpc('public_peer_time_out', {
         p_student_id: studentId.trim()
     });
     if (error) throw error;
@@ -603,8 +596,4 @@ export const getPublicPeerEvents = async (studentId: string): Promise<PublicPeer
     });
     if (error) throw error;
     return (data || []) as PublicPeerEvent[];
-};
-
-export const autoTimeoutRecords = async (): Promise<void> => {
-    await rpc('auto_timeout_records');
 };

@@ -205,5 +205,16 @@ describe('StaffCalendarPage', () => {
 
         await user.click(resetBtn);
         expect(screen.getByText('Juan Dela Cruz')).toBeInTheDocument();
+
+        // Mobile quick search input filtering
+        const searchInput = screen.getByLabelText('Search calendar items');
+        await user.type(searchInput, 'Room 301');
+        expect(screen.getByText('Maria Santos')).toBeInTheDocument();
+        expect(screen.queryByText('Juan Dela Cruz')).not.toBeInTheDocument();
+
+        // Clear search button
+        const clearSearchBtn = screen.getByRole('button', { name: 'Clear search' });
+        await user.click(clearSearchBtn);
+        expect(screen.getByText('Juan Dela Cruz')).toBeInTheDocument();
     });
 });

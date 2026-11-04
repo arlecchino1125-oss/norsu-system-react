@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatHours, getVolunteerAutoTimeoutAt, sessionDate, sessionHours, splitAmPm, totalHours } from './volunteerHours';
+import { formatHours, getVolunteerAutoTimeoutAt, isSessionRunning, sessionDate, sessionHours, splitAmPm, totalHours } from './volunteerHours';
 
 describe('volunteerHours', () => {
     it('counts a closed session and ignores an open one', () => {
@@ -47,16 +47,27 @@ describe('volunteerHours', () => {
         expect(sessionDate(local.toISOString())).toBe('2026-07-22');
     });
 
-    it('calculates auto time-out at 12:30 PM for morning shifts and 5:30 PM for afternoon shifts', () => {
+    it('ends morning shifts at 12:00 PM and afternoon shifts at 5:00 PM', () => {
         const morningIn = new Date(2026, 6, 22, 8, 30, 0);
         const morningTimeout = getVolunteerAutoTimeoutAt(morningIn.toISOString());
         expect(morningTimeout.getHours()).toBe(12);
-        expect(morningTimeout.getMinutes()).toBe(30);
+        expect(morningTimeout.getMinutes()).toBe(0);
 
         const afternoonIn = new Date(2026, 6, 22, 13, 15, 0);
         const afternoonTimeout = getVolunteerAutoTimeoutAt(afternoonIn.toISOString());
         expect(afternoonTimeout.getHours()).toBe(17);
-        expect(afternoonTimeout.getMinutes()).toBe(30);
+        expect(afternoonTimeout.getMinutes()).toBe(0);
+    });
+
+    it('counts only served time while a shift is still running', () => {
+        const session = { time_in: '2026-07-22T00:00:00Z', time_out: '2026-07-22T04:00:00Z' };
+        const midShift = new Date('2026-07-22T01:30:00Z').getTime();
+        expect(isSessionRunning(session, midShift)).toBe(true);
+        expect(sessionHours(session, midShift)).toBe(1.5);
+
+        const afterShift = new Date('2026-07-22T06:00:00Z').getTime();
+        expect(isSessionRunning(session, afterShift)).toBe(false);
+        expect(sessionHours(session, afterShift)).toBe(4);
     });
 });
 

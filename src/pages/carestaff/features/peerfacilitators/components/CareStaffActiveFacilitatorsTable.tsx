@@ -8,6 +8,7 @@ import Modal from '../../../../../components/ui/Modal';
 import PaginationControls from '../../../../../components/PaginationControls';
 import CareStaffPeerSupportModal from './CareStaffPeerSupportModal';
 import { facilitatorName, sanitizeSearchTerm } from '../../../../../utils/peerLogbook';
+import { abbreviateCourseName } from '../../population/utils';
 
 interface CareStaffActiveFacilitatorsTableProps {
     functions: { showToast: (msg: string, type?: any) => void };
@@ -22,6 +23,9 @@ const fullName = facilitatorName;
 
 const courseYear = (s: any) =>
     [s?.course, s?.year_level].filter(Boolean).join(' - ') || s?.department || 'N/A';
+
+const shortCourseYear = (s: any) =>
+    [s?.course ? abbreviateCourseName(s.course) : null, s?.year_level].filter(Boolean).join(' - ') || s?.department || 'N/A';
 
 const AddFacilitatorModal = ({
     existingIds, defaultYear, isSaving, onClose, onAdd
@@ -81,7 +85,9 @@ const AddFacilitatorModal = ({
                         <div className="flex items-center justify-between gap-3 rounded-xl border border-blue-100 bg-blue-50 p-3">
                             <div className="min-w-0">
                                 <p className="truncate text-sm font-black text-slate-900">{fullName(selected)}</p>
-                                <p className="text-xs text-slate-500">{selected.student_id} · {courseYear(selected)}</p>
+                                <p className="text-xs text-slate-500">
+                                    {selected.student_id} · <span className="md:hidden">{shortCourseYear(selected)}</span><span className="hidden md:inline">{courseYear(selected)}</span>
+                                </p>
                             </div>
                             <Button variant="secondary" size="sm" onClick={() => setSelected(null)}>Change</Button>
                         </div>
@@ -116,7 +122,9 @@ const AddFacilitatorModal = ({
                                             className="w-full px-3 py-2 text-left hover:bg-blue-50 transition-colors"
                                         >
                                             <p className="text-sm font-bold text-slate-900">{fullName(s)}</p>
-                                            <p className="text-xs text-slate-500">{s.student_id} · {courseYear(s)}</p>
+                                            <p className="text-xs text-slate-500">
+                                                {s.student_id} · <span className="md:hidden">{shortCourseYear(s)}</span><span className="hidden md:inline">{courseYear(s)}</span>
+                                            </p>
                                         </button>
                                     ))
                                 )}
@@ -245,47 +253,50 @@ export default function CareStaffActiveFacilitatorsTable({ functions, refreshSig
     const pagedFacilitators = filtered.slice((safePage - 1) * ACTIVE_PAGE_SIZE, safePage * ACTIVE_PAGE_SIZE);
 
     return (
-        <div className="flex min-h-0 flex-1 flex-col gap-6">
-            <div className="flex flex-col gap-4 rounded-xl border border-slate-100 bg-slate-50 p-4 lg:flex-row lg:items-center lg:justify-between">
-                <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-gray-500 whitespace-nowrap">Student hours logging</span>
+        <div className="flex min-h-0 flex-1 flex-col gap-1.5 md:gap-6">
+            <div className="flex flex-row items-center justify-between gap-2 md:gap-4 rounded-xl border border-slate-200/80 md:border-slate-100 bg-white md:bg-slate-50 px-2.5 py-1.5 md:p-4 shadow-2xs md:shadow-none shrink-0">
+                <div className="flex items-center gap-1.5 md:gap-2 min-w-0">
+                    <span className="text-[10.5px] md:text-xs font-bold text-slate-600 md:text-gray-500 whitespace-nowrap">
+                        <span className="hidden sm:inline">Student hours logging</span>
+                        <span className="sm:hidden">Hours:</span>
+                    </span>
                     <button
                         type="button"
                         onClick={() => toggleTimeInMutation.mutate(!timeInEnabled)}
                         disabled={toggleTimeInMutation.isPending}
-                        className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-bold transition disabled:opacity-60 ${timeInEnabled ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50'}`}
+                        className={`inline-flex items-center gap-1.5 md:gap-2 rounded-lg border px-2 md:px-3 py-0.5 md:py-2 text-[10.5px] md:text-xs font-bold transition disabled:opacity-60 ${timeInEnabled ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50'}`}
                     >
-                        <span className={`h-2 w-2 rounded-full ${timeInEnabled ? 'bg-emerald-500' : 'bg-slate-300'}`} />
+                        <span className={`h-1.5 w-1.5 md:h-2 md:w-2 rounded-full ${timeInEnabled ? 'bg-emerald-500' : 'bg-slate-300'}`} />
                         {timeInEnabled ? 'Enabled' : 'Paused'}
                     </button>
                 </div>
-                <Button variant="primary" leftIcon={<UserPlus size={16} />} onClick={() => setShowAdd(true)}>
+                <Button variant="primary" size="sm" className="max-md:px-2.5 max-md:py-1 max-md:text-[10.5px] max-md:rounded-lg shrink-0" leftIcon={<UserPlus size={13} className="md:w-4 md:h-4" />} onClick={() => setShowAdd(true)}>
                     Add Facilitator
                 </Button>
             </div>
 
-            <div className="flex flex-col sm:flex-row justify-between gap-4">
-                <div className="relative flex-1 max-w-md">
+            <div className="flex flex-row sm:flex-row items-center justify-between gap-1.5 md:gap-4 max-md:bg-white max-md:px-2 max-md:py-1.5 max-md:rounded-xl max-md:border max-md:border-slate-200/80 max-md:shadow-2xs shrink-0">
+                <div className="relative flex-1 min-w-0 max-w-md">
                     <label htmlFor="active-facilitator-search" className="sr-only">Search active facilitators by name or ID</label>
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                    <Search className="absolute left-2.5 md:left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 md:h-4 md:w-4 text-gray-400" />
                     <input
                         id="active-facilitator-search"
                         type="text"
                         placeholder="Search by name or ID..."
                         value={searchQuery}
                         onChange={(e) => { setSearchQuery(e.target.value); setPage(1); }}
-                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className="w-full pl-7 md:pl-10 pr-2 md:pr-4 py-1 md:py-2 border border-slate-200 md:border-gray-300 bg-slate-50/70 md:bg-white rounded-lg text-[11px] md:text-sm focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                     />
                 </div>
-                <div className="flex gap-2">
+                <div className="flex gap-1 md:gap-2 shrink-0">
                     {([['all', 'All'], ['application', 'Applied'], ['manual', 'Added by staff']] as const).map(([value, label]) => (
                         <button
                             type="button"
                             key={value}
                             onClick={() => { setSourceFilter(value); setPage(1); }}
-                            className={`px-4 py-2 text-xs font-bold rounded-lg border transition-all ${sourceFilter === value
-                                ? 'bg-blue-600 text-white border-blue-600'
-                                : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'}`}
+                            className={`px-2 md:px-4 py-1 md:py-2 text-[10px] md:text-xs font-bold rounded-lg border transition-all text-center whitespace-nowrap ${sourceFilter === value
+                                ? 'bg-purple-600 md:bg-blue-600 text-white border-purple-600 md:border-blue-600 shadow-2xs'
+                                : 'bg-white text-gray-600 border-gray-200 md:border-gray-300 hover:bg-gray-50'}`}
                         >
                             {label}
                         </button>
@@ -295,8 +306,8 @@ export default function CareStaffActiveFacilitatorsTable({ functions, refreshSig
 
             <Card className="flex min-h-0 flex-1 flex-col overflow-hidden">
                 <div className="min-h-0 flex-1 overflow-auto">
-                    <table className="w-full text-sm text-left">
-                        <thead className="bg-gray-50 text-gray-500 uppercase text-xs border-b">
+                    <table role="table" className="w-full text-sm text-left max-md:block">
+                        <thead className="max-md:hidden bg-gray-50 text-gray-500 uppercase text-xs border-b">
                             <tr>
                                 <th className="px-6 py-4 font-bold">Facilitator</th>
                                 <th className="px-6 py-4 font-bold">Course &amp; Year</th>
@@ -304,11 +315,11 @@ export default function CareStaffActiveFacilitatorsTable({ functions, refreshSig
                                 <th className="px-6 py-4 font-bold">Source</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-100">
+                        <tbody className="max-md:block max-md:p-2 max-md:space-y-2 md:divide-y md:divide-gray-100">
                             {isLoading ? (
-                                <tr><td colSpan={4} className="px-6 py-8 text-center text-gray-500">Loading facilitators...</td></tr>
+                                <tr className="max-md:block"><td colSpan={4} className="max-md:block px-6 py-8 text-center text-gray-500">Loading facilitators...</td></tr>
                             ) : filtered.length === 0 ? (
-                                <tr><td colSpan={4} className="px-6 py-8 text-center text-gray-500">
+                                <tr className="max-md:block"><td colSpan={4} className="max-md:block px-6 py-8 text-center text-gray-500">
                                     <div className="flex flex-col items-center gap-2">
                                         <Users className="h-6 w-6 text-slate-300" />
                                         No active facilitators yet.
@@ -316,26 +327,32 @@ export default function CareStaffActiveFacilitatorsTable({ functions, refreshSig
                                 </td></tr>
                             ) : (
                                 pagedFacilitators.map((f: any) => (
-                                    <tr key={f.id} className="hover:bg-gray-50/50 transition-colors">
-                                        <td className="px-6 py-4">
+                                    <tr key={f.id} className="max-md:block max-md:relative max-md:rounded-xl max-md:border max-md:border-slate-200/85 max-md:bg-white max-md:p-3 max-md:shadow-2xs hover:bg-gray-50/50 transition-colors">
+                                        <td className="max-md:block max-md:p-0 max-md:pr-24 px-6 py-4">
                                             <button
                                                 type="button"
                                                 onClick={() => setOpenFacilitator(f)}
-                                                className="text-left font-bold text-gray-900 transition hover:text-blue-700 hover:underline"
+                                                className="text-left font-bold text-gray-900 text-xs md:text-sm transition hover:text-blue-700 hover:underline"
                                             >
                                                 {fullName(f.students)}
                                             </button>
-                                            <div className="text-xs text-gray-500">{f.student_id}</div>
+                                            <div className="text-[11px] md:text-xs font-mono md:font-sans text-gray-500">{f.student_id}</div>
                                             {awaitingReview.has(f.student_id) && (
                                                 <span className="mt-1 inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-700">
                                                     Logbook submitted
                                                 </span>
                                             )}
                                         </td>
-                                        <td className="px-6 py-4 text-gray-600">{courseYear(f.students)}</td>
-                                        <td className="px-6 py-4 text-gray-600">{f.peer_year || '—'}</td>
-                                        <td className="px-6 py-4">
-                                            <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold uppercase border ${f.source === 'manual'
+                                        <td className="max-md:block max-md:mt-1.5 max-md:rounded-lg max-md:bg-slate-50/90 max-md:border max-md:border-slate-100 max-md:px-2.5 max-md:py-1 max-md:text-[11px] max-md:leading-snug px-6 py-4 text-gray-600">
+                                            <span className="md:hidden">{shortCourseYear(f.students)}</span>
+                                            <span className="hidden md:inline">{courseYear(f.students)}</span>
+                                        </td>
+                                        <td className="max-md:block max-md:p-0 max-md:mt-2 max-md:pt-1.5 max-md:border-t max-md:border-slate-100 max-md:text-[11px] max-md:font-semibold px-6 py-4 text-gray-600">
+                                            <span className="md:hidden text-slate-400 font-medium mr-1">Peer Year:</span>
+                                            {f.peer_year || '—'}
+                                        </td>
+                                        <td className="max-md:block max-md:p-0 max-md:absolute max-md:right-3 max-md:top-3 px-6 py-4">
+                                            <span className={`inline-flex items-center px-2 md:px-2.5 py-0.5 md:py-1 rounded-full text-[10px] font-bold uppercase border ${f.source === 'manual'
                                                 ? 'bg-purple-100 text-purple-700 border-purple-200'
                                                 : 'bg-blue-100 text-blue-700 border-blue-200'}`}>
                                                 {f.source === 'manual' ? 'Added by staff' : 'Applied'}
@@ -348,12 +365,14 @@ export default function CareStaffActiveFacilitatorsTable({ functions, refreshSig
                     </table>
                 </div>
                 {filtered.length > 0 && (
-                    <PaginationControls
-                        page={safePage}
-                        pageSize={ACTIVE_PAGE_SIZE}
-                        total={filtered.length}
-                        onPageChange={setPage}
-                    />
+                    <div className="max-md:pr-14">
+                        <PaginationControls
+                            page={safePage}
+                            pageSize={ACTIVE_PAGE_SIZE}
+                            total={filtered.length}
+                            onPageChange={setPage}
+                        />
+                    </div>
                 )}
             </Card>
 

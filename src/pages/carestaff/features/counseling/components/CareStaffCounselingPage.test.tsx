@@ -126,4 +126,31 @@ describe('CareStaffCounselingPage', () => {
         expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled();
         expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
     });
+
+    it('supports mobile pipeline summary toggle, quick search filtering, and direct status dropdown jumping', () => {
+        render(<CareStaffCounselingPage functions={{} as any} />);
+
+        // Collapsible mobile pipeline summary drawer is minimized by default
+        const summaryToggle = screen.getByRole('button', { name: 'Toggle counseling pipeline summary' });
+        expect(summaryToggle).toHaveAttribute('aria-expanded', 'false');
+
+        fireEvent.click(summaryToggle);
+        expect(summaryToggle).toHaveAttribute('aria-expanded', 'true');
+        expect(screen.getByText('Review')).toBeInTheDocument();
+
+        // Mobile search input filters the visible cards
+        const searchInput = screen.getByLabelText('Search counseling requests');
+        fireEvent.change(searchInput, { target: { value: 'nonexistent student' } });
+        expect(screen.getByText('No requests found')).toBeInTheDocument();
+
+        // Clear search restores the request card
+        fireEvent.click(screen.getAllByRole('button', { name: 'Clear search' })[0]);
+        expect(screen.getByText('Alex Reyes')).toBeInTheDocument();
+
+        // Mobile status select jumper switches status tab
+        const statusSelect = screen.getByLabelText('Filter counseling status');
+        fireEvent.change(statusSelect, { target: { value: COUNSELING_STATUS.COMPLETED } });
+        const hookReturn = mockUseCareStaffCounseling.mock.results.at(-1)?.value;
+        expect(hookReturn.setCounselingTab).toHaveBeenCalledWith(COUNSELING_STATUS.COMPLETED);
+    });
 });

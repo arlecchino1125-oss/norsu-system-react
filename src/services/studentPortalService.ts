@@ -207,11 +207,17 @@ export const getStudentNotificationsPage = async (
 };
 
 export const getActiveOfficeVisit = async (studentId: string) => {
+    // Same 18-hour window as public_get_active_office_visit: a visit nobody timed
+    // out (and no sweep has closed yet) must not pin the student as "in the office".
+    const since = new Date(Date.now() - 18 * 60 * 60 * 1000).toISOString();
     const { data, error } = await supabase
         .from('office_visits')
         .select('id, student_id, student_name, reason, time_in, time_out, status')
         .eq('student_id', studentId)
         .eq('status', 'Ongoing')
+        .gte('time_in', since)
+        .order('time_in', { ascending: false })
+        .limit(1)
         .maybeSingle();
     if (error) throw error;
     return data;

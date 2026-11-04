@@ -113,4 +113,29 @@ describe('CareStaffScholarshipPage', () => {
         expect(screen.getByRole('button', { name: /^Edit$/i })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: /^Export$/i })).toBeInTheDocument();
     });
+
+    it('filters scholarships via mobile quick search and toggles hero summary drawer', () => {
+        mockUseCareStaffScholarship.mockReturnValue({
+            ...mockUseCareStaffScholarship(),
+            parsedScholarships: [
+                { id: '1', title: 'Academic Excellence Grant', deadline: '2026-07-31', description: 'Merit grant' },
+                { id: '2', title: 'Athletic Varsity Grant', deadline: '2026-08-15', description: 'Sports scholarship' }
+            ]
+        });
+
+        render(<CareStaffScholarshipPage functions={{ showToast: vi.fn() }} />);
+
+        const searchInput = screen.getByLabelText('Search scholarships');
+        fireEvent.change(searchInput, { target: { value: 'Varsity' } });
+
+        expect(screen.getByText('Athletic Varsity Grant')).toBeInTheDocument();
+        expect(screen.queryByText('Academic Excellence Grant')).not.toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+        expect(screen.getByText('Academic Excellence Grant')).toBeInTheDocument();
+
+        const toggleSummaryBtn = screen.getByRole('button', { name: 'Toggle scholarship summary' });
+        fireEvent.click(toggleSummaryBtn);
+        expect(screen.getByText('Total Programs')).toBeInTheDocument();
+    });
 });

@@ -109,13 +109,16 @@ export default function StaffPortalLayout({
   }, []);
 
   return (
-    <div className="flex h-[100dvh] overflow-hidden bg-gradient-to-br from-slate-50 via-white to-purple-50/30 font-sans text-gray-800">
+    <div
+      data-care-theme={accent !== 'emerald' ? 'blue' : undefined}
+      className="flex h-[100dvh] overflow-hidden bg-gradient-to-br from-slate-50 via-white to-blue-50/40 font-sans text-gray-800"
+    >
       {/* Mobile sidebar overlay */}
       {sidebarOpen && (
         <button
           type="button"
           aria-label="Close navigation"
-          className="fixed inset-0 z-20 bg-black/20 backdrop-blur-sm lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-purple-500"
+          className="fixed inset-0 z-20 bg-black/20 backdrop-blur-sm lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500"
           onClick={() => setSidebarOpen(false)}
         />
       )}
@@ -150,7 +153,7 @@ export default function StaffPortalLayout({
               type="button"
               aria-label="Open navigation"
               onClick={() => setSidebarOpen(true)}
-              className="rounded-xl p-2.5 text-slate-500 transition-all hover:bg-slate-100 hover:text-slate-800 lg:hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500/30"
+              className="rounded-xl p-2.5 text-slate-500 transition-all hover:bg-slate-100 hover:text-slate-800 lg:hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30"
             >
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
                 <path d="M4 6h16M4 12h16M4 18h16" />
@@ -162,10 +165,10 @@ export default function StaffPortalLayout({
               <img
                 src="/carecenter.png"
                 alt="CARE Center"
-                className="hidden sm:block h-10 w-10 rounded-full object-cover bg-white shadow-md ring-2 ring-purple-200/40 shrink-0"
+                className="hidden sm:block h-10 w-10 rounded-full object-cover bg-white shadow-md ring-2 ring-blue-200/50 shrink-0"
               />
-              <span className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-purple-100 bg-purple-50 px-2.5 sm:px-3.5 py-1 sm:py-1.5 text-[11px] sm:text-sm font-extrabold uppercase tracking-wider sm:tracking-[0.14em] text-purple-600">
-                <span className="inline-block h-1.5 w-1.5 sm:h-2 sm:w-2 rounded-full bg-purple-400 shrink-0" />
+              <span className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-blue-200/80 bg-gradient-to-r from-blue-50 to-sky-50 px-2.5 sm:px-3.5 py-1 sm:py-1.5 text-[11px] sm:text-sm font-extrabold uppercase tracking-wider sm:tracking-[0.14em] text-blue-700">
+                <span className="inline-block h-1.5 w-1.5 sm:h-2 sm:w-2 rounded-full bg-blue-500 shrink-0" />
                 <span className="whitespace-nowrap text-[11px] sm:text-sm">{portalLabel}</span>
               </span>
             </div>
@@ -180,7 +183,7 @@ export default function StaffPortalLayout({
                 onClick={onRefresh}
                 disabled={isRefreshing}
                 title={refreshLabel}
-                className="inline-flex items-center gap-2 rounded-xl bg-white border border-slate-200 p-2.5 sm:px-4 sm:py-2.5 text-[13px] font-bold text-slate-600 transition-all hover:text-purple-600 hover:border-purple-200 hover:bg-purple-50 hover:shadow-sm disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl bg-white border border-slate-200 p-2.5 sm:px-4 sm:py-2.5 text-[13px] font-bold text-slate-600 transition-all hover:text-blue-600 hover:border-blue-200 hover:bg-blue-50 hover:shadow-sm disabled:opacity-50"
               >
                 <RefreshCw size={15} className={isRefreshing ? 'animate-spin' : ''} />
                 <span className="hidden md:inline">{isRefreshing ? 'Syncing...' : refreshLabel}</span>
@@ -189,7 +192,7 @@ export default function StaffPortalLayout({
 
             <NotificationBell
               notifications={notifications}
-              accentColor={accent === 'blue' ? 'blue' : accent === 'emerald' ? 'emerald' : 'purple'}
+              accentColor={accent === 'emerald' ? 'emerald' : 'blue'}
               expandProfileUpdates
               isLoading={notificationsLoading}
               onOpen={onOpenNotifications}
@@ -200,13 +203,13 @@ export default function StaffPortalLayout({
               <button
                 type="button"
                 onClick={() => setProfileOpen(v => !v)}
-                className={`w-[2.35rem] h-[2.35rem] rounded-full border transition-all overflow-hidden shadow-sm flex items-center justify-center hover:scale-105 focus:outline-none ${profileOpen ? 'border-purple-400 ring-2 ring-purple-200' : 'border-purple-100 bg-purple-50'}`}
+                className={`w-[2.35rem] h-[2.35rem] rounded-full border transition-all overflow-hidden shadow-sm flex items-center justify-center hover:scale-105 focus:outline-none ${profileOpen ? 'border-blue-400 ring-2 ring-blue-200' : 'border-blue-100 bg-blue-50'}`}
                 aria-label="Open profile menu"
               >
                 {logoUrl ? (
                   <img src={logoUrl} alt={portalLabel} className="w-full h-full object-cover" />
                 ) : (
-                  <span className="text-purple-700 font-bold text-xs">CS</span>
+                  <span className="text-blue-700 font-bold text-xs">CS</span>
                 )}
               </button>
 
@@ -214,7 +217,7 @@ export default function StaffPortalLayout({
                 <div className="absolute right-0 top-[calc(100%+10px)] z-50 w-56 rounded-2xl bg-white border border-slate-200/60 shadow-xl shadow-slate-900/10 py-2 overflow-hidden animate-fade-in">
                   {/* Header */}
                   <div className="px-4 py-3 border-b border-slate-100">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-purple-500">{portalLabel}</p>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-blue-600">{portalLabel}</p>
                     <p className="text-sm font-bold text-slate-800 mt-0.5">CARE Staff</p>
                   </div>
                   {/* Actions */}
@@ -223,7 +226,7 @@ export default function StaffPortalLayout({
                       <button
                         type="button"
                         onClick={() => { setProfileOpen(false); onOpenSettings(); }}
-                        className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-purple-50 hover:text-purple-700 transition-colors"
+                        className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-700 transition-colors"
                       >
                         <User size={15} className="text-slate-400" />
                         Profile &amp; Settings
@@ -232,7 +235,7 @@ export default function StaffPortalLayout({
                     <Link
                       to="/privacy-policy"
                       onClick={() => setProfileOpen(false)}
-                      className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-purple-50 hover:text-purple-700 transition-colors"
+                      className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-700 transition-colors"
                     >
                       <Shield size={15} className="text-slate-400" />
                       Privacy Policy
@@ -253,7 +256,7 @@ export default function StaffPortalLayout({
         </header>
 
         {/* Content */}
-        <div className="page-transition flex-1 overflow-y-auto p-2 sm:p-6 md:p-8 flex flex-col">
+        <div className="page-transition flex-1 min-w-0 overflow-y-auto p-2 sm:p-6 md:p-8 flex flex-col">
           {children}
         </div>
       </main>

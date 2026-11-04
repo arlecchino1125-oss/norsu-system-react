@@ -1,8 +1,8 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, m } from 'framer-motion';
 import {
-    Plus, Calendar, Clock, MapPin, Users, UserX, Star, XCircle, Download, CheckCircle, Archive, RefreshCw, ClipboardList, ChevronLeft, ChevronRight, ChevronDown, X
+    Plus, Calendar, Clock, MapPin, Users, UserX, Star, XCircle, Download, CheckCircle, Archive, RefreshCw, ClipboardList, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Search, X
 } from 'lucide-react';
 import { usePermissions } from '../../../../../hooks/usePermissions';
 import { managedArchiveService } from '../../../../../services/managedArchiveService';
@@ -1411,18 +1411,18 @@ const AnnouncementCard = ({
     handleDeleteEvent: (id: number) => void;
     setDetailEvent: (item: SystemEvent) => void;
 }) => (
-    <div className="bg-white rounded-2xl p-5 md:p-6 border border-slate-200/80 shadow-xs hover:border-purple-300 hover:shadow-md transition-all duration-200 relative group flex flex-col gap-2">
+    <div className="bg-white rounded-xl md:rounded-2xl p-3.5 md:p-6 border border-slate-200/80 shadow-xs hover:border-purple-300 hover:shadow-md transition-all duration-200 relative group flex flex-col gap-1.5 md:gap-2">
         <button
             type="button"
             aria-label={`View details for ${item.title}`}
-            className="absolute inset-0 z-10 cursor-pointer rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-purple-500"
+            className="absolute inset-0 z-10 cursor-pointer rounded-xl md:rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-purple-500"
             onClick={() => setDetailEvent(item)}
         />
         <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-purple-600">Announcement</span>
+                <span className="text-[11px] md:text-xs font-bold text-purple-600">Announcement</span>
                 {isArchived && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white border border-gray-200 text-gray-500">
+                    <span className="inline-flex items-center gap-1 px-2 md:px-2.5 py-0.5 rounded-full text-[10px] md:text-[11px] font-semibold bg-white border border-gray-200 text-gray-500">
                         <Archive size={11} className="text-gray-400" /> Archived
                     </span>
                 )}
@@ -1450,11 +1450,11 @@ const AnnouncementCard = ({
                 </div>
             )}
         </div>
-        <h3 className="font-bold text-gray-900 text-lg leading-snug">{item.title}</h3>
-        <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-wrap break-words line-clamp-2">
+        <h3 className="font-bold text-gray-900 text-sm md:text-lg leading-snug">{item.title}</h3>
+        <p className="text-xs md:text-sm text-gray-600 leading-relaxed whitespace-pre-wrap break-words line-clamp-2">
             {item.description || 'No description provided.'}
         </p>
-        <div className="flex flex-wrap items-center gap-4 text-xs text-gray-500 mt-1">
+        <div className="rounded-lg md:rounded-none bg-slate-50/90 md:bg-transparent border border-slate-100 md:border-0 px-2.5 py-1.5 md:p-0 flex flex-wrap items-center gap-x-3 gap-y-1 md:gap-4 text-[11px] md:text-xs text-gray-500 mt-0.5 md:mt-1">
             {item.location && (
                 <span className="flex items-center gap-1.5">
                     <MapPin size={13} className="text-gray-400 shrink-0" />
@@ -1491,21 +1491,21 @@ const ActivityCard = ({
     const { theme, body } = parseEventDescription(item.description);
 
     return (
-        <div className="bg-white rounded-2xl p-5 md:p-6 border border-slate-200/80 shadow-xs hover:border-purple-300 hover:shadow-md transition-all duration-200 relative group flex flex-col gap-2">
+        <div className="bg-white rounded-xl md:rounded-2xl p-3.5 md:p-6 border border-slate-200/80 shadow-xs hover:border-purple-300 hover:shadow-md transition-all duration-200 relative group flex flex-col gap-2">
             <button
                 type="button"
                 aria-label={`View details for ${item.title}`}
-                className="absolute inset-0 z-10 cursor-pointer rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-purple-500"
+                className="absolute inset-0 z-10 cursor-pointer rounded-xl md:rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-purple-500"
                 onClick={() => setDetailEvent(item)}
             />
             {/* Top row: type label + badges on left, action links row on right */}
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
                 <div className="flex items-center gap-2 flex-wrap">
-                    <span className={`text-xs font-bold ${getTypeTextColor(item.type)}`}>
+                    <span className={`text-[11px] md:text-xs font-bold ${getTypeTextColor(item.type)}`}>
                         {item.type}
                     </span>
                     {isArchived ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white border border-gray-200 text-gray-500">
+                        <span className="inline-flex items-center gap-1 px-2 md:px-2.5 py-0.5 rounded-full text-[10px] md:text-[11px] font-semibold bg-white border border-gray-200 text-gray-500">
                             <Archive size={11} className="text-gray-400" /> Archived
                         </span>
                     ) : (
@@ -1524,15 +1524,15 @@ const ActivityCard = ({
                     )}
                 </div>
 
-                {/* Top-right action links row */}
-                <div className="relative z-20 flex items-center gap-3 sm:gap-4 flex-wrap text-xs font-medium text-gray-500">
+                {/* Top-right action links row (Chip bar on mobile, plain links on desktop) */}
+                <div className="relative z-20 flex items-center gap-1.5 sm:gap-4 flex-wrap text-[11px] md:text-xs font-semibold md:font-medium text-gray-600 md:text-gray-500 pt-1.5 md:pt-0 border-t border-slate-100 md:border-0">
                     <button
                         type="button"
                         onClick={() => item.id && handleViewFeedback(item)}
-                        className="inline-flex items-center gap-1 hover:text-amber-600 transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-lg md:rounded-none border border-slate-200/80 md:border-0 bg-slate-50/80 md:bg-transparent px-2 py-1 md:p-0 hover:text-amber-600 transition-colors cursor-pointer"
                         aria-label={`Reviews (${item.feedbackCount || 0})`}
                     >
-                        <Star size={13} />
+                        <Star size={12} className="md:w-[13px] md:h-[13px]" />
                         <span>Reviews ({item.feedbackCount || 0})</span>
                     </button>
 
@@ -1540,10 +1540,10 @@ const ActivityCard = ({
                         <button
                             type="button"
                             onClick={() => item.id && handleViewRegistrants(item)}
-                            className="inline-flex items-center gap-1 hover:text-emerald-600 transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1 rounded-lg md:rounded-none border border-slate-200/80 md:border-0 bg-slate-50/80 md:bg-transparent px-2 py-1 md:p-0 hover:text-emerald-600 transition-colors cursor-pointer"
                             aria-label={`Registrants (${item.registeredCount || 0})`}
                         >
-                            <Users size={13} />
+                            <Users size={12} className="md:w-[13px] md:h-[13px]" />
                             <span>Registrants ({item.registeredCount || 0})</span>
                         </button>
                     )}
@@ -1551,20 +1551,20 @@ const ActivityCard = ({
                     <button
                         type="button"
                         onClick={() => item.id && handleViewAttendees(item)}
-                        className="inline-flex items-center gap-1 hover:text-blue-600 transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-lg md:rounded-none border border-slate-200/80 md:border-0 bg-slate-50/80 md:bg-transparent px-2 py-1 md:p-0 hover:text-blue-600 transition-colors cursor-pointer"
                         aria-label={`Attendees (${item.attendees || 0})`}
                     >
-                        <Users size={13} />
+                        <Users size={12} className="md:w-[13px] md:h-[13px]" />
                         <span>Attendees ({item.attendees || 0})</span>
                     </button>
 
                     <button
                         type="button"
                         onClick={() => item.id && handleViewAbsent(item)}
-                        className="inline-flex items-center gap-1 hover:text-red-600 transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-lg md:rounded-none border border-slate-200/80 md:border-0 bg-slate-50/80 md:bg-transparent px-2 py-1 md:p-0 hover:text-red-600 transition-colors cursor-pointer"
                         aria-label="Absent"
                     >
-                        <UserX size={13} />
+                        <UserX size={12} className="md:w-[13px] md:h-[13px]" />
                         <span>Absent</span>
                     </button>
 
@@ -1572,10 +1572,10 @@ const ActivityCard = ({
                         <button
                             type="button"
                             onClick={() => item.id && handleViewEvaluationResults(item)}
-                            className="inline-flex items-center gap-1 hover:text-purple-600 transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1 rounded-lg md:rounded-none border border-slate-200/80 md:border-0 bg-slate-50/80 md:bg-transparent px-2 py-1 md:p-0 hover:text-purple-600 transition-colors cursor-pointer"
                             aria-label={`Evaluation (${evaluations.get(item.id).responseCount})`}
                         >
-                            <ClipboardList size={13} />
+                            <ClipboardList size={12} className="md:w-[13px] md:h-[13px]" />
                             <span>
                                 {item.audience_type === 'peer_facilitators' ? 'Peer Evaluation' : 'Evaluation'} ({evaluations.get(item.id).responseCount})
                             </span>
@@ -1584,10 +1584,10 @@ const ActivityCard = ({
                         <button
                             type="button"
                             onClick={() => item.id && handleBuildEvaluation(item)}
-                            className="inline-flex items-center gap-1 hover:text-purple-600 transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1 rounded-lg md:rounded-none border border-slate-200/80 md:border-0 bg-slate-50/80 md:bg-transparent px-2 py-1 md:p-0 hover:text-purple-600 transition-colors cursor-pointer"
                             aria-label="Create Evaluation"
                         >
-                            <Plus size={13} />
+                            <Plus size={12} className="md:w-[13px] md:h-[13px]" />
                             <span>
                                 {item.audience_type === 'peer_facilitators' ? 'Create Peer Evaluation' : 'Create Evaluation'}
                             </span>
@@ -1597,10 +1597,10 @@ const ActivityCard = ({
                     <button
                         type="button"
                         onClick={() => onOpenExtend(item)}
-                        className="inline-flex items-center gap-1 hover:text-teal-600 transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-lg md:rounded-none border border-slate-200/80 md:border-0 bg-slate-50/80 md:bg-transparent px-2 py-1 md:p-0 hover:text-teal-600 transition-colors cursor-pointer"
                         aria-label="Extend attendance"
                     >
-                        <Clock size={13} />
+                        <Clock size={12} className="md:w-[13px] md:h-[13px]" />
                         <span>Extend attendance</span>
                     </button>
 
@@ -1609,16 +1609,16 @@ const ActivityCard = ({
                             <button
                                 type="button"
                                 onClick={() => onOpenReschedule(item)}
-                                className="inline-flex items-center gap-1 hover:text-indigo-600 transition-colors cursor-pointer"
+                                className="inline-flex items-center gap-1 rounded-lg md:rounded-none border border-slate-200/80 md:border-0 bg-slate-50/80 md:bg-transparent px-2 py-1 md:p-0 hover:text-indigo-600 transition-colors cursor-pointer"
                                 aria-label="Reschedule"
                             >
-                                <Calendar size={13} />
+                                <Calendar size={12} className="md:w-[13px] md:h-[13px]" />
                                 <span>Reschedule</span>
                             </button>
                             <button
                                 type="button"
                                 onClick={() => handleEditEvent(item)}
-                                className="p-1 rounded text-gray-400 hover:text-purple-600 hover:bg-purple-50 transition-colors cursor-pointer"
+                                className="p-1 rounded-lg md:rounded border border-slate-200/80 md:border-0 bg-slate-50/80 md:bg-transparent text-gray-500 md:text-gray-400 hover:text-purple-600 hover:bg-purple-50 transition-colors cursor-pointer"
                                 aria-label={`Edit ${item.title}`}
                             >
                                 <CheckCircle size={14} />
@@ -1627,7 +1627,7 @@ const ActivityCard = ({
                                 <button
                                     type="button"
                                     onClick={() => item.id && handleDeleteEvent(item.id)}
-                                    className="p-1 rounded text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                                    className="p-1 rounded-lg md:rounded border border-slate-200/80 md:border-0 bg-slate-50/80 md:bg-transparent text-gray-500 md:text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
                                     aria-label={`Archive ${item.title}`}
                                 >
                                     <Archive size={14} />
@@ -1639,28 +1639,28 @@ const ActivityCard = ({
             </div>
 
             {/* Title */}
-            <h3 className="font-bold text-gray-900 text-lg leading-snug">{item.title}</h3>
+            <h3 className="font-bold text-gray-900 text-sm md:text-lg leading-snug">{item.title}</h3>
 
             {/* Theme line in blue with 💙 prefix */}
             {theme && (
-                <p className="text-sm font-medium text-blue-600">
+                <p className="text-xs md:text-sm font-medium text-blue-600">
                     💙 Theme: &quot;{theme}&quot;
                 </p>
             )}
 
             {/* Description body */}
             {body ? (
-                <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-wrap break-words line-clamp-2">
+                <p className="text-xs md:text-sm text-gray-600 leading-relaxed whitespace-pre-wrap break-words line-clamp-2">
                     {body}
                 </p>
             ) : !theme && (
-                <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-wrap break-words line-clamp-2">
+                <p className="text-xs md:text-sm text-gray-600 leading-relaxed whitespace-pre-wrap break-words line-clamp-2">
                     {item.description || 'No description provided.'}
                 </p>
             )}
 
             {/* Meta row: location, date, time range, attendee count, star rating */}
-            <div className="flex flex-wrap items-center gap-4 text-xs text-gray-500 mt-1">
+            <div className="rounded-lg md:rounded-none bg-slate-50/90 md:bg-transparent border border-slate-100 md:border-0 px-2.5 py-1.5 md:p-0 flex flex-wrap items-center gap-x-3 gap-y-1.5 md:gap-4 text-[11px] md:text-xs text-gray-500 mt-0.5 md:mt-1">
                 {item.location && (
                     <span className="flex items-center gap-1.5">
                         <MapPin size={13} className="text-gray-400 shrink-0" />
@@ -1698,7 +1698,7 @@ const ActivityCard = ({
             </div>
 
             {/* Audience tag at bottom */}
-            <div className="flex items-center gap-1.5 text-xs text-gray-500 mt-1">
+            <div className="flex items-center gap-1.5 text-[11px] md:text-xs text-gray-500 mt-0.5 md:mt-1">
                 <Users size={13} className="text-gray-400 shrink-0" />
                 {item.audience_type === 'peer_facilitators' ? (
                     <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -1725,11 +1725,11 @@ const EventListSection = ({
 
     if (displayItems.length === 0) {
         return (
-            <div className="flex flex-col items-center justify-center py-28 text-center">
+            <div className="flex flex-col items-center justify-center py-14 md:py-28 px-4 text-center">
                 <div className="w-12 h-12 rounded-xl bg-gray-100 border border-gray-200/60 flex items-center justify-center text-gray-400 mb-3 shadow-xs">
                     <Calendar size={22} className="text-gray-400" />
                 </div>
-                <p className="text-sm font-semibold text-gray-700">
+                <p className="text-xs md:text-sm font-semibold text-gray-700">
                     No active events or announcements found.
                 </p>
             </div>
@@ -1737,7 +1737,7 @@ const EventListSection = ({
     }
 
     return (
-        <div className="space-y-4">
+        <div className="space-y-2.5 md:space-y-4">
             {displayItems.map((item: SystemEvent) => (
                 item.type === 'Announcement' ? (
                     <AnnouncementCard
@@ -1909,18 +1909,121 @@ const CareStaffEventsPage = ({ functions }: CareStaffEventsPageProps) => {
     };
 
     const [currentPage, setCurrentPage] = useState(1);
+    const [isMobileHeroSummaryOpen, setIsMobileHeroSummaryOpen] = useState(false);
+    const [mobileSearchTerm, setMobileSearchTerm] = useState('');
+
+    // Horizontal scroll state for event filter pills strip
+    const tabsContainerRef = useRef<HTMLDivElement | null>(null);
+    const [canScrollLeft, setCanScrollLeft] = useState(false);
+    const [canScrollRight, setCanScrollRight] = useState(false);
+    const [isPointerDown, setIsPointerDown] = useState(false);
+    const dragStartX = useRef(0);
+    const dragStartScrollLeft = useRef(0);
+    const hasDragged = useRef(false);
+
+    const activitiesCount = events.filter((item) => isVisibleForStaffFilter(item, 'Activities')).length;
+    const announcementsCount = events.filter((item) => isVisibleForStaffFilter(item, 'Announcements')).length;
 
     const eventTabs = [
         { id: 'All Items', label: 'All Items', count: events.length },
-        { id: 'Activities', label: 'Activities', count: events.filter((item) => isVisibleForStaffFilter(item, 'Activities')).length },
-        { id: 'Announcements', label: 'Announcements', count: events.filter((item) => isVisibleForStaffFilter(item, 'Announcements')).length },
+        { id: 'Activities', label: 'Activities', count: activitiesCount },
+        { id: 'Announcements', label: 'Announcements', count: announcementsCount },
         { id: 'Archived', label: 'Archived', count: archivedEvents.length }
     ];
 
+    const updateTabScrollIndicators = useCallback(() => {
+        const el = tabsContainerRef.current;
+        if (!el) return;
+        const maxScrollLeft = el.scrollWidth - el.clientWidth;
+        setCanScrollLeft(el.scrollLeft > 4);
+        setCanScrollRight(maxScrollLeft - el.scrollLeft > 4);
+    }, []);
+
+    useEffect(() => {
+        updateTabScrollIndicators();
+        const el = tabsContainerRef.current;
+        if (!el) return;
+
+        el.addEventListener('scroll', updateTabScrollIndicators, { passive: true });
+        window.addEventListener('resize', updateTabScrollIndicators);
+        return () => {
+            el.removeEventListener('scroll', updateTabScrollIndicators);
+            window.removeEventListener('resize', updateTabScrollIndicators);
+        };
+    }, [updateTabScrollIndicators, eventTabs.length]);
+
+    useEffect(() => {
+        const el = tabsContainerRef.current;
+        if (!el) return;
+        const activeTabEl = el.querySelector<HTMLButtonElement>('[data-active="true"]');
+        if (activeTabEl && typeof activeTabEl.scrollIntoView === 'function') {
+            activeTabEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+        }
+    }, [eventFilter]);
+
+    const handleScrollTabs = (direction: 'left' | 'right') => {
+        const el = tabsContainerRef.current;
+        if (!el) return;
+        const delta = Math.max(180, Math.round(el.clientWidth * 0.65));
+        if (typeof el.scrollBy === 'function') {
+            el.scrollBy({
+                left: direction === 'left' ? -delta : delta,
+                behavior: 'smooth'
+            });
+        }
+    };
+
+    const handleTabsWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+        const el = tabsContainerRef.current;
+        if (!el) return;
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && el.scrollWidth > el.clientWidth) {
+            el.scrollLeft += e.deltaY;
+        }
+    };
+
+    const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+        if (e.pointerType === 'touch') return;
+        const el = tabsContainerRef.current;
+        if (!el) return;
+        setIsPointerDown(true);
+        hasDragged.current = false;
+        dragStartX.current = e.clientX;
+        dragStartScrollLeft.current = el.scrollLeft;
+    };
+
+    const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+        if (!isPointerDown) return;
+        const el = tabsContainerRef.current;
+        if (!el) return;
+        const dx = e.clientX - dragStartX.current;
+        if (Math.abs(dx) > 5) {
+            hasDragged.current = true;
+            el.scrollLeft = dragStartScrollLeft.current - dx;
+        }
+    };
+
+    const handlePointerUpOrCancel = () => {
+        if (isPointerDown) {
+            setIsPointerDown(false);
+        }
+    };
+
     const isArchivedTab = eventFilter === 'Archived';
-    const filteredEvents = isArchivedTab
+    const baseFilteredEvents = isArchivedTab
         ? archivedEvents
         : events.filter((item: SystemEvent) => eventFilter === 'All Items' || isVisibleForStaffFilter(item, eventFilter));
+
+    const filteredEvents = mobileSearchTerm.trim()
+        ? baseFilteredEvents.filter((item: SystemEvent) => {
+              const q = mobileSearchTerm.trim().toLowerCase();
+              return (
+                  String(item.title || '').toLowerCase().includes(q) ||
+                  String(item.description || '').toLowerCase().includes(q) ||
+                  String(item.location || '').toLowerCase().includes(q) ||
+                  String(item.type || '').toLowerCase().includes(q)
+              );
+          })
+        : baseFilteredEvents;
 
     const totalEvents = filteredEvents.length;
     const totalPages = Math.max(1, Math.ceil(totalEvents / EVENTS_PAGE_SIZE));
@@ -1931,23 +2034,92 @@ const CareStaffEventsPage = ({ functions }: CareStaffEventsPageProps) => {
 
     return (
         <>
-            <div className="flex h-full min-h-0 flex-col gap-4">
-                {/* Header Banner (Dark Gradient) */}
+            <div className="flex h-full min-h-0 w-full min-w-0 flex-col gap-2 md:gap-4">
+                {/* Header Banner (Dark Gradient: Compact on Mobile, Unchanged on Desktop) */}
                 <div
-                    style={{ background: 'linear-gradient(135deg, #1e0f40 0%, #2d1b69 100%)' }}
-                    className="rounded-2xl md:rounded-3xl p-5 md:p-6 text-white shadow-md border border-purple-900/40 flex flex-col md:flex-row md:items-center md:justify-between gap-4 shrink-0"
+                    style={{ background: 'linear-gradient(135deg, #0b1d3a 0%, #1e3a8a 100%)' }}
+                    className="rounded-xl md:rounded-3xl px-3 py-2.5 sm:p-5 md:p-6 text-white shadow-md border border-purple-900/40 flex flex-col md:flex-row md:items-center md:justify-between gap-2 md:gap-4 shrink-0"
                 >
-                    <div>
-                        <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-white">Events &amp; Announcements</h1>
-                        <p className="mt-1 text-xs md:text-sm font-medium text-purple-300/70">Manage campus activities and broadcast official notices.</p>
+                    <div className="flex items-center justify-between md:block gap-2">
+                        <div className="min-w-0">
+                            <h1 className="text-base sm:text-2xl md:text-3xl font-extrabold tracking-tight text-white leading-tight truncate">
+                                Events &amp; Announcements
+                            </h1>
+                            <p className="mt-0.5 md:mt-1 text-[11px] md:text-sm font-medium text-purple-300/70 line-clamp-1 md:line-clamp-none">
+                                Manage campus activities and broadcast official notices.
+                            </p>
+                        </div>
+
+                        {/* Mobile Collapsible Summary Toggle Pill */}
+                        <button
+                            type="button"
+                            onClick={() => setIsMobileHeroSummaryOpen((prev) => !prev)}
+                            aria-expanded={isMobileHeroSummaryOpen}
+                            aria-label="Toggle events summary"
+                            className="inline-flex md:hidden items-center gap-1 rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 text-[10px] font-bold text-purple-100 hover:bg-white/15 transition shrink-0 cursor-pointer"
+                        >
+                            <span>{events.length} Active</span>
+                            {isMobileHeroSummaryOpen ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+                        </button>
                     </div>
-                    <div className="flex items-center gap-2.5 flex-wrap">
-                        {/* Refresh Data */}
+
+                    {/* Mobile Collapsible Breakdown Drawer (Default Minimized) */}
+                    {isMobileHeroSummaryOpen && (
+                        <div className="grid grid-cols-4 gap-1.5 pt-1.5 border-t border-white/10 md:hidden animate-fade-in">
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setEventFilter('All Items');
+                                    setCurrentPage(1);
+                                }}
+                                className="rounded-lg bg-white/10 border border-white/10 px-2 py-1.5 text-left hover:bg-white/15 transition"
+                            >
+                                <p className="text-[9px] font-bold uppercase tracking-wider text-purple-200 truncate">All Active</p>
+                                <p className="text-xs font-black text-white leading-tight mt-0.5">{events.length}</p>
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setEventFilter('Activities');
+                                    setCurrentPage(1);
+                                }}
+                                className="rounded-lg bg-white/10 border border-white/10 px-2 py-1.5 text-left hover:bg-white/15 transition"
+                            >
+                                <p className="text-[9px] font-bold uppercase tracking-wider text-sky-300 truncate">Activities</p>
+                                <p className="text-xs font-black text-white leading-tight mt-0.5">{activitiesCount}</p>
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setEventFilter('Announcements');
+                                    setCurrentPage(1);
+                                }}
+                                className="rounded-lg bg-white/10 border border-white/10 px-2 py-1.5 text-left hover:bg-white/15 transition"
+                            >
+                                <p className="text-[9px] font-bold uppercase tracking-wider text-amber-300 truncate">Notices</p>
+                                <p className="text-xs font-black text-white leading-tight mt-0.5">{announcementsCount}</p>
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setEventFilter('Archived');
+                                    setCurrentPage(1);
+                                }}
+                                className="rounded-lg bg-white/10 border border-white/10 px-2 py-1.5 text-left hover:bg-white/15 transition"
+                            >
+                                <p className="text-[9px] font-bold uppercase tracking-wider text-slate-300 truncate">Archived</p>
+                                <p className="text-xs font-black text-white leading-tight mt-0.5">{archivedEvents.length}</p>
+                            </button>
+                        </div>
+                    )}
+
+                    <div className="grid grid-cols-2 md:flex items-center gap-1.5 md:gap-2.5 md:flex-wrap w-full md:w-auto">
+                        {/* Refresh Data (Hidden on Mobile since top navbar has Refresh, visible on Desktop) */}
                         <button
                             type="button"
                             onClick={handleRefreshData}
                             disabled={isRefreshingData}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold backdrop-blur-sm transition-all duration-200 hover:shadow-sm disabled:opacity-50 cursor-pointer"
+                            className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold backdrop-blur-sm transition-all duration-200 hover:shadow-sm disabled:opacity-50 cursor-pointer"
                         >
                             <RefreshCw size={14} className={isRefreshingData ? 'animate-spin' : ''} />
                             <span>{isRefreshingData ? 'Refreshing...' : 'Refresh Data'}</span>
@@ -1957,68 +2129,157 @@ const CareStaffEventsPage = ({ functions }: CareStaffEventsPageProps) => {
                         <button
                             type="button"
                             onClick={() => setShowTemplatesModal(true)}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold backdrop-blur-sm transition-all duration-200 hover:shadow-sm cursor-pointer"
+                            className="inline-flex justify-center items-center gap-1.5 px-2.5 py-1.5 md:px-3.5 md:py-2 rounded-lg md:rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[11px] md:text-xs font-semibold backdrop-blur-sm transition-all duration-200 hover:shadow-sm cursor-pointer"
                         >
-                            <ClipboardList size={14} />
-                            <span>Evaluation Templates</span>
+                            <ClipboardList size={13} className="shrink-0 md:w-[14px] md:h-[14px]" />
+                            <span className="truncate">Evaluation Templates</span>
                         </button>
 
                         {/* + Create New */}
                         <button
                             type="button"
                             onClick={startNewEvent}
-                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-purple-500 hover:bg-purple-400 text-white text-xs font-bold transition-all duration-200 hover:shadow-md cursor-pointer"
+                            className="inline-flex justify-center items-center gap-1.5 px-2.5 py-1.5 md:px-4 md:py-2 rounded-lg md:rounded-xl bg-purple-500 hover:bg-purple-400 text-white text-[11px] md:text-xs font-bold transition-all duration-200 hover:shadow-md cursor-pointer"
                         >
-                            <Plus size={14} className="stroke-[2.5]" />
-                            <span>Create New</span>
+                            <Plus size={13} className="stroke-[2.5] shrink-0 md:w-[14px] md:h-[14px]" />
+                            <span className="truncate">Create New</span>
                         </button>
                     </div>
                 </div>
 
-                {/* White Toolbar */}
-                <div className="bg-white rounded-2xl md:rounded-3xl border border-slate-200/80 px-5 md:px-6 py-3 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shrink-0">
-                    <div className="flex items-center gap-2 overflow-x-auto py-0.5 max-w-full">
-                        {eventTabs.map((tab) => {
-                            const isActive = eventFilter === tab.id;
-                            return (
+                {/* White Toolbar: Mobile Search + Counter Row & Horizontally Scrollable Filter Tabs */}
+                <div className="bg-white rounded-xl md:rounded-3xl border border-slate-200/80 p-2 md:px-6 md:py-3 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 md:gap-3 shrink-0 w-full min-w-0 overflow-hidden">
+                    {/* Mobile Search + Active/Archived Counter (Top row on Mobile, Far-right counter on Desktop) */}
+                    <div className="order-1 sm:order-2 flex items-center justify-between gap-1.5 w-full sm:w-auto shrink-0">
+                        <div className="relative flex-1 min-w-0 sm:hidden">
+                            <Search size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                            <input
+                                type="text"
+                                value={mobileSearchTerm}
+                                onChange={(e) => {
+                                    setMobileSearchTerm(e.target.value);
+                                    setCurrentPage(1);
+                                }}
+                                placeholder="Search title, venue, or theme..."
+                                aria-label="Search events and announcements"
+                                className="w-full rounded-lg border border-slate-200 bg-slate-50/70 pl-7 pr-6 py-1 text-[11px] font-medium text-slate-800 placeholder:text-slate-400 focus:border-purple-400 focus:bg-white focus:outline-none"
+                            />
+                            {mobileSearchTerm && (
                                 <button
-                                    key={tab.id}
                                     type="button"
-                                    aria-pressed={isActive}
-                                    onClick={() => {
-                                        setEventFilter(tab.id);
-                                        setCurrentPage(1);
-                                    }}
-                                    className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold border transition-all duration-150 shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ${
-                                        isActive
-                                            ? 'bg-purple-600 text-white border-purple-600 shadow-xs'
-                                            : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
-                                    }`}
+                                    onClick={() => setMobileSearchTerm('')}
+                                    aria-label="Clear search"
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                                 >
-                                    {tab.id === 'Archived' && (
-                                        <Archive size={13} className={isActive ? 'text-white' : 'text-gray-400'} />
-                                    )}
-                                    <span>{tab.label}</span>
-                                    <span
-                                        className={`inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 rounded-full text-[11px] font-bold ${
+                                    <X size={12} />
+                                </button>
+                            )}
+                        </div>
+
+                        <span className="rounded-lg sm:rounded-none bg-purple-50/80 sm:bg-transparent border border-purple-200/60 sm:border-0 px-2.5 py-1 sm:p-0 text-[10.5px] sm:text-xs font-bold sm:font-semibold text-purple-700 sm:text-gray-400 shrink-0">
+                            {eventFilter === 'Archived' ? `Archived: ${archivedEvents.length}` : `Active: ${events.length}`}
+                        </span>
+                    </div>
+
+                    {/* Horizontally Scrollable Filter Pills */}
+                    <div className="order-2 sm:order-1 relative flex items-center w-full sm:w-auto min-w-0 flex-1">
+                        {canScrollLeft && (
+                            <button
+                                type="button"
+                                onClick={() => handleScrollTabs('left')}
+                                aria-label="Scroll tabs left"
+                                className="absolute left-0.5 md:left-1 z-10 flex h-6 w-6 md:h-7 md:w-7 items-center justify-center rounded-full bg-white/95 text-slate-600 shadow-md border border-slate-200 hover:bg-slate-50 hover:text-purple-600 transition-all shrink-0 cursor-pointer"
+                            >
+                                <ChevronLeft size={14} />
+                            </button>
+                        )}
+
+                        <div
+                            ref={tabsContainerRef}
+                            onWheel={handleTabsWheel}
+                            onPointerDown={handlePointerDown}
+                            onPointerMove={handlePointerMove}
+                            onPointerUp={handlePointerUpOrCancel}
+                            onPointerCancel={handlePointerUpOrCancel}
+                            className={`flex items-center gap-1.5 md:gap-2 overflow-x-auto overflow-y-hidden py-0.5 px-0.5 w-full min-w-0 touch-pan-x overscroll-x-contain select-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden ${
+                                isPointerDown ? 'cursor-grabbing' : 'cursor-grab'
+                            }`}
+                            style={{ WebkitOverflowScrolling: 'touch' }}
+                        >
+                            {eventTabs.map((tab) => {
+                                const isActive = eventFilter === tab.id;
+                                return (
+                                    <button
+                                        key={tab.id}
+                                        type="button"
+                                        data-active={isActive ? 'true' : 'false'}
+                                        aria-pressed={isActive}
+                                        onClick={() => {
+                                            if (hasDragged.current) return;
+                                            setEventFilter(tab.id);
+                                            setCurrentPage(1);
+                                        }}
+                                        className={`inline-flex items-center gap-1.5 md:gap-2 rounded-full px-2.5 py-1 md:px-4 md:py-1.5 text-[10.5px] md:text-xs font-semibold border transition-all duration-150 shrink-0 select-none whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ${
                                             isActive
-                                                ? 'bg-white/20 text-white'
-                                                : 'bg-gray-100 text-gray-500'
+                                                ? 'bg-purple-600 text-white border-purple-600 shadow-xs'
+                                                : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
                                         }`}
                                     >
-                                        {tab.count}
-                                    </span>
-                                </button>
-                            );
-                        })}
+                                        {tab.id === 'Archived' && (
+                                            <Archive size={12} className={`md:w-[13px] md:h-[13px] ${isActive ? 'text-white' : 'text-gray-400'}`} />
+                                        )}
+                                        <span>{tab.label}</span>
+                                        <span
+                                            className={`inline-flex items-center justify-center min-w-[1.1rem] md:min-w-[1.25rem] h-4 md:h-5 px-1 md:px-1.5 rounded-full text-[9.5px] md:text-[11px] font-bold ${
+                                                isActive
+                                                    ? 'bg-white/20 text-white'
+                                                    : 'bg-gray-100 text-gray-500'
+                                            }`}
+                                        >
+                                            {tab.count}
+                                        </span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+
+                        {canScrollRight && (
+                            <button
+                                type="button"
+                                onClick={() => handleScrollTabs('right')}
+                                aria-label="Scroll tabs right"
+                                className="absolute right-0.5 md:right-1 z-10 flex h-6 w-6 md:h-7 md:w-7 items-center justify-center rounded-full bg-white/95 text-slate-600 shadow-md border border-slate-200 hover:bg-slate-50 hover:text-purple-600 transition-all shrink-0 cursor-pointer"
+                            >
+                                <ChevronRight size={14} />
+                            </button>
+                        )}
                     </div>
-                    <span className="text-xs font-semibold text-gray-400 shrink-0 self-end sm:self-auto">
-                        {eventFilter === 'Archived' ? `Archived: ${archivedEvents.length}` : `Active: ${events.length}`}
-                    </span>
+                </div>
+
+                {/* Mobile Section Header with Active Category & Tinted Quick Counters (Matches Student Population, Counseling & Support) */}
+                <div className="flex md:hidden items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-200/80 bg-white shadow-2xs shrink-0">
+                    <div className="min-w-0">
+                        <h2 className="text-xs font-extrabold text-slate-900 truncate">
+                            {eventFilter}
+                        </h2>
+                        <p className="text-[10px] font-medium text-slate-500">
+                            {totalEvents} {totalEvents === 1 ? 'item' : 'items'} shown
+                        </p>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                        <div className="rounded-lg border border-sky-200/80 bg-[#eff6ff] px-2 py-0.5 text-center min-w-[56px]">
+                            <span className="block text-[8px] font-extrabold uppercase tracking-wider text-sky-600">Activities</span>
+                            <span className="block text-[11px] font-black text-sky-800 leading-tight">{activitiesCount}</span>
+                        </div>
+                        <div className="rounded-lg border border-amber-200/80 bg-[#fffbeb] px-2 py-0.5 text-center min-w-[54px]">
+                            <span className="block text-[8px] font-extrabold uppercase tracking-wider text-amber-600">Notices</span>
+                            <span className="block text-[11px] font-black text-amber-800 leading-tight">{announcementsCount}</span>
+                        </div>
+                    </div>
                 </div>
 
                 {/* Content Area */}
-                <div className="flex-1 min-h-0 overflow-y-auto space-y-4">
+                <div className="flex-1 min-h-0 overflow-y-auto space-y-2.5 md:space-y-4 rounded-xl md:rounded-none border border-slate-200/80 md:border-0 bg-white md:bg-transparent p-2 md:p-0 shadow-2xs md:shadow-none">
                     <EventListSection
                         eventFilter={eventFilter}
                         events={events}
@@ -2041,29 +2302,29 @@ const CareStaffEventsPage = ({ functions }: CareStaffEventsPageProps) => {
                     />
                 </div>
 
-                {/* Pagination Container */}
-                <div className="bg-white border border-slate-200/80 rounded-2xl md:rounded-3xl px-5 md:px-6 py-3 flex items-center justify-between text-xs text-gray-500 shrink-0 shadow-xs">
+                {/* Pagination Container (FAB-safe pr-14 on mobile, unchanged on desktop) */}
+                <div className="sticky bottom-0 z-10 bg-white/95 md:bg-white backdrop-blur-md border border-slate-200/80 rounded-xl md:rounded-3xl px-3 py-2 pr-14 md:px-6 md:py-3 flex items-center justify-between text-[11px] md:text-xs text-slate-500 md:text-gray-500 shrink-0 shadow-xs">
                     <div>
                         Showing <span className="font-bold text-gray-900">{totalEvents === 0 ? 0 : `${startItem}–${endItem}`}</span> of <span className="font-bold text-gray-900">{totalEvents}</span>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5 md:gap-2">
                         <button
                             type="button"
                             onClick={() => setCurrentPage(Math.max(1, safePage - 1))}
                             disabled={isRefreshingData || safePage <= 1}
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 disabled:cursor-not-allowed disabled:opacity-40 transition-colors shadow-2xs cursor-pointer"
+                            className="inline-flex h-6 w-6 md:h-7 md:w-7 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 disabled:cursor-not-allowed disabled:opacity-40 transition-colors shadow-2xs cursor-pointer"
                             aria-label="Previous page"
                         >
                             <ChevronLeft size={14} />
                         </button>
-                        <span className="text-xs font-semibold text-gray-700 px-1">
+                        <span className="text-[11px] md:text-xs font-semibold text-gray-700 px-1">
                             {safePage} / {totalPages}
                         </span>
                         <button
                             type="button"
                             onClick={() => setCurrentPage(Math.min(totalPages, safePage + 1))}
                             disabled={isRefreshingData || safePage >= totalPages}
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 disabled:cursor-not-allowed disabled:opacity-40 transition-colors shadow-2xs cursor-pointer"
+                            className="inline-flex h-6 w-6 md:h-7 md:w-7 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 disabled:cursor-not-allowed disabled:opacity-40 transition-colors shadow-2xs cursor-pointer"
                             aria-label="Next page"
                         >
                             <ChevronRight size={14} />

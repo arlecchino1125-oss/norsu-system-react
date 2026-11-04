@@ -27,6 +27,10 @@ export default {
                 emerald: shadeVar('emerald'),
                 green: shadeVar('green'),
                 teal: shadeVar('teal'),
+                purple: shadeVar('purple'),
+                violet: shadeVar('violet'),
+                fuchsia: shadeVar('fuchsia'),
+                indigo: shadeVar('indigo'),
             }
         },
     },

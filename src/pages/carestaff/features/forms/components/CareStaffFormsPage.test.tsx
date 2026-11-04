@@ -123,4 +123,31 @@ describe('CareStaffFormsPage', () => {
         fireEvent.click(within(confirmShell).getByRole('button', { name: 'Cancel' }));
         expect(screen.queryByRole('heading', { name: 'Delete question?' })).not.toBeInTheDocument();
     });
+
+    it('supports mobile search filtering and collapsible summary toggle', () => {
+        render(<CareStaffFormsPage functions={{ showToast: vi.fn() }} />);
+
+        const summaryBtn = screen.getByRole('button', { name: 'Toggle assessment summary' });
+        expect(summaryBtn).toHaveAttribute('aria-expanded', 'false');
+        fireEvent.click(summaryBtn);
+        expect(summaryBtn).toHaveAttribute('aria-expanded', 'true');
+
+        const searchInput = screen.getByLabelText('Search assessment forms');
+        fireEvent.change(searchInput, { target: { value: 'nonexistent' } });
+        expect(screen.getByText('No assessment forms match your search.')).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Clear form search' }));
+        expect(screen.getByText('System Satisfaction Survey')).toBeInTheDocument();
+
+        const actionsTrigger = screen.getByRole('button', { name: 'Actions for System Satisfaction Survey' });
+        fireEvent.click(actionsTrigger);
+        const menu = screen.getByRole('menu', { name: 'Actions menu for System Satisfaction Survey' });
+        expect(within(menu).getByRole('menuitem', { name: 'Edit' })).toBeInTheDocument();
+        expect(within(menu).getByRole('menuitem', { name: 'Preview' })).toBeInTheDocument();
+        expect(within(menu).getByRole('menuitem', { name: 'Duplicate' })).toBeInTheDocument();
+        expect(within(menu).getByRole('menuitem', { name: 'Deactivate' })).toBeInTheDocument();
+
+        fireEvent.click(within(menu).getByRole('menuitem', { name: 'Deactivate' }));
+        expect(screen.getByRole('heading', { name: 'Deactivate Form' })).toBeInTheDocument();
+    });
 });

@@ -17,7 +17,7 @@ import { CARE_LOG_ENTRY_COLUMNS } from '../../../../../utils/careActivitiesLogbo
 import { facilitatorName, LOGBOOK_STATUS_TONE, monthLabelOf, sanitizeSearchTerm } from '../../../../../utils/peerLogbook';
 import { exportLogbookPdf } from '../../../../../utils/peerLogbookPdf';
 import { exportCareActivitiesLogbookPdf } from '../../../../../utils/careActivitiesLogbookPdf';
-import { formatHours, sessionDate, sessionHours, splitAmPm, totalHours } from '../../../../../utils/volunteerHours';
+import { formatHours, isSessionRunning, sessionDate, sessionHours, splitAmPm, totalHours } from '../../../../../utils/volunteerHours';
 import { sendTransactionalEmailNotification } from '../../../../../lib/transactionalEmail';
 import { buildPeerFacilitatorStatusEmailPayload } from '../../../../../utils/peerFacilitatorEmail';
 import { toTitleCase } from '../../../../../utils/formatters';
@@ -764,7 +764,8 @@ const formatDayLabel = (day: string) =>
 const spanLabel = (sessions: any[]) => {
     if (sessions.length === 0) return '—';
     const last = sessions[sessions.length - 1];
-    return `${formatClock(sessions[0].time_in)} – ${last.time_out ? formatClock(last.time_out) : 'ongoing'}`;
+    const end = last.time_out ? formatClock(last.time_out) : 'ongoing';
+    return `${formatClock(sessions[0].time_in)} – ${end}${last.time_out && isSessionRunning(last) ? ' (on duty)' : ''}`;
 };
 
 const DtrColumn = ({ label, sessions }: { label: string; sessions: any[] }) => (
@@ -781,6 +782,7 @@ const DtrColumn = ({ label, sessions }: { label: string; sessions: any[] }) => (
                     <li key={session.id} className="flex items-center justify-between gap-3 text-xs">
                         <span className="font-semibold text-slate-600">
                             {formatClock(session.time_in)} – {session.time_out ? formatClock(session.time_out) : <span className="font-bold text-amber-600">ongoing</span>}
+                            {session.time_out && isSessionRunning(session) && <span className="ml-1 font-bold text-emerald-600">(on duty)</span>}
                         </span>
                         <span className="font-bold text-slate-900">
                             {session.time_out ? formatHours(sessionHours(session)) : '—'}
@@ -857,7 +859,7 @@ const HoursTab = () => {
     if (days.length === 0) {
         return (
             <Card className="p-12 text-center text-gray-500">
-                No volunteer hours logged yet. Approved peer facilitators log their own time in and time out from the student portal.
+                No volunteer hours logged yet. Approved peer facilitators tap Time In once per shift from the student portal; each shift closes automatically at 12:00 PM or 5:00 PM.
             </Card>
         );
     }

@@ -10,7 +10,7 @@ type StaffExportScope = 'department' | 'care';
 interface StaffExportCenterPageProps {
     scope: StaffExportScope;
     departmentName?: string;
-    accent?: 'emerald' | 'purple';
+    accent?: 'emerald' | 'purple' | 'blue';
     showToast?: (msg: string, type?: 'success' | 'error' | 'info') => void;
 }
 
@@ -29,10 +29,16 @@ const ACCENT_STYLES = {
         active: 'bg-emerald-600 text-white border-emerald-600'
     },
     purple: {
-        icon: 'text-purple-600',
-        card: 'border-purple-100',
-        button: 'border-purple-200 hover:border-purple-300 hover:text-purple-700',
-        active: 'bg-purple-600 text-white border-purple-600'
+        icon: 'text-blue-600',
+        card: 'border-blue-100',
+        button: 'border-blue-200 hover:border-blue-300 hover:text-blue-700',
+        active: 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white border-blue-600'
+    },
+    blue: {
+        icon: 'text-blue-600',
+        card: 'border-blue-100',
+        button: 'border-blue-200 hover:border-blue-300 hover:text-blue-700',
+        active: 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white border-blue-600'
     }
 } as const;
 

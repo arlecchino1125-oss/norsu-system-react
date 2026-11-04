@@ -90,6 +90,13 @@ const CareStaffDashboard = () => {
         }
     }, [isAuthenticated, navigate]);
 
+    useEffect(() => {
+        document.body.dataset.careTheme = 'blue';
+        return () => {
+            delete document.body.dataset.careTheme;
+        };
+    }, []);
+
     const { showToast: pushSharedToast } = useToast();
     const showToastMessage = useCallback<ToastHandler>((msg, type = 'success') => {
         pushSharedToast(msg, type);
@@ -176,7 +183,7 @@ const CareStaffDashboard = () => {
                         title={HEADER_TITLES[activeTab] || activeTab}
                         permission={accessState}
                         description="This section is currently unavailable in the CARE Staff portal. Please check back later or coordinate with your administrator if you need urgent access."
-                        accent="purple"
+                        accent="blue"
                     />
                 );
             }
@@ -200,9 +207,9 @@ const CareStaffDashboard = () => {
             case 'events':
                 return <CareStaffEventsPage functions={functions} />;
             case 'calendar':
-                return <StaffCalendarPage scope="care" accent="purple" />;
+                return <StaffCalendarPage scope="care" accent="blue" />;
             case 'export_center':
-                return <StaffExportCenterPage scope="care" accent="purple" showToast={showToastMessage} />;
+                return <StaffExportCenterPage scope="care" accent="blue" showToast={showToastMessage} />;
             case 'scholarship':
                 return <CareStaffScholarshipPage functions={functions} />;
             case 'forms':
@@ -239,9 +246,9 @@ const CareStaffDashboard = () => {
 
     if (permissionsLoading) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-slate-50 px-6">
-                <div className="w-full max-w-xl rounded-3xl border border-purple-100 bg-white p-8 text-center shadow-xl">
-                    <div className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-purple-200 border-t-purple-500" />
+            <div data-care-theme="blue" className="min-h-screen flex items-center justify-center bg-slate-50 px-6">
+                <div className="w-full max-w-xl rounded-3xl border border-blue-100 bg-white p-8 text-center shadow-xl">
+                    <div className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-blue-200 border-t-blue-600" />
                     <p className="mt-4 text-sm font-semibold text-slate-700">Loading CARE Staff access rules...</p>
                 </div>
             </div>
@@ -250,7 +257,7 @@ const CareStaffDashboard = () => {
 
     if (permissionsError) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-slate-50 px-6">
+            <div data-care-theme="blue" className="min-h-screen flex items-center justify-center bg-slate-50 px-6">
                 <div className="w-full max-w-2xl rounded-3xl border border-rose-200 bg-white p-8 text-center shadow-xl">
                     <h1 className="text-2xl font-bold text-slate-900">Unable to load CARE Staff permissions</h1>
                     <p className="mt-3 text-sm leading-6 text-slate-500">{permissionsError}</p>
@@ -274,7 +281,7 @@ const CareStaffDashboard = () => {
             onOpenSettings={() => goToTab('settings')}
             headerTitle={headerTitle}
             portalLabel="NORSU-G CARE"
-            accent="purple"
+            accent="blue"
             onRefresh={refreshAll}
             isRefreshing={isRefreshing}
             refreshLabel="Refresh View"

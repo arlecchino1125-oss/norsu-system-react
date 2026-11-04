@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Calendar, CalendarDays, Clock, Filter, MapPin, MessageSquare, RefreshCw, Users } from 'lucide-react';
+import { Calendar, CalendarDays, ChevronLeft, ChevronRight, Clock, Filter, MapPin, MessageSquare, RefreshCw, Search, Users, X } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase';
 import { getDepartmentInterviewQueue } from '../../services/deptService';
@@ -12,7 +12,7 @@ type CalendarItemType = 'Interview' | 'Counseling' | 'Event';
 interface StaffCalendarPageProps {
     scope: StaffCalendarScope;
     departmentName?: string;
-    accent?: 'emerald' | 'purple';
+    accent?: 'emerald' | 'purple' | 'blue';
 }
 
 interface CalendarItem {
@@ -76,6 +76,8 @@ const ACCENT_STYLES = {
     }
 } as const;
 
+const CALENDAR_PAGE_SIZE = 10;
+
 const StaffCalendarPage = ({
     scope,
     departmentName,
@@ -83,6 +85,8 @@ const StaffCalendarPage = ({
 }: StaffCalendarPageProps) => {
     const [selectedType, setSelectedType] = useState<'All' | CalendarItemType>('All');
     const [selectedDate, setSelectedDate] = useState('');
+    const [searchTerm, setSearchTerm] = useState('');
+    const [currentPage, setCurrentPage] = useState(1);
     const styles = ACCENT_STYLES[accent];
 
     const isDeptScope = scope === 'department';
@@ -222,6 +226,8 @@ const StaffCalendarPage = ({
         return nextItems;
     }, [interviewRows, counselingRows, eventRows, scope]);
 
+    const normalizedSearchTerm = searchTerm.trim().toLowerCase();
+
     const filteredItems = useMemo(() => items.filter((item) => {
         if (selectedType !== 'All' && item.type !== selectedType) return false;
         if (selectedDate) {
@@ -229,8 +235,29 @@ const StaffCalendarPage = ({
             const itemDate = parsed ? parsed.toISOString().slice(0, 10) : '';
             if (itemDate !== selectedDate) return false;
         }
+        if (normalizedSearchTerm) {
+            const haystack = [
+                item.title,
+                item.details,
+                item.location,
+                item.status,
+                item.type,
+                item.dateLabel
+            ].join(' ').toLowerCase();
+            if (!haystack.includes(normalizedSearchTerm)) return false;
+        }
         return true;
-    }), [items, selectedDate, selectedType]);
+    }), [items, normalizedSearchTerm, selectedDate, selectedType]);
+
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [selectedType, selectedDate, normalizedSearchTerm]);
+
+    const totalItems = filteredItems.length;
+    const totalPages = Math.max(1, Math.ceil(totalItems / CALENDAR_PAGE_SIZE));
+    const safePage = Math.min(currentPage, totalPages);
+    const pageStartIndex = totalItems === 0 ? 0 : (safePage - 1) * CALENDAR_PAGE_SIZE + 1;
+    const pageEndIndex = Math.min(safePage * CALENDAR_PAGE_SIZE, totalItems);
 
     const summary = useMemo(() => ({
         interviews: items.filter((item) => item.type === 'Interview').length,
@@ -238,50 +265,72 @@ const StaffCalendarPage = ({
         events: items.filter((item) => item.type === 'Event').length
     }), [items]);
 
-    const kpiCards = [
+    const kpiCards: Array<{
+        label: string;
+        filterType: CalendarItemType;
+        value: number;
+        color: string;
+        bgColor: string;
+        iconColor: string;
+        activeRing: string;
+        icon: typeof Users;
+    }> = [
         {
             label: 'INTERVIEWS',
+            filterType: 'Interview',
             value: summary.interviews,
             color: 'text-purple-600',
             bgColor: 'bg-purple-50',
             iconColor: 'text-purple-400',
+            activeRing: 'ring-2 ring-purple-500/80 bg-purple-50/20 md:ring-0 md:bg-white',
             icon: Users
         },
         {
             label: 'COUNSELING',
+            filterType: 'Counseling',
             value: summary.counseling,
             color: 'text-blue-600',
             bgColor: 'bg-blue-50',
             iconColor: 'text-blue-400',
+            activeRing: 'ring-2 ring-blue-500/80 bg-blue-50/20 md:ring-0 md:bg-white',
             icon: MessageSquare
         },
         {
             label: 'EVENTS',
+            filterType: 'Event',
             value: summary.events,
             color: 'text-emerald-600',
             bgColor: 'bg-emerald-50',
             iconColor: 'text-emerald-400',
+            activeRing: 'ring-2 ring-emerald-500/80 bg-emerald-50/20 md:ring-0 md:bg-white',
             icon: Calendar
         }
     ];
 
+    const hasActiveFilters = selectedType !== 'All' || Boolean(selectedDate) || Boolean(normalizedSearchTerm);
+
     return (
-        <div className="flex h-full min-h-0 flex-col gap-4 animate-fade-in">
+        <div data-care-theme={scope === 'care' ? 'blue' : undefined} className="flex h-full min-h-0 w-full min-w-0 flex-col gap-2 md:gap-4 animate-fade-in">
             {/* Header Banner (Dark Gradient) */}
             <div
                 style={{
                     background: accent === 'emerald'
                         ? 'linear-gradient(135deg, #064e3b 0%, #065f46 100%)'
-                        : 'linear-gradient(135deg, #1e0f40 0%, #2d1b69 100%)'
+                        : 'linear-gradient(135deg, #0b1d3a 0%, #1e3a8a 100%)'
                 }}
-                className={`rounded-2xl md:rounded-3xl p-5 md:p-6 text-white shadow-md border flex flex-col md:flex-row md:items-center md:justify-between gap-4 shrink-0 ${
-                    accent === 'emerald' ? 'border-emerald-900/40' : 'border-purple-900/40'
+                className={`rounded-xl md:rounded-3xl px-3.5 py-2.5 sm:p-5 md:p-6 text-white shadow-md border flex flex-row md:flex-row items-center justify-between gap-2.5 md:gap-4 shrink-0 ${
+                    accent === 'emerald' ? 'border-emerald-900/40' : 'border-blue-900/40'
                 }`}
             >
-                <div>
-                    <h1 className="text-2xl font-bold tracking-tight text-white">Calendar View</h1>
-                    <p className={`mt-1 text-xs md:text-sm font-medium ${
-                        accent === 'emerald' ? 'text-emerald-200/70' : 'text-purple-300/70'
+                <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                        <h1 className="text-base sm:text-2xl font-extrabold md:font-bold tracking-tight text-white truncate">Calendar View</h1>
+                        <span className="md:hidden inline-flex items-center rounded-full bg-white/15 border border-white/20 px-2 py-0.5 text-[10px] font-bold text-white/95 shrink-0">
+                            {items.length} Upcoming
+                        </span>
+                    </div>
+                    <p className={`mt-0.5 md:mt-1 text-[11px] md:text-sm font-medium line-clamp-1 md:line-clamp-none ${
+                        accent === 'emerald' ? 'text-emerald-200/70' : 'text-blue-200/80'
                     }`}>
                         Simple upcoming list for interviews, counseling schedules, and events.
                     </p>
@@ -290,15 +339,15 @@ const StaffCalendarPage = ({
                     type="button"
                     onClick={() => void loadCalendarItems()}
                     disabled={isLoading}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold backdrop-blur-sm transition-all duration-200 hover:shadow-sm disabled:opacity-50 cursor-pointer self-start md:self-auto"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 md:px-3.5 md:py-2 rounded-lg md:rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[11px] md:text-xs font-semibold backdrop-blur-sm transition-all duration-200 hover:shadow-sm disabled:opacity-50 cursor-pointer shrink-0 self-center md:self-auto"
                 >
-                    <RefreshCw size={14} className={isLoading ? 'animate-spin' : ''} />
+                    <RefreshCw size={13} className={`md:w-3.5 md:h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
                     <span>{isLoading ? 'Refreshing...' : 'Refresh Calendar'}</span>
                 </button>
             </div>
 
-            {/* KPI / Metric Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* KPI / Metric Cards — Hidden on Mobile, Kept as is on Desktop */}
+            <div className="hidden md:grid md:grid-cols-3 gap-4 shrink-0">
                 {kpiCards.map((card) => {
                     const IconComponent = card.icon;
                     return (
@@ -326,34 +375,60 @@ const StaffCalendarPage = ({
             </div>
 
             {/* Filter Toolbar */}
-            <div className="bg-white rounded-2xl md:rounded-3xl border border-slate-200/80 px-5 md:px-6 py-3.5 shadow-xs flex items-center gap-3.5 flex-wrap">
-                <Filter size={18} className="text-gray-400 shrink-0" />
-                <select
-                    aria-label="Filter calendar items by type"
-                    value={selectedType}
-                    onChange={(event) => setSelectedType(event.target.value as 'All' | CalendarItemType)}
-                    className="rounded-xl border border-gray-200 bg-white px-3.5 py-1.5 text-xs md:text-sm text-gray-700 font-medium hover:border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 cursor-pointer"
-                >
-                    <option value="All">All Types</option>
-                    <option value="Interview">Interviews</option>
-                    <option value="Counseling">Counseling</option>
-                    <option value="Event">Events</option>
-                </select>
-                <input
-                    aria-label="Filter calendar items by date"
-                    type="date"
-                    value={selectedDate}
-                    onChange={(event) => setSelectedDate(event.target.value)}
-                    className="rounded-xl border border-gray-200 bg-white px-3.5 py-1.5 text-xs md:text-sm text-gray-700 font-medium hover:border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 cursor-pointer"
-                />
-                {(selectedType !== 'All' || selectedDate) && (
+            <div className="bg-white rounded-xl md:rounded-3xl border border-slate-200/80 p-2 md:px-6 md:py-3.5 shadow-xs flex flex-col md:flex-row md:items-center gap-2 md:gap-3.5 md:flex-wrap shrink-0">
+                {/* Mobile Quick Search Input */}
+                <div className="relative flex items-center md:hidden w-full">
+                    <Search size={13} className="absolute left-2.5 text-slate-400 pointer-events-none" />
+                    <input
+                        type="text"
+                        aria-label="Search calendar items"
+                        value={searchTerm}
+                        onChange={(event) => setSearchTerm(event.target.value)}
+                        placeholder="Search student, event, or venue..."
+                        className="w-full rounded-lg border border-slate-200/90 bg-slate-50/70 pl-8 pr-7 py-1.5 text-[11px] font-medium text-slate-700 placeholder:text-slate-400 focus:bg-white focus:border-purple-400 focus:outline-none"
+                    />
+                    {searchTerm && (
+                        <button
+                            type="button"
+                            aria-label="Clear search"
+                            onClick={() => setSearchTerm('')}
+                            className="absolute right-2 text-slate-400 hover:text-slate-600"
+                        >
+                            <X size={12} />
+                        </button>
+                    )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-1.5 w-full md:w-auto md:flex md:items-center md:gap-3.5">
+                    <Filter size={18} className="hidden md:block text-gray-400 shrink-0" />
+                    <select
+                        aria-label="Filter calendar items by type"
+                        value={selectedType}
+                        onChange={(event) => setSelectedType(event.target.value as 'All' | CalendarItemType)}
+                        className="w-full md:w-auto rounded-lg md:rounded-xl border border-gray-200 bg-white px-2.5 md:px-3.5 py-1.5 text-[11px] md:text-sm text-gray-700 font-medium hover:border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 cursor-pointer"
+                    >
+                        <option value="All">All Types</option>
+                        <option value="Interview">Interviews</option>
+                        <option value="Counseling">Counseling</option>
+                        <option value="Event">Events</option>
+                    </select>
+                    <input
+                        aria-label="Filter calendar items by date"
+                        type="date"
+                        value={selectedDate}
+                        onChange={(event) => setSelectedDate(event.target.value)}
+                        className="w-full md:w-auto rounded-lg md:rounded-xl border border-gray-200 bg-white px-2.5 md:px-3.5 py-1.5 text-[11px] md:text-sm text-gray-700 font-medium hover:border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500/20 cursor-pointer"
+                    />
+                </div>
+                {hasActiveFilters && (
                     <button
                         type="button"
                         onClick={() => {
                             setSelectedType('All');
                             setSelectedDate('');
+                            setSearchTerm('');
                         }}
-                        className="text-xs font-semibold text-purple-600 hover:text-purple-700 hover:underline ml-auto md:ml-2"
+                        className="text-[11px] md:text-xs font-semibold text-purple-600 hover:text-purple-700 hover:underline self-end md:self-auto ml-auto md:ml-2"
                     >
                         Reset Filters
                     </button>
@@ -361,38 +436,43 @@ const StaffCalendarPage = ({
             </div>
 
             {/* Upcoming Schedule Section Header */}
-            <div className="flex items-center gap-2 px-1 pt-1">
-                <Clock size={18} className={accent === 'emerald' ? 'text-emerald-600' : 'text-purple-600'} />
-                <h2 className="text-base font-bold text-gray-900">Upcoming Schedule</h2>
+            <div className="flex items-center justify-between gap-2 px-1 pt-0.5 md:pt-1 shrink-0">
+                <div className="flex items-center gap-1.5 md:gap-2">
+                    <Clock size={16} className={`md:w-[18px] md:h-[18px] ${accent === 'emerald' ? 'text-emerald-600' : 'text-purple-600'}`} />
+                    <h2 className="text-sm md:text-base font-bold text-gray-900">Upcoming Schedule</h2>
+                </div>
+                <span className="md:hidden inline-flex items-center rounded-full bg-purple-50 border border-purple-200/70 px-2 py-0.5 text-[10px] font-bold text-purple-700">
+                    {filteredItems.length} scheduled
+                </span>
             </div>
 
             {/* Upcoming Schedule Card */}
-            <div className="bg-white rounded-2xl md:rounded-3xl border border-slate-200/80 shadow-xs min-h-[340px] flex flex-col justify-center overflow-hidden">
+            <div className="bg-white rounded-xl md:rounded-3xl border border-slate-200/80 shadow-xs flex-1 min-h-0 md:min-h-[340px] flex flex-col justify-between md:justify-center overflow-hidden">
                 {error ? (
-                    <div className="flex flex-col items-center justify-center p-12 text-center text-red-600">
+                    <div className="flex-1 flex flex-col items-center justify-center p-8 md:p-12 text-center text-red-600">
                         <p className="text-sm font-semibold">{error}</p>
                     </div>
                 ) : isLoading ? (
-                    <div className="flex flex-col items-center justify-center p-12 text-center text-gray-500">
+                    <div className="flex-1 flex flex-col items-center justify-center p-8 md:p-12 text-center text-gray-500">
                         <RefreshCw size={24} className="animate-spin text-purple-500 mb-2" />
                         <p className="text-sm font-medium">Loading calendar items...</p>
                     </div>
                 ) : filteredItems.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center p-12 md:p-16 text-center">
-                        <div className="w-12 h-12 rounded-2xl bg-gray-50 border border-gray-100 flex items-center justify-center text-gray-300 mb-3 shadow-xs">
+                    <div className="flex-1 flex flex-col items-center justify-center p-8 md:p-16 text-center">
+                        <div className="w-11 h-11 md:w-12 md:h-12 rounded-2xl bg-gray-50 border border-gray-100 flex items-center justify-center text-gray-300 mb-2.5 md:mb-3 shadow-xs">
                             <Calendar size={22} className="text-gray-300 stroke-[1.5]" />
                         </div>
-                        <p className="text-sm font-bold text-gray-800">
+                        <p className="text-xs md:text-sm font-bold text-gray-800">
                             No upcoming items found for the selected filters.
                         </p>
-                        <p className="text-xs text-gray-400 mt-1">
+                        <p className="text-[11px] md:text-xs text-gray-400 mt-1">
                             Try changing the type or clearing the date filter.
                         </p>
                     </div>
                 ) : (
-                    <div className="overflow-x-auto">
-                        <table className="min-w-full text-left text-sm">
-                            <thead className="bg-gray-50/80 border-b border-gray-100 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                    <div className="flex-1 min-h-0 overflow-y-auto md:overflow-visible overflow-x-auto">
+                        <table className="block md:table min-w-full text-left text-sm">
+                            <thead className="hidden md:table-header-group bg-gray-50/80 border-b border-gray-100 text-xs font-semibold text-gray-500 uppercase tracking-wider">
                                 <tr>
                                     <th className="px-6 py-3.5">Date</th>
                                     <th className="px-6 py-3.5">Type</th>
@@ -401,23 +481,28 @@ const StaffCalendarPage = ({
                                     <th className="px-6 py-3.5">Status</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-gray-100">
-                                {filteredItems.map((item) => (
-                                    <tr key={item.id} className="hover:bg-gray-50/70 transition-colors">
-                                        <td className="px-6 py-4 align-top">
-                                            <div className="flex items-start gap-2.5">
-                                                <CalendarDays size={16} className={`mt-0.5 shrink-0 ${styles.icon}`} />
-                                                <div>
-                                                    <p className="font-semibold text-gray-900">{item.dateLabel}</p>
-                                                    <p className="text-xs text-gray-500 flex items-center gap-1 mt-0.5">
-                                                        <Clock size={12} className="shrink-0" />
+                            <tbody className="block md:table-row-group p-2 md:p-0 space-y-2 md:space-y-0 md:divide-y md:divide-gray-100">
+                                {filteredItems.map((item, index) => {
+                                    const isVisibleOnMobilePage = index >= (safePage - 1) * CALENDAR_PAGE_SIZE && index < safePage * CALENDAR_PAGE_SIZE;
+                                    return (
+                                    <tr
+                                        key={item.id}
+                                        className={`${isVisibleOnMobilePage ? 'block' : 'hidden'} md:table-row relative rounded-xl md:rounded-none border border-slate-200/85 md:border-0 bg-white p-3 md:p-0 shadow-2xs md:shadow-none hover:bg-gray-50/70 transition-colors`}
+                                    >
+                                        <td className="block md:table-cell px-2.5 py-1.5 md:px-6 md:py-4 rounded-lg md:rounded-none bg-slate-50/90 md:bg-transparent border border-slate-100 md:border-0 mb-2 md:mb-0 pr-24 md:pr-6 align-top">
+                                            <div className="flex items-center md:items-start gap-2 md:gap-2.5">
+                                                <CalendarDays size={15} className={`md:w-4 md:h-4 md:mt-0.5 shrink-0 ${styles.icon}`} />
+                                                <div className="flex items-center gap-2 md:block flex-wrap">
+                                                    <p className="text-xs md:text-sm font-bold md:font-semibold text-gray-900">{item.dateLabel}</p>
+                                                    <p className="text-[11px] md:text-xs text-gray-500 flex items-center gap-1 md:mt-0.5">
+                                                        <Clock size={11} className="md:w-3 md:h-3 shrink-0" />
                                                         {item.timeLabel}
                                                     </p>
                                                 </div>
                                             </div>
                                         </td>
-                                        <td className="px-6 py-4 align-top">
-                                            <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold border ${
+                                        <td className="block md:table-cell p-0 md:px-6 md:py-4 align-top absolute right-3 top-3.5 md:static">
+                                            <span className={`inline-flex rounded-full px-2 md:px-2.5 py-0.5 text-[10px] md:text-xs font-semibold border ${
                                                 item.type === 'Interview'
                                                     ? 'bg-purple-50 text-purple-700 border-purple-200/60'
                                                     : item.type === 'Counseling'
@@ -427,27 +512,58 @@ const StaffCalendarPage = ({
                                                 {item.type}
                                             </span>
                                         </td>
-                                        <td className="px-6 py-4 align-top">
-                                            <p className="font-semibold text-gray-900">{item.title}</p>
-                                            <p className="text-xs text-gray-500 mt-0.5">{item.details || 'No additional details'}</p>
+                                        <td className="block md:table-cell p-0 md:px-6 md:py-4 align-top">
+                                            <p className="text-[13px] md:text-sm font-bold md:font-semibold text-gray-900">{item.title}</p>
+                                            <p className="text-[11px] md:text-xs text-gray-500 mt-0.5">{item.details || 'No additional details'}</p>
                                         </td>
-                                        <td className="px-6 py-4 align-top">
-                                            <p className="text-sm text-gray-700 flex items-start gap-1.5">
-                                                <MapPin size={14} className="mt-0.5 text-gray-400 shrink-0" />
+                                        <td className="block md:table-cell p-0 mt-1.5 md:mt-0 md:px-6 md:py-4 align-top">
+                                            <p className="text-[11px] md:text-sm text-gray-700 flex items-start gap-1.5">
+                                                <MapPin size={13} className="md:w-3.5 md:h-3.5 mt-0.5 text-gray-400 shrink-0" />
                                                 <span>{item.location}</span>
                                             </p>
                                         </td>
-                                        <td className="px-6 py-4 align-top">
-                                            <span className="inline-flex rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold text-gray-700">
+                                        <td className="block md:table-cell p-0 mt-2 pt-1.5 border-t border-slate-100 md:border-0 md:mt-0 md:pt-0 md:px-6 md:py-4 align-top">
+                                            <span className="inline-flex rounded-full bg-gray-100 px-2 md:px-2.5 py-0.5 text-[10px] md:text-xs font-semibold text-gray-700">
                                                 {item.status}
                                             </span>
                                         </td>
                                     </tr>
-                                ))}
+                                    );
+                                })}
                             </tbody>
                         </table>
                     </div>
                 )}
+
+                {/* Mobile-only Sticky Pagination Footer */}
+                <div className="md:hidden flex items-center justify-between border-t border-slate-100 bg-slate-50/60 px-3 py-2 shrink-0">
+                    <span className="text-[11px] font-medium text-slate-500">
+                        Showing <strong className="font-bold text-slate-700">{totalItems === 0 ? 0 : `${pageStartIndex}-${pageEndIndex}`}</strong> of <strong className="font-bold text-slate-700">{totalItems}</strong>
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                        <button
+                            type="button"
+                            aria-label="Previous page"
+                            disabled={safePage <= 1}
+                            onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+                            className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 disabled:opacity-40"
+                        >
+                            <ChevronLeft size={13} />
+                        </button>
+                        <span className="text-[11px] font-bold text-slate-700 min-w-[28px] text-center">
+                            {safePage}/{totalPages}
+                        </span>
+                        <button
+                            type="button"
+                            aria-label="Next page"
+                            disabled={safePage >= totalPages}
+                            onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
+                            className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 disabled:opacity-40"
+                        >
+                            <ChevronRight size={13} />
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     );

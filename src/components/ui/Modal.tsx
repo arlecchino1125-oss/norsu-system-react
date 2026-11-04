@@ -88,7 +88,7 @@ export default function Modal({
         // Anchored mode mirrors the attendees-list layout: fills the content region
         // below its 4.25rem header, z below the sidebar so its toggle stays usable.
         <div className={anchorId
-          ? 'fixed sm:absolute inset-x-0 bottom-0 top-[3.15rem] sm:top-[4.25rem] z-[45] sm:z-20 flex p-1.5 sm:p-3'
+          ? 'absolute max-sm:fixed inset-x-0 bottom-0 top-[4.25rem] max-sm:top-[3.15rem] z-20 max-sm:z-[45] flex p-1.5 sm:p-3'
           : `fixed inset-0 ${zIndex} flex items-center justify-center p-4`}>
           {/* Backdrop */}
           <m.div

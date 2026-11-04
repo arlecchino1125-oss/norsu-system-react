@@ -60,6 +60,7 @@ export default function AccountSecuritySettings({
     const [isConfirmingEmail, setIsConfirmingEmail] = React.useState(false);
     const [isSendingPasswordOtp, setIsSendingPasswordOtp] = React.useState(false);
     const [isConfirmingPassword, setIsConfirmingPassword] = React.useState(false);
+    const [activeMobileSection, setActiveMobileSection] = React.useState<'email' | 'password'>('email');
 
     const emailOtpHint = emailOtpInfo?.maskedEmail
         ? `OTP sent to ${emailOtpInfo.maskedEmail}${emailOtpInfo.expiresInMinutes ? ` and expires in ${emailOtpInfo.expiresInMinutes} minutes.` : '.'}`
@@ -163,38 +164,66 @@ export default function AccountSecuritySettings({
     };
 
     return (
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:mt-6 sm:gap-4 lg:grid-cols-2">
-            <div className="rounded-2xl border border-blue-100/60 bg-blue-50/40 p-4 sm:p-5">
-                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-blue-500 sm:text-xs">Email</p>
-                <p className="mt-2 break-all text-xs font-semibold text-slate-800 sm:text-sm">{maskEmail(currentEmail)}</p>
-                <p className="mt-2 text-xs text-slate-500">{emailHelperText}</p>
-                <div className="mt-4 space-y-3">
+        <div className="mt-2.5 sm:mt-6">
+            <div className="md:hidden grid grid-cols-2 gap-1 rounded-xl bg-slate-100/90 border border-slate-200/70 p-1 mb-2.5">
+                <button
+                    type="button"
+                    onClick={() => setActiveMobileSection('email')}
+                    className={`rounded-lg py-1.5 px-2.5 text-[11px] font-bold transition-all ${
+                        activeMobileSection === 'email'
+                            ? 'bg-purple-600 text-white shadow-2xs'
+                            : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                >
+                    Email Address
+                </button>
+                <button
+                    type="button"
+                    onClick={() => setActiveMobileSection('password')}
+                    className={`rounded-lg py-1.5 px-2.5 text-[11px] font-bold transition-all ${
+                        activeMobileSection === 'password'
+                            ? 'bg-purple-600 text-white shadow-2xs'
+                            : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                >
+                    Password
+                </button>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-2">
+            <div className={`${activeMobileSection === 'email' ? 'block' : 'max-md:hidden md:block'} rounded-xl md:rounded-2xl border border-blue-100/60 bg-blue-50/40 p-3 sm:p-5`}>
+                <div className="flex max-md:items-center max-md:justify-between md:block gap-2">
+                    <p className="text-[10.5px] sm:text-xs font-bold uppercase tracking-[0.16em] sm:tracking-[0.18em] text-blue-500">Email</p>
+                    <p className="max-md:rounded-md max-md:bg-white/90 max-md:border max-md:border-blue-100 max-md:px-2 max-md:py-0.5 max-md:text-[10.5px] max-md:font-mono md:mt-2 break-all text-xs font-semibold text-slate-800 sm:text-sm">{maskEmail(currentEmail)}</p>
+                </div>
+                <p className="mt-1.5 md:mt-2 text-[11px] md:text-xs leading-snug md:leading-normal text-slate-500">{emailHelperText}</p>
+                <div className="mt-2.5 md:mt-4 space-y-2.5 md:space-y-3">
                     <div>
-                        <label htmlFor="account-security-new-email" className="mb-1 block text-[11px] font-bold uppercase text-slate-400">New Email</label>
-                        <input
-                            id="account-security-new-email"
-                            type="email"
-                            value={securityEmail}
-                            onChange={(event) => setSecurityEmail(event.target.value)}
-                            className={INPUT_CLASS}
-                            placeholder="name@example.com"
-                        />
-                    </div>
-                    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                        <button
-                            type="button"
-                            onClick={handleRequestEmailOtp}
-                            disabled={isSendingEmailOtp || isConfirmingEmail}
-                            className={PRIMARY_BUTTON_CLASS}
-                        >
-                                        {isSendingEmailOtp ? 'Sending OTP...' : 'Send OTP'}
-                        </button>
+                        <label htmlFor="account-security-new-email" className="mb-1 block text-[10px] md:text-[11px] font-bold uppercase text-slate-400">New Email</label>
+                        <div className="flex max-md:flex-row max-md:items-center gap-2 md:block">
+                            <input
+                                id="account-security-new-email"
+                                type="email"
+                                value={securityEmail}
+                                onChange={(event) => setSecurityEmail(event.target.value)}
+                                className={`${INPUT_CLASS} max-md:py-1.5 max-md:text-xs max-md:rounded-lg`}
+                                placeholder="name@example.com"
+                            />
+                            <button
+                                type="button"
+                                onClick={handleRequestEmailOtp}
+                                disabled={isSendingEmailOtp || isConfirmingEmail}
+                                className={`${PRIMARY_BUTTON_CLASS} max-md:w-auto max-md:shrink-0 max-md:px-3 max-md:py-1.5 max-md:text-xs max-md:rounded-lg md:mt-3`}
+                            >
+                                {isSendingEmailOtp ? 'Sending OTP...' : 'Send OTP'}
+                            </button>
+                        </div>
                     </div>
                     {emailOtpInfo && (
-                        <div className="rounded-xl border border-blue-100 bg-white/80 p-4">
-                            <p className="text-xs font-medium text-slate-500">{emailOtpHint}</p>
-                            <div className="mt-3">
-                                <label htmlFor="account-security-email-otp" className="mb-1 block text-[11px] font-bold uppercase text-slate-400">OTP Code</label>
+                        <div className="rounded-xl border border-blue-100 bg-white/80 p-3 md:p-4">
+                            <p className="text-[11px] md:text-xs font-medium text-slate-500">{emailOtpHint}</p>
+                            <div className="mt-2 md:mt-3">
+                                <label htmlFor="account-security-email-otp" className="mb-1 block text-[10px] md:text-[11px] font-bold uppercase text-slate-400">OTP Code</label>
                                 <input
                                     id="account-security-email-otp"
                                     type="text"
@@ -202,7 +231,7 @@ export default function AccountSecuritySettings({
                                     maxLength={6}
                                     value={emailOtp}
                                     onChange={(event) => setEmailOtp(event.target.value)}
-                                    className={INPUT_CLASS}
+                                    className={`${INPUT_CLASS} max-md:py-1.5 max-md:text-xs`}
                                     placeholder="Enter 6-digit OTP"
                                 />
                             </div>
@@ -210,7 +239,7 @@ export default function AccountSecuritySettings({
                                 type="button"
                                 onClick={handleConfirmEmailChange}
                                 disabled={isConfirmingEmail || isSendingEmailOtp}
-                                className={`${PRIMARY_BUTTON_CLASS} mt-3`}
+                                className={`${PRIMARY_BUTTON_CLASS} mt-2.5 md:mt-3 max-md:py-1.5 max-md:text-xs`}
                             >
                                 {isConfirmingEmail ? 'Confirming Email...' : 'Confirm Email Update'}
                             </button>
@@ -219,24 +248,24 @@ export default function AccountSecuritySettings({
                 </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-4 sm:p-5">
-                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500 sm:text-xs">Password</p>
-                <p className="mt-2 text-xs text-slate-500">{passwordHelperText}</p>
-                <div className="mt-4 space-y-3">
+            <div className={`${activeMobileSection === 'password' ? 'block' : 'max-md:hidden md:block'} rounded-xl md:rounded-2xl border border-slate-200 bg-slate-50/80 p-3 sm:p-5`}>
+                <p className="text-[10.5px] sm:text-xs font-bold uppercase tracking-[0.16em] sm:tracking-[0.18em] text-slate-500">Password</p>
+                <p className="mt-1.5 md:mt-2 text-[11px] md:text-xs leading-snug md:leading-normal text-slate-500">{passwordHelperText}</p>
+                <div className="mt-2.5 md:mt-4 space-y-2.5 md:space-y-3">
                     <button
                         type="button"
                         onClick={handleRequestPasswordOtp}
                         disabled={isSendingPasswordOtp || isConfirmingPassword}
-                        className={SECONDARY_BUTTON_CLASS}
+                        className={`${SECONDARY_BUTTON_CLASS} max-md:py-1.5 max-md:text-xs max-md:rounded-lg`}
                     >
                         {isSendingPasswordOtp ? 'Sending OTP...' : `Send OTP to ${loginLabel}`}
                     </button>
                     {passwordOtpInfo && (
-                        <div className="rounded-xl border border-slate-200 bg-white p-4">
-                            <p className="text-xs font-medium text-slate-500">{passwordOtpHint}</p>
-                            <div className="mt-3 space-y-3">
+                        <div className="rounded-xl border border-slate-200 bg-white p-3 md:p-4">
+                            <p className="text-[11px] md:text-xs font-medium text-slate-500">{passwordOtpHint}</p>
+                            <div className="mt-2.5 md:mt-3 space-y-2.5 md:space-y-3">
                                 <div>
-                                    <label htmlFor="account-security-password-otp" className="mb-1 block text-[11px] font-bold uppercase text-slate-400">OTP Code</label>
+                                    <label htmlFor="account-security-password-otp" className="mb-1 block text-[10px] md:text-[11px] font-bold uppercase text-slate-400">OTP Code</label>
                                     <input
                                         id="account-security-password-otp"
                                         type="text"
@@ -244,29 +273,29 @@ export default function AccountSecuritySettings({
                                         maxLength={6}
                                         value={passwordOtp}
                                         onChange={(event) => setPasswordOtp(event.target.value)}
-                                        className={INPUT_CLASS}
+                                        className={`${INPUT_CLASS} max-md:py-1.5 max-md:text-xs`}
                                         placeholder="Enter 6-digit OTP"
                                     />
                                 </div>
                                 <div>
-                                    <label htmlFor="account-security-new-password" className="mb-1 block text-[11px] font-bold uppercase text-slate-400">New Password</label>
+                                    <label htmlFor="account-security-new-password" className="mb-1 block text-[10px] md:text-[11px] font-bold uppercase text-slate-400">New Password</label>
                                     <input
                                         id="account-security-new-password"
                                         type="password"
                                         value={newPassword}
                                         onChange={(event) => setNewPassword(event.target.value)}
-                                        className={INPUT_CLASS}
+                                        className={`${INPUT_CLASS} max-md:py-1.5 max-md:text-xs`}
                                         placeholder="At least 8 characters"
                                     />
                                 </div>
                                 <div>
-                                    <label htmlFor="account-security-confirm-password" className="mb-1 block text-[11px] font-bold uppercase text-slate-400">Confirm Password</label>
+                                    <label htmlFor="account-security-confirm-password" className="mb-1 block text-[10px] md:text-[11px] font-bold uppercase text-slate-400">Confirm Password</label>
                                     <input
                                         id="account-security-confirm-password"
                                         type="password"
                                         value={confirmPassword}
                                         onChange={(event) => setConfirmPassword(event.target.value)}
-                                        className={INPUT_CLASS}
+                                        className={`${INPUT_CLASS} max-md:py-1.5 max-md:text-xs`}
                                         placeholder="Re-enter new password"
                                     />
                                 </div>
@@ -275,13 +304,14 @@ export default function AccountSecuritySettings({
                                 type="button"
                                 onClick={handleConfirmPasswordChange}
                                 disabled={isConfirmingPassword || isSendingPasswordOtp}
-                                className={`${SECONDARY_BUTTON_CLASS} mt-3`}
+                                className={`${SECONDARY_BUTTON_CLASS} mt-2.5 md:mt-3 max-md:py-1.5 max-md:text-xs`}
                             >
                                 {isConfirmingPassword ? 'Confirming Password...' : 'Confirm Password Change'}
                             </button>
                         </div>
                     )}
                 </div>
+            </div>
             </div>
         </div>
     );

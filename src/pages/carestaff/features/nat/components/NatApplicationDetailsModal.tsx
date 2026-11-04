@@ -33,7 +33,7 @@ const NatApplicationDetailsModal = ({
                 >
                     {/* Header */}
                     <div className="px-8 py-6 bg-gradient-to-br from-purple-900 via-purple-950 to-slate-950 text-white flex-shrink-0 relative overflow-hidden">
-                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(168,85,247,0.15),transparent)] pointer-events-none" />
+                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(59,130,246,0.15),transparent)] pointer-events-none" />
                         <div className="flex justify-between items-start relative z-10 gap-4">
                             <div>
                                 <p className="text-[10px] font-extrabold uppercase tracking-wider text-purple-300/80 mb-1">Negros Oriental State University — CARE Center</p>

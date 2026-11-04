@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Plus, ClipboardList, Trash2, XCircle, Download, UploadCloud, Archive, Eye, Pencil, Copy, RotateCcw } from 'lucide-react';
+import { Plus, ClipboardList, Trash2, XCircle, Download, UploadCloud, Archive, Eye, Pencil, Copy, RotateCcw, Search, X, ChevronDown, ChevronUp, MoreVertical } from 'lucide-react';
 import { usePermissions } from '../../../../../hooks/usePermissions';
 import { supabase } from '../../../../../lib/supabase';
 import { managedArchiveService } from '../../../../../services/managedArchiveService';
@@ -30,28 +30,127 @@ const handleDownloadTemplate = () => {
     window.URL.revokeObjectURL(url);
 };
 
-const FormCard = ({ form, canArchiveRecords, onEdit, onPreview, onDuplicate, onDeactivate }: any) => (
-    <Card className="h-full transition-shadow duration-200 hover:shadow-md">
-        <CardContent className="flex h-full flex-col !p-5">
-            <div className="mb-3 flex items-start justify-between gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-purple-100 text-purple-600"><ClipboardList size={20} /></div>
-                <span className="text-right text-xs font-medium text-gray-500">
-                    {form.responses ?? 0} response{(form.responses ?? 0) === 1 ? '' : 's'}
-                    <span className="block text-[11px] font-normal text-gray-400">Updated {form.lastUpdated}</span>
-                </span>
-            </div>
-            <h3 className="mb-4 flex-1 text-base font-bold text-gray-900">{form.title}</h3>
-            <div className="flex flex-wrap gap-2 border-t border-gray-100 pt-4">
-                <Button variant="primary" size="sm" className="flex-1 whitespace-nowrap" leftIcon={<Pencil size={14} />} onClick={onEdit}>Edit</Button>
-                <Button variant="secondary" size="sm" className="flex-1 whitespace-nowrap" leftIcon={<Eye size={14} />} onClick={onPreview}>Preview</Button>
-                <Button variant="secondary" size="sm" className="flex-1 whitespace-nowrap" leftIcon={<Copy size={14} />} onClick={onDuplicate} title="Re-run this assessment later with the same questions">Duplicate</Button>
-                {canArchiveRecords && (
-                    <Button variant="ghost" size="sm" className="flex-1 whitespace-nowrap text-amber-700 hover:bg-amber-50 hover:text-amber-800" leftIcon={<Archive size={14} />} onClick={onDeactivate} aria-label="Deactivate Form">Deactivate</Button>
-                )}
-            </div>
-        </CardContent>
-    </Card>
-);
+const FormCard = ({ form, canArchiveRecords, onEdit, onPreview, onDuplicate, onDeactivate }: any) => {
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const menuRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        if (!isMenuOpen) return;
+        const handleClickOutside = (event: MouseEvent) => {
+            if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+                setIsMenuOpen(false);
+            }
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, [isMenuOpen]);
+
+    return (
+        <Card className={`h-full transition-shadow duration-200 hover:shadow-md max-md:!rounded-xl max-md:!border-slate-200/85 ${isMenuOpen ? 'relative z-20' : ''}`}>
+            <CardContent className="flex h-full flex-col !p-3.5 md:!p-5">
+                <div className="mb-2 md:mb-3 flex items-center md:items-start justify-between gap-2 md:gap-3">
+                    <div className="flex items-center gap-2">
+                        <div className="flex h-8 w-8 md:h-10 md:w-10 shrink-0 items-center justify-center rounded-lg bg-purple-100 text-purple-600">
+                            <ClipboardList size={18} className="md:w-5 md:h-5" />
+                        </div>
+                        <span className="md:hidden inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                            Active
+                        </span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                        <span className="text-right text-[11px] md:text-xs font-bold md:font-medium text-purple-700 md:text-gray-500 max-md:rounded-lg max-md:bg-purple-50/80 max-md:border max-md:border-purple-100 max-md:px-2 max-md:py-0.5">
+                            {form.responses ?? 0} response{(form.responses ?? 0) === 1 ? '' : 's'}
+                            <span className="block text-[9.5px] md:text-[11px] font-normal text-slate-400 md:text-gray-400">Updated {form.lastUpdated}</span>
+                        </span>
+                        <div ref={menuRef} className="relative md:hidden">
+                            <button
+                                type="button"
+                                onClick={() => setIsMenuOpen((prev) => !prev)}
+                                aria-expanded={isMenuOpen}
+                                aria-haspopup="menu"
+                                aria-label={`Actions for ${form.title}`}
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-50/80 text-slate-600 hover:border-purple-200 hover:bg-purple-50 hover:text-purple-700 transition-colors"
+                            >
+                                <MoreVertical size={15} />
+                            </button>
+                            {isMenuOpen && (
+                                <div
+                                    role="menu"
+                                    aria-label={`Actions menu for ${form.title}`}
+                                    className="absolute right-0 top-full mt-1.5 w-40 rounded-xl border border-slate-200/90 bg-white p-1 shadow-xl z-30"
+                                >
+                                    <button
+                                        type="button"
+                                        role="menuitem"
+                                        onClick={() => {
+                                            setIsMenuOpen(false);
+                                            onEdit();
+                                        }}
+                                        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-bold text-purple-700 hover:bg-purple-50 transition-colors"
+                                    >
+                                        <Pencil size={13} className="shrink-0" />
+                                        <span>Edit</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        role="menuitem"
+                                        onClick={() => {
+                                            setIsMenuOpen(false);
+                                            onPreview();
+                                        }}
+                                        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                                    >
+                                        <Eye size={13} className="shrink-0 text-slate-500" />
+                                        <span>Preview</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        role="menuitem"
+                                        onClick={() => {
+                                            setIsMenuOpen(false);
+                                            onDuplicate();
+                                        }}
+                                        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                                    >
+                                        <Copy size={13} className="shrink-0 text-slate-500" />
+                                        <span>Duplicate</span>
+                                    </button>
+                                    {canArchiveRecords && (
+                                        <button
+                                            type="button"
+                                            role="menuitem"
+                                            onClick={() => {
+                                                setIsMenuOpen(false);
+                                                onDeactivate();
+                                            }}
+                                            className="mt-0.5 flex w-full items-center gap-2 border-t border-slate-100 rounded-b-lg px-2.5 py-2 text-left text-xs font-semibold text-amber-700 hover:bg-amber-50 transition-colors"
+                                        >
+                                            <Archive size={13} className="shrink-0" />
+                                            <span>Deactivate</span>
+                                        </button>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+                <h3 className="mb-1 md:mb-4 flex-1 text-sm md:text-base font-extrabold md:font-bold text-slate-900 md:text-gray-900 leading-snug">{form.title}</h3>
+                {form.description ? (
+                    <p className="md:hidden text-[11px] text-slate-500 line-clamp-2">{form.description}</p>
+                ) : null}
+                <div className="max-md:hidden flex flex-wrap gap-2 border-t border-gray-100 pt-4">
+                    <Button variant="primary" size="sm" className="flex-1 whitespace-nowrap" leftIcon={<Pencil size={14} />} onClick={onEdit}>Edit</Button>
+                    <Button variant="secondary" size="sm" className="flex-1 whitespace-nowrap" leftIcon={<Eye size={14} />} onClick={onPreview}>Preview</Button>
+                    <Button variant="secondary" size="sm" className="flex-1 whitespace-nowrap" leftIcon={<Copy size={14} />} onClick={onDuplicate} title="Re-run this assessment later with the same questions">Duplicate</Button>
+                    {canArchiveRecords && (
+                        <Button variant="ghost" size="sm" className="flex-1 whitespace-nowrap text-amber-700 hover:bg-amber-50 hover:text-amber-800" leftIcon={<Archive size={14} />} onClick={onDeactivate} aria-label="Deactivate Form">Deactivate</Button>
+                    )}
+                </div>
+            </CardContent>
+        </Card>
+    );
+};
 
 const isTextQuestion = (question: any) => question?.question_type === 'text' || question?.question_type === 'open_ended';
 
@@ -83,41 +182,41 @@ const FormEditorModal = ({
     form, setForm, questions, canDeleteRecords,
     onQuestionChange, onQuestionTypeChange, onQuestionRequiredChange, onAddQuestion, onRemoveQuestion, onBulkUpload, onClose, onSave
 }: any) => (
-    <div className="absolute inset-x-0 bottom-0 top-[4.25rem] z-20 flex bg-slate-950/30 p-2 backdrop-blur-[2px] sm:p-3">
+    <div className="absolute max-md:fixed inset-x-0 bottom-0 top-[4.25rem] max-md:top-[3.15rem] z-20 max-md:z-[45] flex bg-slate-950/30 p-1.5 sm:p-3 backdrop-blur-[2px]">
         <Card className="relative flex h-full w-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xl">
-            <div className="flex shrink-0 items-center justify-between border-b border-gray-100 px-6 py-5">
-                <h3 className="font-bold text-lg text-gray-900">{form.id ? 'Edit Form' : 'Create Form'}</h3>
+            <div className="flex shrink-0 items-center justify-between border-b border-gray-100 px-4 py-3 md:px-6 md:py-5">
+                <h3 className="font-bold text-sm md:text-lg text-gray-900">{form.id ? 'Edit Form' : 'Create Form'}</h3>
                 <Button variant="ghost" size="sm" aria-label="Close form editor" onClick={onClose}><XCircle size={20} /></Button>
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
-                <div className="mb-6"><label htmlFor="care-form-title" className="block text-xs font-bold text-gray-700 mb-1">Form Title</label><input id="care-form-title" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" placeholder="e.g. Student Satisfaction Survey" /></div>
-                <div className="mb-6"><label htmlFor="care-form-description" className="block text-xs font-bold text-gray-700 mb-1">Description</label><textarea id="care-form-description" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" rows={2} placeholder="Purpose of this form..."></textarea></div>
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-                    <p className="block text-xs font-bold text-gray-700">Questions</p>
-                    <div className="flex flex-wrap items-center gap-2">
-                        <Button variant="ghost" size="sm" leftIcon={<Download size={14} />} onClick={handleDownloadTemplate}>Download Template</Button>
-                        <label className="flex min-h-8 cursor-pointer items-center rounded-lg px-3 text-xs font-bold text-purple-600 hover:bg-purple-50"><UploadCloud size={14} className="mr-1.5" /> Upload Questions<input type="file" accept=".txt,.csv" className="hidden" onChange={onBulkUpload} /></label>
-                        <Button variant="ghost" size="sm" leftIcon={<Plus size={14} />} onClick={() => onAddQuestion('text')}>Add Text Field</Button>
-                        <Button variant="ghost" size="sm" leftIcon={<Plus size={14} />} onClick={() => onAddQuestion('scale')}>Add Question</Button>
+            <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 md:px-6 md:py-5">
+                <div className="mb-3 md:mb-6"><label htmlFor="care-form-title" className="block text-[11px] md:text-xs font-bold text-gray-700 mb-1">Form Title</label><input id="care-form-title" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} className="w-full px-3 py-1.5 md:py-2 border border-gray-300 rounded-lg text-xs md:text-sm" placeholder="e.g. Student Satisfaction Survey" /></div>
+                <div className="mb-3 md:mb-6"><label htmlFor="care-form-description" className="block text-[11px] md:text-xs font-bold text-gray-700 mb-1">Description</label><textarea id="care-form-description" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} className="w-full px-3 py-1.5 md:py-2 border border-gray-300 rounded-lg text-xs md:text-sm" rows={2} placeholder="Purpose of this form..."></textarea></div>
+                <div className="mb-2.5 md:mb-3 flex flex-col md:flex-row md:flex-wrap md:items-center justify-between gap-2 md:gap-3">
+                    <p className="block text-[11px] md:text-xs font-bold text-gray-700">Questions ({questions.length})</p>
+                    <div className="max-md:grid max-md:grid-cols-2 max-md:gap-1.5 flex flex-wrap items-center gap-2">
+                        <Button variant="ghost" size="sm" className="max-md:border max-md:border-slate-200 max-md:bg-slate-50/70 max-md:!px-2 max-md:!py-1.5 max-md:!text-[10.5px]" leftIcon={<Download size={13} />} onClick={handleDownloadTemplate}>Download Template</Button>
+                        <label className="flex min-h-8 cursor-pointer items-center justify-center rounded-lg px-2 md:px-3 text-[10.5px] md:text-xs font-bold text-purple-600 hover:bg-purple-50 max-md:border max-md:border-purple-200 max-md:bg-purple-50/60"><UploadCloud size={13} className="mr-1.5 shrink-0" /> Upload Questions<input type="file" accept=".txt,.csv" className="hidden" onChange={onBulkUpload} /></label>
+                        <Button variant="ghost" size="sm" className="max-md:border max-md:border-slate-200 max-md:bg-slate-50/70 max-md:!px-2 max-md:!py-1.5 max-md:!text-[10.5px]" leftIcon={<Plus size={13} />} onClick={() => onAddQuestion('text')}>Add Text Field</Button>
+                        <Button variant="ghost" size="sm" className="max-md:border max-md:border-purple-200 max-md:bg-purple-50/60 max-md:!text-purple-700 max-md:!px-2 max-md:!py-1.5 max-md:!text-[10.5px]" leftIcon={<Plus size={13} />} onClick={() => onAddQuestion('scale')}>Add Question</Button>
                     </div>
                 </div>
                 <div className="space-y-2">
                     {questions.map((q: any, idx: number) => {
                         const canRemoveQuestion = canDeleteRecords || !q.id;
                         return (
-                            <div key={q.id ?? q.clientId} className="flex gap-2 items-center">
-                                <div className="bg-gray-100 px-3 py-2 rounded-l-lg border border-r-0 border-gray-300 text-gray-500 text-xs flex items-center h-full">{idx + 1}</div>
-                                <input aria-label={`Question ${idx + 1}`} value={q.question_text} onChange={e => onQuestionChange(idx, e.target.value)} className="flex-1 min-w-0 px-3 py-2 border border-gray-300 rounded-none text-sm focus:outline-none focus:border-blue-600" placeholder="Enter question text..." />
+                            <div key={q.id ?? q.clientId} className="flex max-md:flex-wrap gap-1.5 md:gap-2 items-center max-md:rounded-xl max-md:border max-md:border-slate-200 max-md:bg-slate-50/60 max-md:p-2">
+                                <div className="bg-gray-100 max-md:bg-purple-100 max-md:text-purple-700 max-md:font-bold px-2.5 md:px-3 py-1.5 md:py-2 rounded-l-lg max-md:rounded-lg border border-r-0 max-md:border-r border-gray-300 max-md:border-purple-200 text-gray-500 text-[11px] md:text-xs flex items-center h-full">{idx + 1}</div>
+                                <input aria-label={`Question ${idx + 1}`} value={q.question_text} onChange={e => onQuestionChange(idx, e.target.value)} className="flex-1 min-w-0 max-md:w-[calc(100%-2.75rem)] max-md:flex-none px-2.5 md:px-3 py-1.5 md:py-2 border border-gray-300 rounded-none max-md:rounded-lg max-md:bg-white text-xs md:text-sm focus:outline-none focus:border-blue-600" placeholder="Enter question text..." />
                                 <select
                                     aria-label={`Answer type for question ${idx + 1}`}
                                     value={isTextQuestion(q) ? 'text' : 'scale'}
                                     onChange={e => onQuestionTypeChange(idx, e.target.value)}
-                                    className="shrink-0 rounded-none border border-l-0 border-gray-300 bg-white px-2 py-2 text-xs font-bold text-gray-600 focus:outline-none focus:border-blue-600"
+                                    className="shrink-0 max-md:flex-1 rounded-none max-md:rounded-lg border border-l-0 max-md:border-l border-gray-300 bg-white px-2 py-1.5 md:py-2 text-[11px] md:text-xs font-bold text-gray-600 focus:outline-none focus:border-blue-600"
                                 >
                                     <option value="scale">Scale 1-5</option>
                                     <option value="text">Text answer</option>
                                 </select>
-                                <label className={`flex shrink-0 items-center gap-1.5 border border-l-0 border-gray-300 bg-white px-2 py-2 text-[11px] font-bold text-gray-600 ${canRemoveQuestion ? 'rounded-none' : 'rounded-r-lg'}`}>
+                                <label className={`flex shrink-0 items-center gap-1.5 border border-l-0 max-md:border-l border-gray-300 bg-white px-2 py-1.5 md:py-2 text-[11px] font-bold text-gray-600 max-md:rounded-lg ${canRemoveQuestion ? 'rounded-none' : 'rounded-r-lg'}`}>
                                     <input
                                         type="checkbox"
                                         aria-label={`Required for question ${idx + 1}`}
@@ -128,39 +227,39 @@ const FormEditorModal = ({
                                     Required
                                 </label>
                                 {canRemoveQuestion && (
-                                    <Button variant="danger" size="sm" className="border-l-0 rounded-l-none rounded-r-lg" aria-label={`Remove question ${idx + 1}`} onClick={() => onRemoveQuestion(idx)}><Trash2 size={14} /></Button>
+                                    <Button variant="danger" size="sm" className="border-l-0 rounded-l-none rounded-r-lg max-md:rounded-lg max-md:border-l" aria-label={`Remove question ${idx + 1}`} onClick={() => onRemoveQuestion(idx)}><Trash2 size={14} /></Button>
                                 )}
                             </div>
                         );
                     })}
-                    {questions.length === 0 && <p className="text-sm text-gray-400 italic text-center py-4">No questions added yet.</p>}
+                    {questions.length === 0 && <p className="text-xs md:text-sm text-gray-400 italic text-center py-4">No questions added yet.</p>}
                 </div>
             </div>
-            <div className="flex shrink-0 justify-end gap-3 border-t border-gray-100 bg-gray-50/50 px-6 py-4">
-                <Button variant="secondary" onClick={onClose}>Cancel</Button>
-                <Button variant="primary" onClick={onSave}>Save Changes</Button>
+            <div className="flex shrink-0 justify-end gap-2 md:gap-3 border-t border-gray-100 bg-gray-50/50 px-4 py-2.5 max-md:pr-14 md:px-6 md:py-4">
+                <Button variant="secondary" className="max-md:!py-1.5 max-md:!text-xs" onClick={onClose}>Cancel</Button>
+                <Button variant="primary" className="max-md:!py-1.5 max-md:!text-xs" onClick={onSave}>Save Changes</Button>
             </div>
         </Card>
     </div>
 );
 
 const FormPreviewModal = ({ form, onClose }: any) => (
-    <div className="absolute inset-x-0 bottom-0 top-[4.25rem] z-20 flex bg-slate-950/30 p-2 backdrop-blur-[2px] sm:p-3">
+    <div className="absolute max-md:fixed inset-x-0 bottom-0 top-[4.25rem] max-md:top-[3.15rem] z-20 max-md:z-[45] flex bg-slate-950/30 p-1.5 sm:p-3 backdrop-blur-[2px]">
         <Card className="relative flex h-full w-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xl">
-            <div className="flex shrink-0 items-center justify-between border-b border-gray-100 px-6 py-5">
-                <h3 className="font-bold text-lg text-gray-900">Preview: {form.title}</h3>
+            <div className="flex shrink-0 items-center justify-between border-b border-gray-100 px-4 py-3 md:px-6 md:py-5 gap-2">
+                <h3 className="font-bold text-sm md:text-lg text-gray-900 truncate">Preview: {form.title}</h3>
                 <Button variant="ghost" size="sm" aria-label="Close form preview" onClick={onClose}><XCircle size={20} /></Button>
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto bg-gray-50/60 px-6 py-5">
-                <div className="mx-auto max-w-3xl rounded-xl border border-gray-200 bg-white p-8 shadow-sm">
-                    <h2 className="text-2xl font-bold text-gray-900 mb-2">{form.title}</h2>
-                    <p className="text-gray-500 mb-8">{form.description}</p>
-                    <div className="space-y-6">
+            <div className="min-h-0 flex-1 overflow-y-auto bg-gray-50/60 px-3 py-3 md:px-6 md:py-5">
+                <div className="mx-auto max-w-3xl rounded-xl border border-gray-200 bg-white p-4 md:p-8 shadow-sm">
+                    <h2 className="text-base md:text-2xl font-bold text-gray-900 mb-1 md:mb-2">{form.title}</h2>
+                    <p className="text-xs md:text-base text-gray-500 mb-4 md:mb-8">{form.description}</p>
+                    <div className="space-y-4 md:space-y-6">
                         {form.questions && form.questions.map((q: any, idx: number) => (
-                            <div key={q.id} className="border-b border-gray-100 pb-4 last:border-0">
-                                <p className="block text-sm font-bold text-gray-700 mb-3">{idx + 1}. {q.question_text}{!isRequiredQuestion(q) && <span className="ml-2 align-middle text-[10px] font-black uppercase tracking-wider text-gray-400">Optional</span>}</p>
+                            <div key={q.id} className="border-b border-gray-100 pb-3 md:pb-4 last:border-0">
+                                <p className="block text-xs md:text-sm font-bold text-gray-700 mb-2 md:mb-3">{idx + 1}. {q.question_text}{!isRequiredQuestion(q) && <span className="ml-2 align-middle text-[10px] font-black uppercase tracking-wider text-gray-400">Optional</span>}</p>
                                 {isTextQuestion(q) ? (
-                                    <textarea disabled rows={3} className="w-full resize-none rounded-lg border border-gray-300 bg-gray-50 px-3 py-2 text-sm text-gray-400" placeholder="Student types their answer here..." />
+                                    <textarea disabled rows={3} className="w-full resize-none rounded-lg border border-gray-300 bg-gray-50 px-3 py-2 text-xs md:text-sm text-gray-400" placeholder="Student types their answer here..." />
                                 ) : (
                                     <div className="flex justify-between px-2">
                                         {[1, 2, 3, 4, 5].map(val => (
@@ -174,32 +273,32 @@ const FormPreviewModal = ({ form, onClose }: any) => (
                             </div>
                         ))}
                     </div>
-                    <div className="mt-8 pt-6 border-t border-gray-100">
+                    <div className="mt-5 md:mt-8 pt-4 md:pt-6 border-t border-gray-100">
                         <Button variant="primary" className="w-full opacity-50 cursor-not-allowed" disabled>Submit Form</Button>
                     </div>
                 </div>
             </div>
-            <div className="flex shrink-0 justify-end border-t border-gray-100 bg-gray-50/50 px-6 py-4">
-                <Button variant="secondary" onClick={onClose}>Close Preview</Button>
+            <div className="flex shrink-0 justify-end border-t border-gray-100 bg-gray-50/50 px-4 py-2.5 max-md:pr-14 md:px-6 md:py-4">
+                <Button variant="secondary" className="max-md:!py-1.5 max-md:!text-xs" onClick={onClose}>Close Preview</Button>
             </div>
         </Card>
     </div>
 );
 
 const DeactivateFormModal = ({ form, isDeleting, onCancel, onConfirm }: any) => (
-    <div className="absolute inset-x-0 bottom-0 top-[4.25rem] z-20 flex bg-slate-950/30 p-2 backdrop-blur-[2px] sm:p-3">
+    <div className="absolute max-md:fixed inset-x-0 bottom-0 top-[4.25rem] max-md:top-[3.15rem] z-20 max-md:z-[45] flex bg-slate-950/30 p-1.5 sm:p-3 backdrop-blur-[2px]">
         <Card className="relative flex h-full w-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xl">
-            <div className="flex shrink-0 items-center gap-3 border-b border-gray-100 px-6 py-5">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-600"><Archive size={20} /></div>
+            <div className="flex shrink-0 items-center gap-3 border-b border-gray-100 px-4 py-3 md:px-6 md:py-5">
+                <div className="flex h-9 w-9 md:h-10 md:w-10 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-600"><Archive size={18} className="md:w-5 md:h-5" /></div>
                 <div className="min-w-0">
-                    <h3 className="font-bold text-lg text-gray-900">Deactivate Form</h3>
-                    <p className="text-sm text-gray-500">Students will no longer see this form in the portal.</p>
+                    <h3 className="font-bold text-sm md:text-lg text-gray-900">Deactivate Form</h3>
+                    <p className="text-xs md:text-sm text-gray-500">Students will no longer see this form in the portal.</p>
                 </div>
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
-                <div className="mx-auto max-w-2xl rounded-xl border border-amber-100 bg-amber-50 p-5">
-                    <p className="mb-1 text-sm font-medium text-amber-700">You are about to deactivate:</p>
-                    <p className="text-sm font-bold text-amber-800">&ldquo;{form.title}&rdquo;</p>
+            <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 md:px-6 md:py-5">
+                <div className="mx-auto max-w-2xl rounded-xl border border-amber-100 bg-amber-50 p-4 md:p-5">
+                    <p className="mb-1 text-xs md:text-sm font-medium text-amber-700">You are about to deactivate:</p>
+                    <p className="text-xs md:text-sm font-bold text-amber-800">&ldquo;{form.title}&rdquo;</p>
                     <ul className="mt-3 list-inside list-disc space-y-1 text-xs text-amber-700">
                         <li>The form stops appearing in student views</li>
                         <li>Existing questions remain stored</li>
@@ -207,9 +306,9 @@ const DeactivateFormModal = ({ form, isDeleting, onCancel, onConfirm }: any) => 
                     </ul>
                 </div>
             </div>
-            <div className="flex shrink-0 justify-end gap-3 border-t border-gray-100 bg-gray-50/50 px-6 py-4">
-                <Button variant="secondary" onClick={onCancel} disabled={isDeleting}>Cancel</Button>
-                <Button variant="danger" onClick={onConfirm} isLoading={isDeleting} leftIcon={<Archive size={14} />}>
+            <div className="flex shrink-0 justify-end gap-2 md:gap-3 border-t border-gray-100 bg-gray-50/50 px-4 py-2.5 max-md:pr-14 md:px-6 md:py-4">
+                <Button variant="secondary" className="max-md:!py-1.5 max-md:!text-xs" onClick={onCancel} disabled={isDeleting}>Cancel</Button>
+                <Button variant="danger" className="max-md:!py-1.5 max-md:!text-xs" onClick={onConfirm} isLoading={isDeleting} leftIcon={<Archive size={14} />}>
                     Deactivate Form
                 </Button>
             </div>
@@ -218,33 +317,33 @@ const DeactivateFormModal = ({ form, isDeleting, onCancel, onConfirm }: any) => 
 );
 
 const InactiveFormsModal = ({ forms, canRestoreRecords, onReactivate, onClose }: any) => (
-    <div className="absolute inset-x-0 bottom-0 top-[4.25rem] z-20 flex bg-slate-950/30 p-2 backdrop-blur-[2px] sm:p-3">
+    <div className="absolute max-md:fixed inset-x-0 bottom-0 top-[4.25rem] max-md:top-[3.15rem] z-20 max-md:z-[45] flex bg-slate-950/30 p-1.5 sm:p-3 backdrop-blur-[2px]">
         <Card className="relative flex h-full w-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xl">
-            <div className="flex shrink-0 items-center justify-between border-b border-gray-100 px-6 py-5">
-                <div>
-                    <h3 className="font-bold text-lg text-gray-900">Inactive Forms</h3>
-                    <p className="text-sm text-gray-500 mt-1">These forms are hidden from students but kept with their questions, submissions, and answers.</p>
+            <div className="flex shrink-0 items-center justify-between border-b border-gray-100 px-4 py-3 md:px-6 md:py-5 gap-2">
+                <div className="min-w-0">
+                    <h3 className="font-bold text-sm md:text-lg text-gray-900">Inactive Forms</h3>
+                    <p className="text-xs md:text-sm text-gray-500 mt-0.5 md:mt-1">These forms are hidden from students but kept with their questions, submissions, and answers.</p>
                 </div>
                 <Button variant="ghost" size="sm" aria-label="Close inactive forms" onClick={onClose}><XCircle size={20} /></Button>
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+            <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 md:px-6 md:py-5">
                 {forms.length === 0 ? (
-                    <p className="text-sm text-gray-500 text-center py-8">No inactive forms yet.</p>
+                    <p className="text-xs md:text-sm text-gray-500 text-center py-8">No inactive forms yet.</p>
                 ) : (
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-3 md:gap-4 md:grid-cols-2 xl:grid-cols-3">
                         {forms.map((form: any) => (
-                            <div key={`inactive-form-${form.id}`} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                            <div key={`inactive-form-${form.id}`} className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 md:p-4">
                                 <div className="flex justify-between items-start gap-3">
                                     <div className="min-w-0">
-                                        <h4 className="font-semibold text-gray-900">{form.title}</h4>
-                                        <p className="text-xs text-gray-500 mt-1">Created {form.lastUpdated}</p>
+                                        <h4 className="font-semibold text-xs md:text-base text-gray-900">{form.title}</h4>
+                                        <p className="text-[11px] md:text-xs text-gray-500 mt-0.5 md:mt-1">Created {form.lastUpdated}</p>
                                     </div>
-                                    <span className="rounded-full bg-slate-200 px-2 py-1 text-[11px] font-bold text-slate-700">Inactive</span>
+                                    <span className="rounded-full bg-slate-200 px-2 py-0.5 md:py-1 text-[10px] md:text-[11px] font-bold text-slate-700 shrink-0">Inactive</span>
                                 </div>
-                                <p className="text-sm text-gray-600 mt-3 line-clamp-3">{form.description || 'No description provided.'}</p>
+                                <p className="text-xs md:text-sm text-gray-600 mt-2 md:mt-3 line-clamp-3">{form.description || 'No description provided.'}</p>
                                 {canRestoreRecords && (
-                                    <div className="mt-4 border-t border-slate-200 pt-3">
-                                        <Button variant="primary" size="sm" className="w-full whitespace-nowrap" leftIcon={<RotateCcw size={14} />} onClick={() => onReactivate(form)}>
+                                    <div className="mt-3 md:mt-4 border-t border-slate-200 pt-2.5 md:pt-3">
+                                        <Button variant="primary" size="sm" className="w-full whitespace-nowrap max-md:!py-1.5 max-md:!text-xs" leftIcon={<RotateCcw size={14} />} onClick={() => onReactivate(form)}>
                                             Reactivate
                                         </Button>
                                     </div>
@@ -259,18 +358,18 @@ const InactiveFormsModal = ({ forms, canRestoreRecords, onReactivate, onClose }:
 );
 
 const QuestionDeleteConfirmModal = ({ questionText, answerCount, isDeleting, onCancel, onConfirm }: any) => (
-    <div className="absolute inset-x-0 bottom-0 top-[4.25rem] z-30 flex bg-slate-950/30 p-2 backdrop-blur-[2px] sm:p-3">
+    <div className="absolute max-md:fixed inset-x-0 bottom-0 top-[4.25rem] max-md:top-[3.15rem] z-30 max-md:z-50 flex bg-slate-950/30 p-2 backdrop-blur-[2px] sm:p-3">
         <Card className="relative m-auto flex w-full max-w-md flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xl">
-            <div className="px-6 py-5">
-                <h3 className="font-bold text-lg text-gray-900">Delete question?</h3>
-                <p className="mt-3 text-sm text-gray-600">&ldquo;{questionText}&rdquo;</p>
-                <p className="mt-2 text-sm font-bold text-amber-700">
+            <div className="px-4 py-4 md:px-6 md:py-5">
+                <h3 className="font-bold text-base md:text-lg text-gray-900">Delete question?</h3>
+                <p className="mt-2 md:mt-3 text-xs md:text-sm text-gray-600">&ldquo;{questionText}&rdquo;</p>
+                <p className="mt-2 text-xs md:text-sm font-bold text-amber-700">
                     {answerCount} recorded {answerCount === 1 ? 'answer' : 'answers'} will be deleted permanently, including from reports.
                 </p>
             </div>
-            <div className="flex shrink-0 justify-end gap-3 border-t border-gray-100 bg-gray-50/50 px-6 py-4">
-                <Button variant="secondary" onClick={onCancel} disabled={isDeleting}>Cancel</Button>
-                <Button variant="danger" onClick={onConfirm} isLoading={isDeleting} leftIcon={<Trash2 size={14} />}>Delete Question</Button>
+            <div className="flex shrink-0 justify-end gap-2 md:gap-3 border-t border-gray-100 bg-gray-50/50 px-4 py-3 md:px-6 md:py-4">
+                <Button variant="secondary" className="max-md:!py-1.5 max-md:!text-xs" onClick={onCancel} disabled={isDeleting}>Cancel</Button>
+                <Button variant="danger" className="max-md:!py-1.5 max-md:!text-xs" onClick={onConfirm} isLoading={isDeleting} leftIcon={<Trash2 size={14} />}>Delete Question</Button>
             </div>
         </Card>
     </div>
@@ -337,6 +436,22 @@ const CareStaffFormsPage = ({ functions, refreshSignal = 0 }: CareStaffFormsPage
     const [questionDeleteConfirm, setQuestionDeleteConfirm] = useState<any>(null);
     const [isDeletingQuestion, setIsDeletingQuestion] = useState(false);
     const [showInactiveModal, setShowInactiveModal] = useState(false);
+    const [mobileSearchTerm, setMobileSearchTerm] = useState('');
+    const [isMobileSummaryOpen, setIsMobileSummaryOpen] = useState(false);
+
+    const totalActiveResponses = useMemo(
+        () => forms.reduce((sum: number, f: any) => sum + Number(f?.responses ?? 0), 0),
+        [forms]
+    );
+
+    const filteredForms = useMemo(() => {
+        const q = mobileSearchTerm.trim().toLowerCase();
+        if (!q) return forms;
+        return forms.filter((f: any) =>
+            String(f?.title || '').toLowerCase().includes(q)
+            || String(f?.description || '').toLowerCase().includes(q)
+        );
+    }, [forms, mobileSearchTerm]);
 
     useEffect(() => {
         if (refreshSignal === lastExternalRefreshSignalRef.current) return;
@@ -594,26 +709,101 @@ const CareStaffFormsPage = ({ functions, refreshSignal = 0 }: CareStaffFormsPage
     };
 
     return (
-        <div className="space-y-6">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                <div>
-                    <h1 className="text-2xl font-bold text-gray-900">Needs Assessments</h1>
-                    <p className="mt-1 text-sm text-gray-500">Manage needs assessment forms.</p>
+        <div className="space-y-2.5 md:space-y-6">
+            <div className="flex flex-col gap-2.5 md:gap-4 md:flex-row md:items-end md:justify-between max-md:bg-gradient-to-r max-md:from-[#0a192f] max-md:via-[#112a5c] max-md:to-[#0a192f] max-md:rounded-xl max-md:px-3.5 max-md:py-3 max-md:text-white max-md:shadow-sm max-md:border max-md:border-purple-900/40">
+                <div className="flex items-start justify-between gap-2 min-w-0">
+                    <div className="min-w-0">
+                        <h1 className="text-base md:text-2xl font-extrabold md:font-bold text-white md:text-gray-900 tracking-tight leading-tight">Needs Assessments</h1>
+                        <p className="mt-0.5 md:mt-1 text-[10.5px] md:text-sm text-purple-200/80 md:text-gray-500 truncate">Manage needs assessment forms.</p>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => setIsMobileSummaryOpen((prev) => !prev)}
+                        aria-expanded={isMobileSummaryOpen}
+                        aria-label="Toggle assessment summary"
+                        className="md:hidden inline-flex items-center gap-1 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 px-2.5 py-1 text-[10px] font-bold text-purple-100 shrink-0 transition"
+                    >
+                        <span>{forms.length} Active</span>
+                        {isMobileSummaryOpen ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+                    </button>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
-                    <Button variant="secondary" leftIcon={<Archive size={16} />} onClick={() => setShowInactiveModal(true)}>
+
+                {isMobileSummaryOpen && (
+                    <div className="md:hidden grid grid-cols-3 gap-1.5 pt-1.5 border-t border-white/10">
+                        <div className="rounded-lg bg-white/10 border border-white/10 px-2.5 py-1.5">
+                            <p className="text-[9px] font-bold uppercase tracking-wider text-emerald-300 truncate">Active</p>
+                            <p className="text-xs font-black text-white leading-tight mt-0.5">{forms.length}</p>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => setShowInactiveModal(true)}
+                            className="rounded-lg bg-white/10 border border-white/10 px-2.5 py-1.5 text-left hover:bg-white/15 transition"
+                        >
+                            <p className="text-[9px] font-bold uppercase tracking-wider text-purple-200 truncate">Inactive</p>
+                            <p className="text-xs font-black text-white leading-tight mt-0.5">{inactiveForms.length}</p>
+                        </button>
+                        <div className="rounded-lg bg-white/10 border border-white/10 px-2.5 py-1.5">
+                            <p className="text-[9px] font-bold uppercase tracking-wider text-amber-200 truncate">Responses</p>
+                            <p className="text-xs font-black text-white leading-tight mt-0.5">{totalActiveResponses}</p>
+                        </div>
+                    </div>
+                )}
+
+                <div className="max-md:grid max-md:grid-cols-2 max-md:gap-2 flex flex-wrap items-center gap-2">
+                    <Button
+                        variant="secondary"
+                        leftIcon={<Archive size={14} className="md:w-4 md:h-4" />}
+                        onClick={() => setShowInactiveModal(true)}
+                        className="max-md:w-full max-md:!bg-white/10 max-md:hover:!bg-white/20 max-md:!text-white max-md:!border-white/20 max-md:!px-2.5 max-md:!py-1.5 max-md:!text-[11px] max-md:!rounded-lg"
+                    >
                         Inactive Forms ({inactiveForms.length})
                     </Button>
-                    <Button variant="primary" leftIcon={<Plus size={16} />} onClick={handleCreate}>
+                    <Button
+                        variant="primary"
+                        leftIcon={<Plus size={14} className="md:w-4 md:h-4" />}
+                        onClick={handleCreate}
+                        className="max-md:w-full max-md:!bg-purple-600 max-md:hover:!bg-purple-500 max-md:!text-white max-md:!border-purple-500 max-md:!px-2.5 max-md:!py-1.5 max-md:!text-[11px] max-md:!rounded-lg"
+                    >
                         Create New Form
                     </Button>
                 </div>
             </div>
 
+            <div className="md:hidden flex items-center justify-between gap-2 rounded-xl border border-slate-200/85 bg-white p-2 shadow-2xs">
+                <div className="relative flex-1 min-w-0">
+                    <Search size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <input
+                        type="text"
+                        value={mobileSearchTerm}
+                        onChange={(e) => setMobileSearchTerm(e.target.value)}
+                        placeholder="Search assessment form title..."
+                        aria-label="Search assessment forms"
+                        className="w-full rounded-lg border border-slate-200 bg-slate-50/70 pl-7 pr-6 py-1 text-[11px] font-medium text-slate-800 placeholder:text-slate-400 focus:border-purple-400 focus:bg-white focus:outline-none"
+                    />
+                    {mobileSearchTerm && (
+                        <button
+                            type="button"
+                            onClick={() => setMobileSearchTerm('')}
+                            aria-label="Clear form search"
+                            className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                        >
+                            <X size={12} />
+                        </button>
+                    )}
+                </div>
+                <span className="rounded-lg bg-purple-50/80 border border-purple-200/60 px-2.5 py-1 text-[10px] font-bold text-purple-700 shrink-0 tabular-nums">
+                    {filteredForms.length} active
+                </span>
+            </div>
+
             <>
-                    {loading ? <div className="text-center py-12 text-gray-500">Loading forms...</div> : (
-                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                            {forms.map(form => (
+                    {loading ? <div className="text-center py-12 text-gray-500">Loading forms...</div> : filteredForms.length === 0 ? (
+                        <div className="rounded-xl border border-dashed border-slate-200 bg-white py-8 text-center text-xs md:text-sm text-slate-500">
+                            No assessment forms match your search.
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-1 gap-2.5 md:gap-4 md:grid-cols-2 xl:grid-cols-3 max-md:pb-12">
+                            {filteredForms.map(form => (
                                 <FormCard
                                     key={form.id}
                                     form={form}

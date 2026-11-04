@@ -16,7 +16,7 @@ export function renderCareStaffModals(p: any) {
             {/* COMMAND HUB FAB */}
             <button type="button"
                 onClick={() => setShowCommandHub(true)}
-                className="fixed bottom-16 right-3.5 md:bottom-6 md:right-6 z-40 w-11 h-11 md:w-14 md:h-14 bg-gradient-to-br from-purple-500 to-indigo-600 text-white rounded-full shadow-xl shadow-purple-300/40 hover:shadow-2xl hover:shadow-purple-400/50 hover:scale-110 transition-all duration-300 flex items-center justify-center animate-float"
+                className="fixed bottom-16 right-3.5 md:bottom-6 md:right-6 z-40 w-11 h-11 md:w-14 md:h-14 bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-700 text-white rounded-full shadow-xl shadow-blue-400/40 hover:shadow-2xl hover:shadow-blue-500/50 hover:scale-110 transition-all duration-300 flex items-center justify-center animate-float"
                 title="Command Hub"
             >
                 <MessageCircle className="w-5 h-5 md:w-6 md:h-6" />
@@ -30,17 +30,17 @@ export function renderCareStaffModals(p: any) {
                 showCloseButton={false}
             >
                 {/* Header */}
-                <div className="bg-gradient-to-r from-purple-600 to-indigo-600 -mx-6 -mt-5 p-4 text-white rounded-t-2xl">
+                <div className="bg-gradient-to-r from-[#0c2348] via-[#1d4ed8] to-[#2563eb] -mx-6 -mt-5 p-4 text-white rounded-t-2xl">
                     <div className="flex justify-between items-center">
                         <div>
                             <h3 className="font-bold text-sm">Command Hub</h3>
-                            <p className="text-purple-200 text-[11px]">Quick actions, tips & notes</p>
+                            <p className="text-blue-100/80 text-[11px]">Quick actions, tips & notes</p>
                         </div>
                         <button
                             type="button"
                             aria-label="Close command hub"
                             onClick={() => setShowCommandHub(false)}
-                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-purple-200 transition-colors hover:bg-white/10 hover:text-white"
+                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-blue-100 transition-colors hover:bg-white/10 hover:text-white"
                         >
                             <XCircle size={16} />
                         </button>

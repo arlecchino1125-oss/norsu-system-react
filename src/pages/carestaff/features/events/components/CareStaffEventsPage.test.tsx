@@ -673,5 +673,39 @@ describe('CareStaffEventsPage visual UI & UX', () => {
         expect(screen.getByText('Event 11')).toBeInTheDocument();
         expect(screen.queryByText('Event 10')).not.toBeInTheDocument();
     });
+
+    it('supports mobile summary drawer toggle and quick search filtering', () => {
+        vi.mocked(useCareStaffEvents).mockReturnValue({
+            ...baseHookState,
+            events: [
+                {
+                    id: 1,
+                    title: 'Career Orientation Seminar',
+                    type: 'Orientation',
+                    event_date: '2026-09-10',
+                    location: 'Main Auditorium'
+                }
+            ]
+        } as any);
+
+        render(<CareStaffEventsPage functions={{ showToast: vi.fn() }} />);
+
+        // Mobile summary drawer starts minimized
+        const summaryToggle = screen.getByRole('button', { name: 'Toggle events summary' });
+        expect(summaryToggle).toHaveAttribute('aria-expanded', 'false');
+
+        fireEvent.click(summaryToggle);
+        expect(summaryToggle).toHaveAttribute('aria-expanded', 'true');
+        expect(screen.getByText('All Active')).toBeInTheDocument();
+
+        // Mobile search filters events by title/venue/theme
+        const searchInput = screen.getByLabelText('Search events and announcements');
+        fireEvent.change(searchInput, { target: { value: 'nonexistent event' } });
+        expect(screen.getByText('No active events or announcements found.')).toBeInTheDocument();
+
+        // Clear search restores the event card
+        fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+        expect(screen.getByText('Career Orientation Seminar')).toBeInTheDocument();
+    });
 });
 
