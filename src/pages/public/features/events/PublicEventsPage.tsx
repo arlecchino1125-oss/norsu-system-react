@@ -1,6 +1,18 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { HelpCircle } from "lucide-react";
+import {
+    HiOutlineAcademicCap,
+    HiOutlineBuildingOffice2,
+    HiOutlineCalendarDays,
+    HiOutlineChatBubbleLeftRight,
+    HiOutlineCheckBadge,
+    HiOutlineClipboardDocumentList,
+    HiOutlineIdentification,
+    HiOutlineQuestionMarkCircle,
+    HiOutlineStar,
+    HiOutlineUserGroup
+} from "react-icons/hi2";
+import { LuHeartHandshake } from "react-icons/lu";
 import PublicHelpGuideModal from "./components/PublicHelpGuideModal";
 import PublicPwaInstallAndPushBar from "./components/PublicPwaInstallAndPushBar";
 import { usePublicPwaPush } from "./hooks/usePublicPwaPush";
@@ -29,18 +41,18 @@ import { getAudienceLabel, isAttendanceActivityType } from "../../../../utils/ev
 import { isScholarshipExpired } from "../../../../utils/scholarshipHelpers";
 
 const SERVICES = [
-    { id: "events" as const, emoji: "📅", color: "#4f46e5", colorLight: "#eef2ff", title: "Events & Attendance", description: "Browse campus activities. Sign in with your Student ID to record attendance (time in/out), rate, and evaluate.", access: "anonymous" as const },
-    { id: "office_visit" as const, emoji: "🏢", color: "#0284c7", colorLight: "#e0f2fe", title: "Office Visit", description: "Log your visit (time in & time out) when visiting the CARE Center office in person.", access: "anonymous" as const },
-    { id: "scholarship" as const, emoji: "🎓", color: "#e11d48", colorLight: "#ffe4e6", title: "Scholarships", description: "Browse active scholarships and submit direct applications with your Student ID.", access: "anonymous" as const },
-    { id: "counseling" as const, emoji: "💬", color: "#7c3aed", colorLight: "#f5f3ff", title: "Counseling Services", description: "Request a confidential counseling appointment or evaluate a completed session.", access: "student-id" as const },
-    { id: "support" as const, emoji: "🤝", color: "#0d9488", colorLight: "#f0fdfa", title: "Additional Support", description: "Request academic assistance, PWD support, special accommodation, or emergency aid.", access: "student-id" as const },
-    { id: "assessment" as const, emoji: "📋", color: "#0891b2", colorLight: "#ecfeff", title: "Needs Assessment", description: "Answer a short inventory so we can understand how to better support you.", access: "student-id" as const },
-    { id: "feedback" as const, emoji: "⭐", color: "#d97706", colorLight: "#fffbeb", title: "General Feedback", description: "Share feedback on our Citizen Charter and overall service quality. No ID needed.", access: "anonymous" as const },
+    { id: "events" as const, Icon: HiOutlineCalendarDays, color: "#2563eb", colorLight: "#eff6ff", title: "Events & Attendance", description: "Browse campus activities. Sign in with your Student ID to record attendance (time in/out), rate, and evaluate.", access: "anonymous" as const },
+    { id: "office_visit" as const, Icon: HiOutlineBuildingOffice2, color: "#0284c7", colorLight: "#e0f2fe", title: "Office Visit", description: "Log your visit (time in & time out) when visiting the CARE Center office in person.", access: "anonymous" as const },
+    { id: "scholarship" as const, Icon: HiOutlineAcademicCap, color: "#e11d48", colorLight: "#ffe4e6", title: "Scholarships", description: "Browse active scholarships and submit direct applications with your Student ID.", access: "anonymous" as const },
+    { id: "counseling" as const, Icon: HiOutlineChatBubbleLeftRight, color: "#1e40af", colorLight: "#dbeafe", title: "Counseling Services", description: "Request a confidential counseling appointment or evaluate a completed session.", access: "student-id" as const },
+    { id: "support" as const, Icon: LuHeartHandshake, color: "#0d9488", colorLight: "#f0fdfa", title: "Additional Support", description: "Request academic assistance, PWD support, special accommodation, or emergency aid.", access: "student-id" as const },
+    { id: "assessment" as const, Icon: HiOutlineClipboardDocumentList, color: "#0891b2", colorLight: "#ecfeff", title: "Needs Assessment", description: "Answer a short inventory so we can understand how to better support you.", access: "student-id" as const },
+    { id: "feedback" as const, Icon: HiOutlineStar, color: "#d97706", colorLight: "#fffbeb", title: "General Feedback", description: "Share feedback on our Citizen Charter and overall service quality. No ID needed.", access: "anonymous" as const },
 ];
 
 const PEER_SERVICE = {
     id: "peer_facilitator" as const,
-    emoji: "🤝",
+    Icon: HiOutlineUserGroup,
     color: "#059669",
     colorLight: "#ecfdf5",
     title: "Peer Facilitators",
@@ -115,8 +127,8 @@ function AccessPill({ type, hasId, serviceId }: { type: "student-id" | "anonymou
         </span>
     );
     return (
-        <span className="inline-flex items-center gap-1 rounded-full border border-violet-200 bg-violet-50 px-2 py-0.5 text-[9.5px] sm:px-2.5 sm:text-[11px] font-semibold text-violet-700">
-            <span className="inline-block h-1.5 w-1.5 rounded-full bg-violet-500" />Needs Student ID
+        <span className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-[9.5px] sm:px-2.5 sm:text-[11px] font-semibold text-blue-700">
+            <span className="inline-block h-1.5 w-1.5 rounded-full bg-blue-500" />Needs Student ID
         </span>
     );
 }
@@ -144,13 +156,13 @@ function IdBottomSheet({ onConfirm, onDismiss, serviceName, isLoading, error }: 
             <div className="fixed bottom-0 left-0 right-0 z-50 mx-auto max-w-lg animate-scale-in">
                 <div className="rounded-t-3xl bg-white px-5 pb-8 pt-5 shadow-2xl">
                     <div className="mx-auto mb-5 h-1 w-10 rounded-full bg-black/10" />
-                    <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-50 text-2xl">🪪</div>
+                    <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600"><HiOutlineIdentification className="h-7 w-7" /></div>
                     <h2 className="mb-1 text-[18px] font-extrabold leading-tight text-slate-900">Enter your Student ID</h2>
                     <p className="mb-5 text-sm leading-relaxed text-slate-500">Your ID will be remembered for this session so you won't have to enter it again.</p>
                     {error && <div className="mb-3 rounded-xl border border-red-100 bg-red-50 px-3 py-2 text-sm font-semibold text-red-600 animate-fade-in">{error}</div>}
-                    <input ref={inputRef} type="text" value={value} onChange={(e) => setValue(e.target.value)} onKeyDown={(e) => e.key === "Enter" && submit()} placeholder="e.g. 420000000" className="mb-3 w-full rounded-2xl bg-[#f4f4f8] px-4 py-4 text-[15px] font-semibold text-slate-900 placeholder:text-slate-400/60 focus:outline-none focus:ring-2 focus:ring-violet-400/40 transition-all input-smooth" />
+                    <input ref={inputRef} type="text" value={value} onChange={(e) => setValue(e.target.value)} onKeyDown={(e) => e.key === "Enter" && submit()} placeholder="e.g. 420000000" className="mb-3 w-full rounded-2xl bg-[#f4f4f8] px-4 py-4 text-[15px] font-semibold text-slate-900 placeholder:text-slate-400/60 focus:outline-none focus:ring-2 focus:ring-blue-400/40 transition-all input-smooth" />
                     <p className="mb-5 px-1 text-[11px] text-slate-500">Opening: <span className="font-semibold text-slate-800">{serviceName}</span></p>
-                    <button type="button" disabled={!value.trim() || isLoading} onClick={submit} className="w-full rounded-2xl py-4 text-[15px] font-bold text-white transition-all active:scale-[0.98] disabled:opacity-30 btn-press" style={{ background: "linear-gradient(135deg, #3b1fa8 0%, #6d28d9 100%)", boxShadow: value.trim() ? "0 6px 20px rgba(59,31,168,0.3)" : "none" }}>
+                    <button type="button" disabled={!value.trim() || isLoading} onClick={submit} className="w-full rounded-2xl py-4 text-[15px] font-bold text-white transition-all active:scale-[0.98] disabled:opacity-30 btn-press" style={{ background: "linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%)", boxShadow: value.trim() ? "0 6px 20px rgba(30,58,138,0.3)" : "none" }}>
                         {isLoading ? "Verifying..." : "Continue →"}
                     </button>
                 </div>
@@ -173,7 +185,7 @@ function ServiceScreenShell({ service, studentId, onBack, children }: { service:
                     {studentId && <span className="font-mono text-[10px] text-white/60 sm:text-[11px]">{studentId}</span>}
                 </div>
                 <div className="px-4 pb-4 pt-2.5 sm:px-5 sm:pb-6 sm:pt-4">
-                    <div className="mb-2.5 flex h-11 w-11 items-center justify-center rounded-xl text-xl shadow-inner transition-transform hover:scale-105 sm:mb-4 sm:h-14 sm:w-14 sm:rounded-2xl sm:text-2xl" style={{ background: "rgba(255,255,255,0.15)" }}>{service.emoji}</div>
+                    <div className="mb-2.5 flex h-11 w-11 items-center justify-center rounded-xl text-white shadow-inner transition-transform hover:scale-105 sm:mb-4 sm:h-14 sm:w-14 sm:rounded-2xl" style={{ background: "rgba(255,255,255,0.15)" }}><service.Icon className="h-5 w-5 sm:h-7 sm:w-7" /></div>
                     <h1 className="text-[20px] font-extrabold leading-tight tracking-tight text-white sm:text-[24px]">{service.title}</h1>
                     <p className="mt-1 text-xs leading-relaxed text-white/75 sm:mt-2 sm:text-sm">{service.description}</p>
                 </div>
@@ -354,7 +366,7 @@ export default function PublicEventsPage() {
 
     return (
         <div className="flex min-h-screen flex-col" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", background: "#f1f3f8" }}>
-            <header className="relative overflow-hidden" style={{ background: "linear-gradient(145deg, #2a1280 0%, #4c1fa8 55%, #6d28d9 100%)" }}>
+            <header className="relative overflow-hidden" style={{ background: "linear-gradient(145deg, #0a192f 0%, #1e3a8a 55%, #2563eb 100%)" }}>
                 <div className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-white opacity-10" />
                 <div className="pointer-events-none absolute -right-4 top-8 h-24 w-24 rounded-full bg-white opacity-10" />
                 <div className="flex items-center justify-between px-4 pt-3.5 sm:px-5 sm:pt-5">
@@ -407,7 +419,7 @@ export default function PublicEventsPage() {
                     onTogglePush={() => void pwaPush.handleTogglePush()}
                 />
 
-                {/* ── Purple Header Announcements, Events & Scholarships Slideshow ── */}
+                {/* ── Blue Header Announcements, Events & Scholarships Slideshow ── */}
                 <PublicAnnouncementsSlideshow
                     announcements={eventsList.filter((e: any) => !isAttendanceActivityType(e.type) || e.type === 'Announcement')}
                     events={eventsList.filter((e: any) => isAttendanceActivityType(e.type))}
@@ -424,7 +436,7 @@ export default function PublicEventsPage() {
                 <div className="mx-4 mb-4 flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 sm:mx-5 sm:mb-5 sm:gap-3 sm:rounded-2xl sm:px-4 sm:py-3">
                     {studentId ? (
                         <>
-                            <span className="text-base sm:text-lg">✅</span>
+                            <HiOutlineCheckBadge className="h-5 w-5 shrink-0 text-emerald-300 sm:h-6 sm:w-6" aria-hidden="true" />
                             <div className="min-w-0 flex-1">
                                 <p className="text-[11px] font-semibold leading-snug text-white sm:text-xs">ID saved for this session</p>
                                 <p className="mt-0.5 font-mono text-[10px] text-white/50 sm:text-[11px]">{studentId}</p>
@@ -433,7 +445,7 @@ export default function PublicEventsPage() {
                         </>
                     ) : (
                         <>
-                            <span className="text-base sm:text-lg">🪪</span>
+                            <HiOutlineIdentification className="h-5 w-5 shrink-0 text-sky-200 sm:h-6 sm:w-6" aria-hidden="true" />
                             <p className="flex-1 text-[11px] leading-snug text-white/75 sm:text-xs">Have your <span className="font-semibold text-white">Student ID</span> handy — you will enter it once when you open your first option.</p>
                         </>
                     )}
@@ -453,9 +465,9 @@ export default function PublicEventsPage() {
                             <button
                                 type="button"
                                 onClick={() => setExpandedId(isExpanded ? null : s.id)}
-                                className="flex w-full items-center gap-3 px-3.5 py-3 text-left transition-colors hover:bg-slate-50/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/40 sm:gap-4 sm:px-4 sm:py-3.5"
+                                className="flex w-full items-center gap-3 px-3.5 py-3 text-left transition-colors hover:bg-slate-50/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/40 sm:gap-4 sm:px-4 sm:py-3.5"
                             >
-                                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-xl transition-transform duration-200 group-hover:scale-105 sm:h-13 sm:w-13 sm:rounded-xl sm:text-2xl" style={{ background: s.colorLight }}>{s.emoji}</div>
+                                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg transition-transform duration-200 group-hover:scale-105 sm:h-13 sm:w-13 sm:rounded-xl" style={{ background: s.colorLight, color: s.color }}><s.Icon className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" /></div>
                                 <div className="min-w-0 flex-1">
                                     <p className="text-[13.5px] font-bold leading-snug text-slate-900 sm:text-[15px]">{s.title}</p>
                                     <div className="mt-1 sm:mt-1.5"><AccessPill type={s.access} hasId={Boolean(studentId)} serviceId={s.id} /></div>
@@ -491,10 +503,10 @@ export default function PublicEventsPage() {
             <button
                 type="button"
                 onClick={() => setShowGuideModal(true)}
-                className="fixed bottom-4 right-4 z-40 flex items-center gap-1.5 rounded-full border border-white/25 bg-gradient-to-r from-violet-700 via-purple-700 to-indigo-700 px-3.5 py-2.5 text-xs font-bold text-white shadow-xl shadow-purple-950/40 backdrop-blur-md transition-all duration-200 hover:scale-105 hover:shadow-violet-600/50 hover:border-white/40 active:scale-95 sm:bottom-6 sm:right-6 sm:px-4 sm:py-2.5 sm:text-sm"
+                className="fixed bottom-4 right-4 z-40 flex items-center gap-1.5 rounded-full border border-white/25 bg-gradient-to-r from-blue-800 via-blue-600 to-sky-500 px-3.5 py-2.5 text-xs font-bold text-white shadow-xl shadow-blue-950/40 backdrop-blur-md transition-all duration-200 hover:scale-105 hover:shadow-blue-600/50 hover:border-white/40 active:scale-95 sm:bottom-6 sm:right-6 sm:px-4 sm:py-2.5 sm:text-sm"
                 aria-label="Open Public Services Guide and FAQs"
             >
-                <HelpCircle size={16} className="text-violet-200" />
+                <HiOutlineQuestionMarkCircle className="h-4 w-4 text-blue-200" />
                 <span>Guide & FAQs</span>
             </button>
 

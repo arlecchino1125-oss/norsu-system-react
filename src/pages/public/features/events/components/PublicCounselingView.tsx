@@ -42,7 +42,7 @@ export default function PublicCounselingView({
         return (
             <div className="mx-auto max-w-lg px-3.5 pt-4 pb-8 text-center animate-fade-in sm:px-4 sm:pt-6 sm:pb-10">
                 <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:rounded-3xl sm:p-8">
-                    <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-purple-50 text-purple-600 sm:mb-4 sm:h-14 sm:w-14 sm:rounded-2xl">
+                    <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600 sm:mb-4 sm:h-14 sm:w-14 sm:rounded-2xl">
                         <FileCheckIcon />
                     </div>
                     <h2 className="text-base font-black text-slate-900 sm:text-xl">Sign in required</h2>
@@ -53,7 +53,7 @@ export default function PublicCounselingView({
                         <button
                             type="button"
                             onClick={onRequireSignIn}
-                            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-purple-600 py-3 text-xs font-black text-white shadow-sm transition hover:bg-purple-500 sm:rounded-2xl sm:py-3.5 sm:text-sm"
+                            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-xs font-black text-white shadow-sm transition hover:bg-blue-500 sm:rounded-2xl sm:py-3.5 sm:text-sm"
                         >
                             Sign In with Student ID
                             <ArrowIcon />
@@ -67,12 +67,12 @@ export default function PublicCounselingView({
     return (
         <div className="mx-auto max-w-lg px-3.5 pt-3.5 pb-10 space-y-3 sm:px-4 sm:pt-5 sm:pb-12 sm:space-y-4 animate-fade-in">
             {/* Student ID Banner */}
-            <div className="rounded-xl border border-purple-200 bg-purple-50/70 p-3 flex items-center justify-between sm:rounded-2xl sm:p-4">
+            <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-3 flex items-center justify-between sm:rounded-2xl sm:p-4">
                 <div className="min-w-0">
-                    <p className="text-[9px] font-black uppercase tracking-wider text-purple-600 sm:text-[10px]">Verified Student</p>
-                    <p className="text-xs font-black text-purple-950">ID: {identity.student.student_id}</p>
+                    <p className="text-[9px] font-black uppercase tracking-wider text-blue-600 sm:text-[10px]">Verified Student</p>
+                    <p className="text-xs font-black text-blue-950">ID: {identity.student.student_id}</p>
                 </div>
-                <span className="rounded-md bg-purple-200/60 px-2 py-0.5 text-[9px] font-black text-purple-900 sm:rounded-lg sm:px-2.5 sm:py-1 sm:text-[10px]">
+                <span className="rounded-md bg-blue-200/60 px-2 py-0.5 text-[9px] font-black text-blue-900 sm:rounded-lg sm:px-2.5 sm:py-1 sm:text-[10px]">
                     Confidential
                 </span>
             </div>
@@ -103,7 +103,7 @@ export default function PublicCounselingView({
             {/* Option 2: Session Evaluation */}
             <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm space-y-2.5 sm:rounded-3xl sm:p-5 sm:space-y-3">
                 <div className="flex items-start gap-2.5 sm:gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-600 sm:h-12 sm:w-12 sm:rounded-2xl">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 sm:h-12 sm:w-12 sm:rounded-2xl">
                         <FileCheckIcon />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -116,7 +116,7 @@ export default function PublicCounselingView({
                 <button
                     type="button"
                     onClick={onStartEvaluation}
-                    className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-purple-600 py-2.5 text-xs font-black text-white shadow-sm transition hover:bg-purple-500 active:scale-[0.98] sm:rounded-xl sm:py-3"
+                    className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-blue-600 py-2.5 text-xs font-black text-white shadow-sm transition hover:bg-blue-500 active:scale-[0.98] sm:rounded-xl sm:py-3"
                 >
                     Open Session Evaluation
                     <ArrowIcon />

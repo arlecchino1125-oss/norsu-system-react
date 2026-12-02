@@ -1,4 +1,5 @@
 import React from 'react';
+import { HiOutlineAcademicCap, HiOutlineCheckCircle, HiOutlineUser } from 'react-icons/hi2';
 import type { PublicIdentity } from '../hooks/usePublicEvents';
 import { usePublicOfficeVisit } from '../hooks/usePublicOfficeVisit';
 import { toTitleCase } from '../../../../../utils/formatters';
@@ -130,7 +131,7 @@ export default function PublicOfficeVisitView({
                 <div className="rounded-xl border border-black/[0.07] bg-white p-3.5 shadow-sm space-y-3.5 sm:rounded-2xl sm:p-5 sm:space-y-5">
                     {/* Header */}
                     <div>
-                        <div className="flex items-center gap-2 text-indigo-600 mb-1">
+                        <div className="flex items-center gap-2 text-blue-600 mb-1">
                             <Icons.Building />
                             <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Office Logbook</span>
                         </div>
@@ -147,22 +148,24 @@ export default function PublicOfficeVisitView({
                             onClick={() => setIdentityMode('student')}
                             className={`flex items-center justify-center gap-1.5 rounded-lg py-2 font-bold transition-all ${
                                 identityMode === 'student'
-                                    ? 'bg-white text-indigo-700 shadow-sm'
+                                    ? 'bg-white text-blue-700 shadow-sm'
                                     : 'text-slate-600 hover:text-slate-900'
                             }`}
                         >
-                            🎓 NORSU Student
+                            <HiOutlineAcademicCap className="h-4 w-4 shrink-0" aria-hidden="true" />
+                            <span>NORSU Student</span>
                         </button>
                         <button
                             type="button"
                             onClick={() => setIdentityMode('visitor')}
                             className={`flex items-center justify-center gap-1.5 rounded-lg py-2 font-bold transition-all ${
                                 identityMode === 'visitor'
-                                    ? 'bg-white text-indigo-700 shadow-sm'
+                                    ? 'bg-white text-blue-700 shadow-sm'
                                     : 'text-slate-600 hover:text-slate-900'
                             }`}
                         >
-                            👤 Guest / Visitor
+                            <HiOutlineUser className="h-4 w-4 shrink-0" aria-hidden="true" />
+                            <span>Guest / Visitor</span>
                         </button>
                     </div>
 
@@ -195,12 +198,12 @@ export default function PublicOfficeVisitView({
                                             value={customStudentId}
                                             onChange={(e) => setCustomStudentId(e.target.value)}
                                             placeholder="e.g. 2023-12345"
-                                            className="flex-1 rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-semibold text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                                            className="flex-1 rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-semibold text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
                                         />
                                         <button
                                             type="button"
                                             onClick={onRequireSignIn}
-                                            className="rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100"
+                                            className="rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-bold text-blue-700 hover:bg-blue-100"
                                         >
                                             Lookup ID
                                         </button>
@@ -221,7 +224,7 @@ export default function PublicOfficeVisitView({
                                     value={visitorFirstName}
                                     onChange={(e) => setVisitorFirstName(e.target.value)}
                                     placeholder="e.g. Juan"
-                                    className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-semibold text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                                    className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-semibold text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
                                 />
                             </div>
                             <div>
@@ -234,7 +237,7 @@ export default function PublicOfficeVisitView({
                                     value={visitorLastName}
                                     onChange={(e) => setVisitorLastName(e.target.value)}
                                     placeholder="e.g. Dela Cruz"
-                                    className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-semibold text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                                    className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-semibold text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
                                 />
                             </div>
                         </div>
@@ -261,13 +264,13 @@ export default function PublicOfficeVisitView({
                                             onClick={() => setSelectedReason(r.reason)}
                                             className={`flex w-full items-center justify-between rounded-xl border p-3 text-left transition-all ${
                                                 isSelected
-                                                    ? 'border-indigo-500 bg-indigo-50/70 text-indigo-950 font-bold shadow-sm'
+                                                    ? 'border-blue-500 bg-blue-50/70 text-blue-950 font-bold shadow-sm'
                                                     : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                                             }`}
                                         >
                                             <span className="text-xs leading-snug">{r.reason}</span>
                                             <span className={`h-4 w-4 shrink-0 rounded-full border flex items-center justify-center ${
-                                                isSelected ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300'
+                                                isSelected ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-300'
                                             }`}>
                                                 {isSelected && <Icons.Check />}
                                             </span>
@@ -283,7 +286,7 @@ export default function PublicOfficeVisitView({
                         type="button"
                         onClick={handleTimeIn}
                         disabled={isSubmitting || !selectedReason}
-                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3.5 text-xs font-black text-white shadow-sm transition hover:bg-indigo-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3.5 text-xs font-black text-white shadow-sm transition hover:bg-blue-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         {isSubmitting ? 'Recording Time In...' : 'Confirm Time In'}
                         <Icons.ArrowRight />
@@ -295,8 +298,8 @@ export default function PublicOfficeVisitView({
             {showSuccessModal && lastCompletedVisit && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm animate-fade-in">
                     <div className="w-full max-w-sm rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4 animate-scale-in text-center">
-                        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-2xl text-emerald-600">
-                            🎉
+                        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+                            <HiOutlineCheckCircle className="h-8 w-8" aria-hidden="true" />
                         </div>
                         <div>
                             <h3 className="text-base font-black text-slate-900">Office Visit Completed</h3>

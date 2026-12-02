@@ -363,7 +363,7 @@ export default function PublicAnnouncementsSlideshow({
                                         setSelectedItem(null);
                                         onOpenEvents(selectedItem.rawItem);
                                     }}
-                                    className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 py-3 text-xs sm:text-sm font-bold text-white shadow-md transition-all hover:from-indigo-500 hover:to-blue-500 active:scale-[0.98]"
+                                    className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-blue-600 py-3 text-xs sm:text-sm font-bold text-white shadow-md transition-all hover:from-blue-500 hover:to-blue-500 active:scale-[0.98]"
                                 >
                                     <span>Open in Events & Attendance</span>
                                     <ArrowUpRight className="h-4 w-4" />

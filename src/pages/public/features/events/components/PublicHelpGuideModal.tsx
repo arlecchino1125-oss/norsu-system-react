@@ -21,6 +21,18 @@ import {
     LogIn,
     CheckCircle2
 } from 'lucide-react';
+import {
+    HiOutlineAcademicCap,
+    HiOutlineBuildingOffice2,
+    HiOutlineCalendarDays,
+    HiOutlineChatBubbleLeftRight,
+    HiOutlineClipboardDocumentList,
+    HiOutlineCursorArrowRays,
+    HiOutlineLightBulb,
+    HiOutlineStar,
+    HiOutlineUserGroup
+} from 'react-icons/hi2';
+import { LuHeartHandshake } from 'react-icons/lu';
 
 interface PublicHelpGuideModalProps {
     open: boolean;
@@ -30,7 +42,6 @@ interface PublicHelpGuideModalProps {
 
 interface ServiceGuideItem {
     id: string;
-    emoji: string;
     title: string;
     icon: React.ComponentType<{ className?: string; size?: number }>;
     color: string;
@@ -44,10 +55,9 @@ interface ServiceGuideItem {
 const SERVICE_GUIDES: ServiceGuideItem[] = [
     {
         id: 'events',
-        emoji: '📅',
         title: 'Events & Attendance',
-        icon: Calendar,
-        color: '#4f46e5',
+        icon: HiOutlineCalendarDays,
+        color: '#2563eb',
         badge: 'Public View · ID to interact',
         summary: 'Campus seminars, workshops, assemblies, and orientations.',
         whatToTouch: [
@@ -61,9 +71,8 @@ const SERVICE_GUIDES: ServiceGuideItem[] = [
     },
     {
         id: 'office_visit',
-        emoji: '🏢',
         title: 'Office Visit',
-        icon: Building2,
+        icon: HiOutlineBuildingOffice2,
         color: '#0284c7',
         badge: 'Requires Student ID',
         summary: 'Walk-in visits to the physical CARE Center office.',
@@ -77,9 +86,8 @@ const SERVICE_GUIDES: ServiceGuideItem[] = [
     },
     {
         id: 'scholarship',
-        emoji: '🎓',
         title: 'Scholarships',
-        icon: GraduationCap,
+        icon: HiOutlineAcademicCap,
         color: '#e11d48',
         badge: 'Requires Student ID',
         summary: 'Active university, government, and donor scholarship programs.',
@@ -93,10 +101,9 @@ const SERVICE_GUIDES: ServiceGuideItem[] = [
     },
     {
         id: 'counseling',
-        emoji: '💬',
         title: 'Counseling Services',
-        icon: MessageCircle,
-        color: '#7c3aed',
+        icon: HiOutlineChatBubbleLeftRight,
+        color: '#1e40af',
         badge: 'Requires Student ID',
         summary: 'Private, confidential guidance and psychological support sessions.',
         whatToTouch: [
@@ -109,9 +116,8 @@ const SERVICE_GUIDES: ServiceGuideItem[] = [
     },
     {
         id: 'support',
-        emoji: '🤝',
         title: 'Additional Support',
-        icon: HeartHandshake,
+        icon: LuHeartHandshake,
         color: '#0d9488',
         badge: 'Requires Student ID',
         summary: 'Special assistance for PWD, academics, accommodations, and emergencies.',
@@ -126,9 +132,8 @@ const SERVICE_GUIDES: ServiceGuideItem[] = [
     },
     {
         id: 'assessment',
-        emoji: '📋',
         title: 'Needs Assessment',
-        icon: ClipboardList,
+        icon: HiOutlineClipboardDocumentList,
         color: '#0891b2',
         badge: 'Requires Student ID',
         summary: 'Student inventory and guidance profiling questionnaires.',
@@ -142,9 +147,8 @@ const SERVICE_GUIDES: ServiceGuideItem[] = [
     },
     {
         id: 'feedback',
-        emoji: '⭐',
         title: 'General Feedback',
-        icon: Star,
+        icon: HiOutlineStar,
         color: '#d97706',
         badge: '100% Anonymous · No ID needed',
         summary: 'Rate CARE Center services and Citizen’s Charter standards.',
@@ -158,9 +162,8 @@ const SERVICE_GUIDES: ServiceGuideItem[] = [
     },
     {
         id: 'peer_facilitator',
-        emoji: '👥',
         title: 'Peer Facilitators',
-        icon: Users,
+        icon: HiOutlineUserGroup,
         color: '#059669',
         badge: 'For Peer Facilitators Only',
         summary: 'Official logbooks for active student peer volunteers.',
@@ -193,7 +196,7 @@ const FAQ_ITEMS: FaqItem[] = [
     },
     {
         question: 'How do I access my full student account, profile, or records?',
-        answer: 'Tap the "Student Portal" button at the top right of the purple header. That takes you to the student login page where you can sign in with your email/student ID and password to access your full student dashboard.',
+        answer: 'Tap the "Student Portal" button at the top right of the blue header. That takes you to the student login page where you can sign in with your email/student ID and password to access your full student dashboard.',
         tag: 'Student Portal'
     },
     {
@@ -208,7 +211,7 @@ const FAQ_ITEMS: FaqItem[] = [
     },
     {
         question: 'What if I made a mistake or entered the wrong Student ID?',
-        answer: 'Look at the top section under the purple banner. If your ID is saved, click "Change" to reset your session and enter your correct Student ID.',
+        answer: 'Look at the top section under the blue banner. If your ID is saved, click "Change" to reset your session and enter your correct Student ID.',
         tag: 'Troubleshooting'
     }
 ];
@@ -281,12 +284,12 @@ export default function PublicHelpGuideModal({
                 style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
             >
                 {/* Header */}
-                <div className="relative shrink-0 overflow-hidden border-b border-slate-800 bg-gradient-to-r from-slate-950 via-indigo-950 to-violet-950 px-4 py-3.5 text-white sm:px-5 sm:py-4">
+                <div className="relative shrink-0 overflow-hidden border-b border-slate-800 bg-gradient-to-r from-[#0a192f] via-[#112a5c] to-[#1e3a8a] px-4 py-3.5 text-white sm:px-5 sm:py-4">
                     <div className="pointer-events-none absolute -right-6 -top-6 h-28 w-28 rounded-full bg-white opacity-10" />
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                            <span className="inline-flex items-center gap-1 rounded-full border border-violet-400/30 bg-violet-500/20 px-2.5 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wider text-violet-200 sm:text-[10px]">
-                                <Sparkles size={11} className="text-violet-300" />
+                            <span className="inline-flex items-center gap-1 rounded-full border border-blue-400/30 bg-blue-500/20 px-2.5 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wider text-blue-200 sm:text-[10px]">
+                                <Sparkles size={11} className="text-blue-300" />
                                 Student Help & Guide
                             </span>
                         </div>
@@ -358,7 +361,7 @@ export default function PublicHelpGuideModal({
                                     ? 'Search services, attendance, counseling...'
                                     : 'Search questions, ID, privacy...'
                             }
-                            className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-xs text-slate-800 placeholder-slate-400 focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500"
+                            className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-xs text-slate-800 placeholder-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                         />
                         {searchQuery && (
                             <button
@@ -375,12 +378,12 @@ export default function PublicHelpGuideModal({
                 {/* Scrollable Content Body */}
                 <div className="min-h-0 flex-1 overflow-y-auto p-3.5 space-y-2.5 sm:p-4 sm:space-y-3">
                     {/* Quick Notice Banner */}
-                    <div className="flex items-start gap-2.5 rounded-xl border border-violet-100 bg-violet-50/70 p-3 text-violet-950">
-                        <span className="mt-0.5 text-sm">💡</span>
+                    <div className="flex items-start gap-2.5 rounded-xl border border-blue-100 bg-blue-50/70 p-3 text-blue-950">
+                        <HiOutlineLightBulb className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" aria-hidden="true" />
                         <div className="text-[11.5px] leading-relaxed">
-                            <strong className="font-bold text-violet-900">No Password Required:</strong>{' '}
+                            <strong className="font-bold text-blue-900">No Password Required:</strong>{' '}
                             The Public Page only asks for your <strong>Student ID</strong> when submitting or timing in. For full student account settings, use the{' '}
-                            <span className="inline-flex items-center gap-0.5 rounded bg-violet-200/80 px-1 py-0.2 font-semibold text-violet-900">
+                            <span className="inline-flex items-center gap-0.5 rounded bg-blue-200/80 px-1 py-0.2 font-semibold text-blue-900">
                                 Student Portal
                             </span>{' '}
                             at the top.
@@ -412,10 +415,10 @@ export default function PublicHelpGuideModal({
                                                 className="flex w-full items-center gap-3 p-3 text-left transition hover:bg-slate-50/70"
                                             >
                                                 <div
-                                                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-lg"
-                                                    style={{ backgroundColor: `${service.color}15` }}
+                                                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
+                                                    style={{ backgroundColor: `${service.color}15`, color: service.color }}
                                                 >
-                                                    {service.emoji}
+                                                    <IconComponent className="h-5 w-5" />
                                                 </div>
                                                 <div className="min-w-0 flex-1">
                                                     <div className="flex items-center gap-2">
@@ -430,7 +433,7 @@ export default function PublicHelpGuideModal({
                                                 <ChevronDown
                                                     size={16}
                                                     className={`shrink-0 text-slate-400 transition-transform duration-200 ${
-                                                        isExpanded ? 'rotate-180 text-violet-600' : ''
+                                                        isExpanded ? 'rotate-180 text-blue-600' : ''
                                                     }`}
                                                 />
                                             </button>
@@ -447,13 +450,14 @@ export default function PublicHelpGuideModal({
                                                     </div>
 
                                                     <div className="rounded-lg border border-slate-200/60 bg-white p-2.5">
-                                                        <p className="text-[10px] font-black uppercase tracking-wider text-slate-500">
-                                                            👉 What to touch / do:
+                                                        <p className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-slate-500">
+                                                            <HiOutlineCursorArrowRays className="h-3.5 w-3.5 text-blue-600" aria-hidden="true" />
+                                                            <span>What to touch / do:</span>
                                                         </p>
                                                         <ul className="mt-1.5 space-y-1 text-[11px] text-slate-700">
                                                             {service.whatToTouch.map((step, idx) => (
                                                                 <li key={idx} className="flex items-start gap-1.5">
-                                                                    <span className="text-violet-600 font-bold">•</span>
+                                                                    <span className="text-blue-600 font-bold">•</span>
                                                                     <span>{step}</span>
                                                                 </li>
                                                             ))}
@@ -514,7 +518,7 @@ export default function PublicHelpGuideModal({
                                                 className="flex w-full items-center justify-between gap-2 p-3 text-left transition hover:bg-slate-50/70"
                                             >
                                                 <div className="flex items-start gap-2">
-                                                    <span className="mt-0.5 text-violet-600 font-black text-xs">
+                                                    <span className="mt-0.5 text-blue-600 font-black text-xs">
                                                         Q:
                                                     </span>
                                                     <div>
@@ -529,7 +533,7 @@ export default function PublicHelpGuideModal({
                                                 <ChevronDown
                                                     size={15}
                                                     className={`shrink-0 text-slate-400 transition-transform duration-200 ${
-                                                        isOpen ? 'rotate-180 text-violet-600' : ''
+                                                        isOpen ? 'rotate-180 text-blue-600' : ''
                                                     }`}
                                                 />
                                             </button>

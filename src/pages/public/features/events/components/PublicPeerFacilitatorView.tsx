@@ -725,15 +725,15 @@ export default function PublicPeerFacilitatorView({
 
                                                 {event.form_id && event.form_is_active && (
                                                     event.has_evaluated ? (
-                                                        <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-purple-50 border border-purple-100 text-purple-700 text-xs font-bold">
-                                                            <CheckCircle size={13} className="text-purple-600" />
+                                                        <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-blue-50 border border-blue-100 text-blue-700 text-xs font-bold">
+                                                            <CheckCircle size={13} className="text-blue-600" />
                                                             Evaluation Submitted
                                                         </span>
                                                     ) : (
                                                         <button
                                                             type="button"
                                                             onClick={() => setEvaluatingEvent({ id: event.id, title: event.title })}
-                                                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-xs transition cursor-pointer"
+                                                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs transition cursor-pointer"
                                                         >
                                                             <ClipboardCheck size={13} />
                                                             <span>Evaluate Event</span>

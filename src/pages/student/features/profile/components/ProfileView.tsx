@@ -2,6 +2,12 @@ import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Camera, Loader2, Pencil } from 'lucide-react';
 import AccountSecuritySettings from '../../../../../components/AccountSecuritySettings';
+import SearchableSelect from '../../../../../components/ui/SearchableSelect';
+import { usePhLocations } from '../../../../../hooks/usePhLocations';
+import {
+    inferProvinceAndRegionFromCity,
+    inferRegionFromProvince,
+} from '../../../../../services/phLocationService';
 import { openStoredAsset } from '../../../../../utils/storageAssets';
 import { cleanLiveProfileText, getProfileTextFieldRule } from '../../../../../utils/profileFieldRules';
 import { ResolvedProfileImage } from '../../../../../components/ResolvedProfileImage';
@@ -56,7 +62,26 @@ const YEAR_LEVEL_OPTIONS = [
 // Extracted to top-level so React keeps a stable component identity across re-renders.
 // When these were inline, every state change created a new component type →
 // React unmounted/remounted <select> elements → dropdowns collapsed instantly.
-const Field = ({ label, field, type, options, readOnly, colSpan, isEditing, activePersonalInfo, personalInfo, setDraftPersonalInfo, showToast, onChange }: any) => {
+const Field = ({
+    label,
+    field,
+    type,
+    options,
+    readOnly,
+    colSpan,
+    isEditing,
+    activePersonalInfo,
+    personalInfo,
+    setDraftPersonalInfo,
+    showToast,
+    onChange,
+    allowCustomValue,
+    isLoading,
+    onSearchChange,
+    placeholder,
+    searchPlaceholder,
+    helperText,
+}: any) => {
     const fieldId = `profile-${field}`;
     const showsEditableControl = isEditing && !readOnly;
     const fieldShellClass = showsEditableControl
@@ -128,7 +153,40 @@ const Field = ({ label, field, type, options, readOnly, colSpan, isEditing, acti
                 <p className="mb-1.5 block text-[9px] font-black uppercase tracking-[0.12em] text-slate-500 sm:text-[10px]">{label}</p>
             )}
             {showsEditableControl ? (
-                type === 'select' ? (
+                type === 'searchable-select' ? (
+                    <SearchableSelect
+                        id={fieldId}
+                        hideLabel
+                        label={label}
+                        value={activePersonalInfo[field] || ''}
+                        options={
+                            (options || []).map((o: any) =>
+                                typeof o === 'string' ? { label: o, value: o } : o
+                            )
+                        }
+                        allowCustomValue={Boolean(allowCustomValue)}
+                        isLoading={Boolean(isLoading)}
+                        onSearchChange={onSearchChange}
+                        placeholder={placeholder || `Select ${label}`}
+                        searchPlaceholder={searchPlaceholder || 'Search...'}
+                        helperText={helperText}
+                        onChange={(rawVal) => {
+                            const nextFieldValue = cleanLiveProfileText(rawVal, false);
+                            if (nextFieldValue !== rawVal) {
+                                showToast?.('Unsafe control or angle-bracket characters were removed.', 'error');
+                            }
+                            if (nextFieldValue.length > fieldRule.maxLength) {
+                                showToast?.(`${fieldRule.label} must be ${fieldRule.maxLength} characters or fewer.`, 'error');
+                                return;
+                            }
+                            if (onChange) {
+                                onChange(nextFieldValue);
+                            } else {
+                                setDraftPersonalInfo((prev: any) => ({ ...prev, [field]: nextFieldValue }));
+                            }
+                        }}
+                    />
+                ) : type === 'select' ? (
                     <select id={fieldId} name={field} autoComplete="off" className={INPUT_CLASS} style={{ colorScheme: 'light' }} value={activePersonalInfo[field] || ''} onChange={(e) => onChange ? onChange(e.target.value) : setDraftPersonalInfo((prev: any) => ({ ...prev, [field]: e.target.value }))}>
                         <option value="" className="bg-white text-slate-700">Select</option>
                         {(options || []).map((o: any) => <option key={typeof o === 'string' ? o : o.value} value={typeof o === 'string' ? o : o.value} className="bg-white text-slate-700">{typeof o === 'string' ? o : o.label}</option>)}
@@ -461,6 +519,20 @@ function ProfileViewContent(p: any) {
         ? 'rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-6'
         : 'rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm card-hover sm:p-6';
     const activePersonalInfo = isEditing ? draftPersonalInfo : personalInfo;
+    const {
+        regionSelectOptions,
+        provinceSelectOptions,
+        citySelectOptions,
+        streetBarangaySelectOptions,
+        setStreetSearchTerm,
+        isLoadingCities,
+        isLoadingStreets,
+    } = usePhLocations({
+        region: activePersonalInfo.region,
+        province: activePersonalInfo.province,
+        city: activePersonalInfo.city,
+        street: activePersonalInfo.street,
+    });
     const profileTabs = [
         { id: 'personal', label: 'Personal Info', mobileLabel: 'Personal', icon: <Icons.Profile /> },
         { id: 'engagement', label: 'Engagement', mobileLabel: 'Activity', icon: <Icons.Clock /> },
@@ -605,11 +677,83 @@ function ProfileViewContent(p: any) {
                         <Section cardClass={profileCardClass} icon={<Icons.Events />} gradient="from-emerald-400 to-teal-500" title="Contact & Address">
                             <Field {...fp} label="Contact Number" field="mobile" />
                             <Field {...fp} label="Facebook Account Link" field="facebookUrl" />
-                            <Field {...fp} label="Permanent Address - Street/Sitio & Barangay" field="street" colSpan={2} />
-                            <Field {...fp} label="Permanent Address - Town/City Municipality" field="city" />
-                            <Field {...fp} label="Permanent Address - Province" field="province" />
+                            <Field
+                                {...fp}
+                                label="Permanent Address - Street/Sitio & Barangay"
+                                field="street"
+                                colSpan={2}
+                                type="searchable-select"
+                                allowCustomValue
+                                isLoading={isLoadingStreets}
+                                onSearchChange={setStreetSearchTerm}
+                                options={streetBarangaySelectOptions}
+                                placeholder="Select or search Street/Sitio & Barangay"
+                                searchPlaceholder="Search barangay, purok, sitio, or street..."
+                                helperText={
+                                    activePersonalInfo.city
+                                        ? `Showing barangays & street/sitio options for ${activePersonalInfo.city}. You can also type your exact street/sitio in the search bar.`
+                                        : 'Select a Town/City/Municipality or search your street, sitio, and barangay.'
+                                }
+                            />
+                            <Field
+                                {...fp}
+                                label="Permanent Address - Town/City Municipality"
+                                field="city"
+                                type="searchable-select"
+                                allowCustomValue
+                                isLoading={isLoadingCities}
+                                options={citySelectOptions}
+                                placeholder="Select Town/City/Municipality"
+                                searchPlaceholder="Search town, city, or municipality..."
+                                helperText={
+                                    activePersonalInfo.province
+                                        ? `Cities & municipalities in ${activePersonalInfo.province}`
+                                        : 'Select or search any Philippine town, city, or municipality'
+                                }
+                                onChange={(cityVal: string) => {
+                                    const inferred = inferProvinceAndRegionFromCity(cityVal);
+                                    setDraftPersonalInfo((prev: any) => ({
+                                        ...prev,
+                                        city: cityVal,
+                                        province: prev.province || inferred.province || '',
+                                        region: prev.region || inferred.region || '',
+                                        zipCode: prev.zipCode || inferred.zipCode || '',
+                                    }));
+                                }}
+                            />
+                            <Field
+                                {...fp}
+                                label="Permanent Address - Province"
+                                field="province"
+                                type="searchable-select"
+                                allowCustomValue
+                                options={provinceSelectOptions}
+                                placeholder="Select Province"
+                                searchPlaceholder="Search province..."
+                                helperText={
+                                    activePersonalInfo.region && activePersonalInfo.region !== 'Other'
+                                        ? `Prioritizing provinces in ${activePersonalInfo.region}`
+                                        : 'Search all Philippine provinces'
+                                }
+                                onChange={(provVal: string) => {
+                                    const inferredRegion = inferRegionFromProvince(provVal);
+                                    setDraftPersonalInfo((prev: any) => ({
+                                        ...prev,
+                                        province: provVal,
+                                        region: prev.region || inferredRegion || '',
+                                    }));
+                                }}
+                            />
                             <Field {...fp} label="Permanent Address - Zip Code" field="zipCode" />
-                            <Field {...fp} label="Permanent Address - Region" field="region" type="select" options={['Region XVIII (NIR)', 'Region VII (Central Visayas)', 'Region VI (Western Visayas)', 'Other']} />
+                            <Field
+                                {...fp}
+                                label="Permanent Address - Region"
+                                field="region"
+                                type="searchable-select"
+                                options={regionSelectOptions}
+                                placeholder="Select Region"
+                                searchPlaceholder="Search Philippine region..."
+                            />
                             {activePersonalInfo.region === 'Other' && <Field {...fp} label="Specify Region" field="regionOther" />}
                         </Section>
                         {!shouldRenderFullPersonalTab && (

@@ -1,4 +1,5 @@
 import { render, screen, fireEvent, within } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import CareStaffPopulationPage from './CareStaffPopulationPage';
 
@@ -8,6 +9,11 @@ const { mockUseCareStaffPopulation } = vi.hoisted(() => ({
 
 vi.mock('../hooks/useCareStaffPopulation', () => ({
     useCareStaffPopulation: mockUseCareStaffPopulation
+}));
+
+vi.mock('../../../../../services/careStaffService', () => ({
+    getAllStudentsForExport: vi.fn().mockResolvedValue([]),
+    getStudentByStudentId: vi.fn().mockResolvedValue(null)
 }));
 
 describe('CareStaffPopulationPage', () => {
@@ -213,7 +219,7 @@ describe('CareStaffPopulationPage', () => {
 
         // Expanding mobile hero shows the 3x2 action buttons and a Hide button
         fireEvent.click(showHeroActionsBtn);
-        expect(screen.getByRole('button', { name: 'Export' })).toBeInTheDocument();
+        expect(screen.getAllByRole('button', { name: 'Export' }).length).toBeGreaterThanOrEqual(2);
         expect(screen.getByRole('button', { name: 'Settings' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Stats' })).toBeInTheDocument();
 
@@ -222,9 +228,17 @@ describe('CareStaffPopulationPage', () => {
         fireEvent.click(hideHeroActionsBtn);
         expect(screen.queryByRole('button', { name: 'Settings' })).not.toBeInTheDocument();
 
-        // Desktop header labels preserved
-        expect(screen.getByRole('button', { name: 'System Settings' })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'View Stats' })).toBeInTheDocument();
+        // Desktop System Settings is icon-only and placed immediately to the left of View Stats
+        const systemSettingsBtn = screen.getByRole('button', { name: 'System Settings' });
+        const viewStatsBtn = screen.getByRole('button', { name: 'View Stats' });
+        expect(systemSettingsBtn).toBeInTheDocument();
+        expect(systemSettingsBtn.textContent?.trim()).toBe('');
+        expect(systemSettingsBtn.nextElementSibling).toBe(viewStatsBtn);
+        expect(viewStatsBtn).toBeInTheDocument();
+
+        // Duplicate Excel/ZIP export buttons removed from the student list toolbar
+        expect(screen.queryByRole('button', { name: 'Excel' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'ZIP' })).not.toBeInTheDocument();
 
         // Active and Archived counters retained; redundant Total counters removed
         expect(screen.queryByText('TOTAL')).not.toBeInTheDocument();
@@ -304,6 +318,55 @@ describe('CareStaffPopulationPage', () => {
         // Desktop field labels still preserved
         expect(screen.getByText('Permanent Address - Town/City Municipality')).toBeInTheDocument();
         expect(screen.getByText('Sex Assigned at Birth')).toBeInTheDocument();
+    });
+
+    it('switches the student list to the Export tab while retaining the hero banner', () => {
+        const setViewMode = vi.fn();
+        const currentReturn = mockUseCareStaffPopulation();
+        mockUseCareStaffPopulation.mockReturnValue({
+            ...currentReturn,
+            setViewMode
+        });
+
+        const queryClient = new QueryClient({
+            defaultOptions: { queries: { retry: false } }
+        });
+
+        const { rerender } = render(
+            <QueryClientProvider client={queryClient}>
+                <CareStaffPopulationPage functions={{ showToast: vi.fn() }} />
+            </QueryClientProvider>
+        );
+
+        fireEvent.click(screen.getByRole('button', { name: 'Export' }));
+        expect(setViewMode).toHaveBeenCalledWith('export');
+
+        mockUseCareStaffPopulation.mockReturnValue({
+            ...currentReturn,
+            viewMode: 'export',
+            setViewMode
+        });
+
+        rerender(
+            <QueryClientProvider client={queryClient}>
+                <CareStaffPopulationPage functions={{ showToast: vi.fn() }} />
+            </QueryClientProvider>
+        );
+
+        // Hero is retained and swaps Export button to Student List
+        expect(screen.getByRole('heading', { name: 'Student Population' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Student List' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'System Settings' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'View Stats' })).toBeInTheDocument();
+
+        // Student list toolbar and table are replaced by the unified Export workspace
+        expect(screen.queryByPlaceholderText('Search by Name or ID...')).not.toBeInTheDocument();
+        expect(screen.getByRole('tab', { name: 'Single Profile' })).toBeInTheDocument();
+        expect(screen.getByRole('tab', { name: /All Active PDF/i })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Excel' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'ZIP' })).toBeInTheDocument();
+        expect(screen.queryByLabelText('Export Category')).not.toBeInTheDocument();
+        expect(screen.queryByText('Load Sample Image Data')).not.toBeInTheDocument();
     });
 });
 

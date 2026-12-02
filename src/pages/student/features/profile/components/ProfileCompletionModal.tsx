@@ -34,6 +34,12 @@ type ProfileCompletionModalProps = {
     onClose?: () => void;
 };
 
+import {
+    PH_REGION_VALUES,
+    inferProvinceAndRegionFromCity,
+    inferRegionFromProvince,
+} from '../../../../../services/phLocationService';
+
 const PROFILE_TOTAL_STEPS = 9;
 const PROFILE_STEP_LABELS = ['Personal', 'Family', 'Socio-Economic', 'Guardian', 'Emergency', 'Education', 'Activities', 'Scholarships', 'Finish'];
 const profileCompletionInputClass = 'w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-[16px] leading-5 text-slate-700 outline-none placeholder:text-slate-300 sm:py-2.5 sm:text-sm';
@@ -42,7 +48,7 @@ const profileCompletionLabelClass = 'text-[11px] font-bold uppercase tracking-[0
 const profileCompletionGridTwoClass = 'grid grid-cols-1 gap-3 sm:grid-cols-2';
 const profileCompletionGridThreeClass = 'grid grid-cols-1 gap-3 sm:grid-cols-3';
 const profileCompletionReadOnlyClass = `${profileCompletionInputClass} cursor-not-allowed text-slate-500`;
-const REGION_OPTIONS = ['Region XVIII (NIR)', 'Region VII (Central Visayas)', 'Region VI (Western Visayas)', 'Other'];
+const REGION_OPTIONS = PH_REGION_VALUES;
 const YEAR_LEVEL_OPTIONS = [
     { value: '1st Year', label: 'I' },
     { value: '2nd Year', label: 'II' },
@@ -274,6 +280,24 @@ function useProfileCompletionForm({
             }
             if (name === 'course' && courseDepartmentMap[nextFieldValue]) {
                 next.department = courseDepartmentMap[nextFieldValue];
+            }
+            if (name === 'province' && nextFieldValue && !prev.region) {
+                const inferredRegion = inferRegionFromProvince(nextFieldValue);
+                if (inferredRegion) {
+                    next.region = inferredRegion;
+                }
+            }
+            if (name === 'city' && nextFieldValue) {
+                const inferred = inferProvinceAndRegionFromCity(nextFieldValue);
+                if (inferred.province && !prev.province) {
+                    next.province = inferred.province;
+                }
+                if (inferred.region && !prev.region) {
+                    next.region = inferred.region;
+                }
+                if (inferred.zipCode && !prev.zipCode) {
+                    next.zipCode = inferred.zipCode;
+                }
             }
             return next;
         });

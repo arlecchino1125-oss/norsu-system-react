@@ -120,7 +120,7 @@ export default function PublicCounselingEvaluationModal({
                 <div className="shrink-0 border-b border-slate-800 bg-slate-950 px-4 py-3.5 text-white sm:px-5 sm:py-4">
                     <div className="flex items-center justify-between gap-3">
                         <div className="min-w-0 flex-1">
-                            <span className="inline-flex rounded bg-purple-400/15 px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.14em] text-purple-300">
+                            <span className="inline-flex rounded bg-blue-400/15 px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.14em] text-blue-300">
                                 Counseling Evaluation
                             </span>
                             <h3 className="mt-1 line-clamp-1 text-base font-black leading-snug text-white sm:text-lg">
@@ -131,7 +131,7 @@ export default function PublicCounselingEvaluationModal({
                             type="button"
                             aria-label="Close evaluation form"
                             onClick={onClose}
-                            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/10 text-white transition hover:bg-white/20 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-300"
+                            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/10 text-white transition hover:bg-white/20 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
                         >
                             <CloseIcon />
                         </button>
@@ -142,7 +142,7 @@ export default function PublicCounselingEvaluationModal({
                         <div className="mt-3 flex items-center gap-3">
                             <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
                                 <div
-                                    className="h-full rounded-full bg-purple-400 transition-all duration-300 ease-out"
+                                    className="h-full rounded-full bg-blue-400 transition-all duration-300 ease-out"
                                     style={{ width: `${progressPercent}%` }}
                                 />
                             </div>
@@ -157,8 +157,8 @@ export default function PublicCounselingEvaluationModal({
                 <div className="flex-1 overflow-y-auto bg-slate-50 p-3.5 sm:p-5 space-y-3.5">
                     {/* Instructions card (scrolls away) */}
                     {form?.description && (
-                        <div className="rounded-2xl border border-purple-100 bg-purple-50/60 p-3.5 sm:p-4 text-slate-700 shadow-sm">
-                            <p className="text-[10px] font-black uppercase tracking-[0.12em] text-purple-700 mb-1">
+                        <div className="rounded-2xl border border-blue-100 bg-blue-50/60 p-3.5 sm:p-4 text-slate-700 shadow-sm">
+                            <p className="text-[10px] font-black uppercase tracking-[0.12em] text-blue-700 mb-1">
                                 Overview &amp; Instructions
                             </p>
                             <p className="text-xs leading-relaxed text-slate-600">
@@ -180,7 +180,7 @@ export default function PublicCounselingEvaluationModal({
                                         key={question.id}
                                         className={`rounded-2xl border bg-white p-3.5 sm:p-4 shadow-sm transition-all ${
                                             isAnswered
-                                                ? 'border-purple-200 ring-1 ring-purple-100/70'
+                                                ? 'border-blue-200 ring-1 ring-blue-100/70'
                                                 : 'border-slate-200'
                                         }`}
                                     >
@@ -188,7 +188,7 @@ export default function PublicCounselingEvaluationModal({
                                             <span
                                                 className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-xl text-xs font-black transition-colors ${
                                                     isAnswered
-                                                        ? 'bg-purple-600 text-white shadow-sm shadow-purple-500/20'
+                                                        ? 'bg-blue-600 text-white shadow-sm shadow-blue-500/20'
                                                         : 'bg-slate-100 text-slate-500'
                                                 }`}
                                             >
@@ -213,8 +213,8 @@ export default function PublicCounselingEvaluationModal({
                                                                 onClick={() => setResponses((prev) => ({ ...prev, [question.id]: value }))}
                                                                 className={`flex min-h-[44px] items-center justify-center rounded-xl border text-sm font-black transition-all active:scale-95 ${
                                                                     isSelected
-                                                                        ? 'border-purple-600 bg-purple-600 text-white shadow-sm shadow-purple-500/30'
-                                                                        : 'border-slate-200 bg-white text-slate-700 hover:border-purple-200 hover:bg-purple-50/40'
+                                                                        ? 'border-blue-600 bg-blue-600 text-white shadow-sm shadow-blue-500/30'
+                                                                        : 'border-slate-200 bg-white text-slate-700 hover:border-blue-200 hover:bg-blue-50/40'
                                                                 }`}
                                                             >
                                                                 {value}
@@ -239,7 +239,7 @@ export default function PublicCounselingEvaluationModal({
                                                             type="radio"
                                                             checked={answer === choice}
                                                             onChange={() => setResponses((prev) => ({ ...prev, [question.id]: choice }))}
-                                                            className="h-4 w-4 text-purple-600 focus:ring-purple-500"
+                                                            className="h-4 w-4 text-blue-600 focus:ring-blue-500"
                                                         />
                                                         <span className="font-semibold text-xs sm:text-sm">{choice}</span>
                                                     </label>
@@ -249,7 +249,7 @@ export default function PublicCounselingEvaluationModal({
 
                                         {question.question_type === 'text' && (
                                             <textarea
-                                                className="mt-3 min-h-[88px] w-full resize-none rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-purple-400 focus:bg-white focus:ring-2 focus:ring-purple-100"
+                                                className="mt-3 min-h-[88px] w-full resize-none rounded-xl border border-slate-200 bg-slate-50/50 px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-blue-400 focus:bg-white focus:ring-2 focus:ring-blue-100"
                                                 value={String(answer ?? '')}
                                                 onChange={(changeEvent) => setResponses((prev) => ({ ...prev, [question.id]: changeEvent.target.value }))}
                                                 placeholder="Type your answer…"
@@ -288,7 +288,7 @@ export default function PublicCounselingEvaluationModal({
                                 type="button"
                                 onClick={handleSubmit}
                                 disabled={isSubmitting || isLoading || !canSubmit}
-                                className="inline-flex min-w-[130px] items-center justify-center gap-1.5 rounded-xl bg-purple-600 px-5 py-2.5 text-xs sm:text-sm font-black text-white shadow-sm shadow-purple-500/20 transition-all hover:bg-purple-500 active:scale-95 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none"
+                                className="inline-flex min-w-[130px] items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-5 py-2.5 text-xs sm:text-sm font-black text-white shadow-sm shadow-blue-500/20 transition-all hover:bg-blue-500 active:scale-95 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none"
                             >
                                 {isSubmitting ? 'Submitting…' : 'Submit Evaluation'}
                             </button>

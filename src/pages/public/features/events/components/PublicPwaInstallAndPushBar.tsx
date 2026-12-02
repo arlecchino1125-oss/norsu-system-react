@@ -79,11 +79,11 @@ export default function PublicPwaInstallAndPushBar({
                     >
                         <div className="flex items-start justify-between gap-3">
                             <div className="flex items-center gap-3">
-                                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-violet-500/20 ring-1 ring-violet-400/30">
-                                    <Smartphone className="h-6 w-6 text-violet-300" />
+                                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-500/20 ring-1 ring-blue-400/30">
+                                    <Smartphone className="h-6 w-6 text-blue-300" />
                                 </div>
                                 <div>
-                                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-violet-300">
+                                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-blue-300">
                                         Install Public Hub App
                                     </span>
                                     <h2 id="pwa-install-guide-title" className="text-lg font-extrabold leading-tight text-white">
@@ -109,7 +109,7 @@ export default function PublicPwaInstallAndPushBar({
                             <div className="mt-4 space-y-2.5 rounded-2xl border border-white/10 bg-white/5 p-4 text-xs sm:text-sm">
                                 <p className="font-bold text-amber-200">On iPhone or iPad (Safari):</p>
                                 <div className="flex items-start gap-2.5 text-white/85">
-                                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-violet-600 text-[11px] font-bold">
+                                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-600 text-[11px] font-bold">
                                         1
                                     </span>
                                     <p className="flex-1">
@@ -117,7 +117,7 @@ export default function PublicPwaInstallAndPushBar({
                                     </p>
                                 </div>
                                 <div className="flex items-start gap-2.5 text-white/85">
-                                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-violet-600 text-[11px] font-bold">
+                                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-600 text-[11px] font-bold">
                                         2
                                     </span>
                                     <p className="flex-1">
@@ -125,7 +125,7 @@ export default function PublicPwaInstallAndPushBar({
                                     </p>
                                 </div>
                                 <div className="flex items-start gap-2.5 text-white/85">
-                                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-violet-600 text-[11px] font-bold">
+                                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-600 text-[11px] font-bold">
                                         3
                                     </span>
                                     <p className="flex-1">
@@ -137,7 +137,7 @@ export default function PublicPwaInstallAndPushBar({
                             <div className="mt-4 space-y-2.5 rounded-2xl border border-white/10 bg-white/5 p-4 text-xs sm:text-sm">
                                 <p className="font-bold text-amber-200">How to install from your browser:</p>
                                 <div className="flex items-start gap-2.5 text-white/85">
-                                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-violet-600 text-[11px] font-bold">
+                                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-600 text-[11px] font-bold">
                                         1
                                     </span>
                                     <p className="flex-1">
@@ -145,7 +145,7 @@ export default function PublicPwaInstallAndPushBar({
                                     </p>
                                 </div>
                                 <div className="flex items-start gap-2.5 text-white/85">
-                                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-violet-600 text-[11px] font-bold">
+                                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-600 text-[11px] font-bold">
                                         2
                                     </span>
                                     <p className="flex-1">
@@ -162,7 +162,7 @@ export default function PublicPwaInstallAndPushBar({
                         <button
                             type="button"
                             onClick={() => setShowInstallModal(false)}
-                            className="mt-5 w-full rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 py-3 text-xs font-bold text-white shadow-md transition-all hover:from-violet-500 hover:to-purple-500 active:scale-[0.98] sm:text-sm"
+                            className="mt-5 w-full rounded-xl bg-gradient-to-r from-blue-600 to-blue-600 py-3 text-xs font-bold text-white shadow-md transition-all hover:from-blue-500 hover:to-blue-500 active:scale-[0.98] sm:text-sm"
                         >
                             Got it
                         </button>

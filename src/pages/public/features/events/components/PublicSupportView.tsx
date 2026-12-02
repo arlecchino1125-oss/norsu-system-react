@@ -1,4 +1,5 @@
 import React, { useState, type ReactNode } from 'react';
+import { HiOutlineCheckCircle } from 'react-icons/hi2';
 import type { PublicStudent } from '../publicEventsService';
 import { submitPublicSupportRequest } from '../publicEventsService';
 import { uploadStudentSupportDocuments } from '../../../../student/features/support/supportDocumentStorage';
@@ -205,8 +206,8 @@ export default function PublicSupportView({
         return (
             <div className="mx-auto max-w-lg px-4 pt-6 pb-12 text-center animate-fade-in">
                 <div className="rounded-3xl border border-teal-200 bg-white p-6 shadow-sm sm:p-8 space-y-4">
-                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-2xl text-teal-600">
-                        🎉
+                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-teal-600">
+                        <HiOutlineCheckCircle className="h-8 w-8" aria-hidden="true" />
                     </div>
                     <div>
                         <h2 className="text-lg font-black text-slate-900 sm:text-xl">Support Request Submitted</h2>

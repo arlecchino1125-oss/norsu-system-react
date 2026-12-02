@@ -1,4 +1,10 @@
 import React from 'react';
+import {
+    HiOutlineCalendarDays,
+    HiOutlineChatBubbleLeftRight,
+    HiOutlineClipboardDocumentList,
+    HiOutlineStar
+} from 'react-icons/hi2';
 
 export type PublicServiceKey = 'events' | 'counseling' | 'assessment' | 'feedback';
 
@@ -15,7 +21,7 @@ const SERVICES: Array<{
     description: string;
     idRequirement: string;
     accent: string;
-    icon: string;
+    Icon: React.ComponentType<{ className?: string }>;
 }> = [
     {
         key: 'events',
@@ -23,23 +29,23 @@ const SERVICES: Array<{
         description: 'View events, time in/out for attendance activities, rate events, and answer evaluation forms.',
         idRequirement: 'Requires Student ID',
         accent: 'blue',
-        icon: '🗓️',
+        Icon: HiOutlineCalendarDays,
     },
     {
         key: 'counseling',
         title: 'Counseling Evaluation',
         description: 'Submit confidential feedback for a guidance and counseling session.',
         idRequirement: 'Requires Student ID',
-        accent: 'purple',
-        icon: '💬',
+        accent: 'blue',
+        Icon: HiOutlineChatBubbleLeftRight,
     },
     {
         key: 'assessment',
         title: 'Needs Assessment',
         description: 'Complete diagnostic inventory forms to help us understand your needs and provide better support.',
         idRequirement: 'Requires Student ID',
-        accent: 'indigo',
-        icon: '📋',
+        accent: 'sky',
+        Icon: HiOutlineClipboardDocumentList,
     },
     {
         key: 'feedback',
@@ -47,14 +53,13 @@ const SERVICES: Array<{
         description: 'Citizen\u2019s Charter & service quality (SQD) feedback. Open to everyone.',
         idRequirement: 'Anonymous or Student ID',
         accent: 'emerald',
-        icon: '⭐',
+        Icon: HiOutlineStar,
     },
 ];
 
 const ACCENT_CLASSES: Record<string, string> = {
     blue: 'bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300',
-    purple: 'bg-purple-50 text-purple-600 dark:bg-purple-500/15 dark:text-purple-300',
-    indigo: 'bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300',
+    sky: 'bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-300',
     emerald: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300',
 };
 
@@ -62,7 +67,7 @@ export default function PublicServiceHub({ identity, onSelect, onRequireSignIn, 
     return (
         <div className="mx-auto max-w-4xl py-8 animate-fade-in">
             <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-                <div className="bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 px-6 py-8 text-white sm:px-8">
+                <div className="bg-gradient-to-r from-[#0a192f] via-[#112a5c] to-[#1e3a8a] px-6 py-8 text-white sm:px-8">
                     <h2 className="text-2xl font-black tracking-tight text-white sm:text-3xl">Choose a Service</h2>
                     <p className="mt-2 max-w-xl text-xs leading-5 text-blue-100/90 sm:text-sm">
                         Pick the service you need. Most services identify you by your Student ID alone,
@@ -109,7 +114,7 @@ export default function PublicServiceHub({ identity, onSelect, onRequireSignIn, 
                     >
                         <div className="flex items-start justify-between gap-3">
                             <div className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${ACCENT_CLASSES[service.accent]}`}>
-                                <span className="text-2xl" role="img" aria-hidden="true">{service.icon}</span>
+                                <service.Icon className="h-6 w-6" aria-hidden="true" />
                             </div>
                             <span className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[9px] font-black uppercase tracking-wide text-slate-500">
                                 {service.idRequirement}

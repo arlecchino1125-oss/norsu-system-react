@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { HiOutlineBuildingLibrary, HiOutlineExclamationTriangle, HiOutlineGlobeAlt } from 'react-icons/hi2';
 import { parseScholarship, isScholarshipExpired, normalizeScholarshipUrl } from '../../../../../utils/scholarshipHelpers';
 
 const Icons = {
@@ -141,7 +142,9 @@ export default function PublicScholarshipsView({
     if (isError) {
         return (
             <div className="mx-auto max-w-lg px-4 py-16 text-center">
-                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-2xl text-red-600">⚠️</div>
+                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-red-600">
+                    <HiOutlineExclamationTriangle className="h-7 w-7" aria-hidden="true" />
+                </div>
                 <h3 className="mb-2 text-lg font-extrabold text-slate-900">Could not load scholarships</h3>
                 <p className="text-sm leading-relaxed text-slate-500">Please check your internet connection or try again shortly.</p>
             </div>
@@ -239,12 +242,22 @@ export default function PublicScholarshipsView({
                                                     {expired ? 'Closed' : 'Open'}
                                                 </span>
 
-                                                <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[8.5px] sm:text-[9px] font-black uppercase tracking-wider ${
+                                                <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[8.5px] sm:text-[9px] font-black uppercase tracking-wider ${
                                                     isExternal
                                                         ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                                                        : 'bg-purple-50 text-purple-700 border border-purple-200'
+                                                        : 'bg-blue-50 text-blue-700 border border-blue-200'
                                                 }`}>
-                                                    {isExternal ? '🌐 Official Website' : '🏛️ Student Portal'}
+                                                    {isExternal ? (
+                                                        <>
+                                                            <HiOutlineGlobeAlt className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                                            <span>Official Website</span>
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            <HiOutlineBuildingLibrary className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                                            <span>Student Portal</span>
+                                                        </>
+                                                    )}
                                                 </span>
                                             </div>
 

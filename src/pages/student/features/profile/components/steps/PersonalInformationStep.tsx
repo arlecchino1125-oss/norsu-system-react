@@ -2,6 +2,7 @@ import type React from 'react';
 import DatePicker from '../../../../../../components/ui/DatePicker';
 import SearchableSelect from '../../../../../../components/ui/SearchableSelect';
 import { ResolvedProfileImage } from '../../../../../../components/ResolvedProfileImage';
+import { usePhLocations } from '../../../../../../hooks/usePhLocations';
 import type { ProfileCompletionFormChangeHandler } from './types';
 
 type YearLevelOption = {
@@ -37,7 +38,7 @@ export function PersonalInformationStep({
     profilePhotoPreviewUrl,
     visibleCollegeOptions,
     visibleProgramOptions,
-    regionOptions,
+    regionOptions: _regionOptions,
     yearLevelOptions,
     labelClass,
     inputClass,
@@ -52,6 +53,25 @@ export function PersonalInformationStep({
     onDepartmentChange,
     onCourseChange
 }: PersonalInformationStepProps) {
+    const {
+        regionSelectOptions,
+        provinceSelectOptions,
+        citySelectOptions,
+        streetBarangaySelectOptions,
+        setStreetSearchTerm,
+        isLoadingCities,
+        isLoadingStreets,
+    } = usePhLocations({
+        region: formData.region,
+        province: formData.province,
+        city: formData.city,
+        street: formData.street,
+    });
+
+    const emitFieldChange = (name: string, value: string) => {
+        onChange({ target: { name, value } } as unknown as React.ChangeEvent<HTMLInputElement>);
+    };
+
     return (
         <div className="space-y-4">
             <div className="mb-2"><h3 className="text-lg font-bold text-slate-800">Personal Information</h3><p className="text-sm leading-relaxed text-slate-400">Review the pre-filled identity details and complete the required personal information.</p></div>
@@ -98,14 +118,71 @@ export function PersonalInformationStep({
                     <input id="middleName" name="middleName" value={formData.middleName} onChange={onChange} placeholder="0 if no middle name" className={inputClass} />
                 </div>
             </div>
-            <div className="space-y-1.5"><label htmlFor="profileStreet" className={labelClass}>Permanent Address - Street/Sitio & Barangay *</label><input id="profileStreet" name="street" value={formData.street} onChange={onChange} placeholder="House No., Block, Lot, Street/Sitio, Barangay" className={inputClass} /></div>
+            <SearchableSelect
+                id="profileStreet"
+                label="Permanent Address - Street/Sitio & Barangay"
+                required
+                allowCustomValue
+                isLoading={isLoadingStreets}
+                onSearchChange={setStreetSearchTerm}
+                value={formData.street || ''}
+                onChange={(val) => emitFieldChange('street', val)}
+                options={streetBarangaySelectOptions}
+                placeholder="Select or search Street/Sitio & Barangay"
+                searchPlaceholder="Search barangay, purok, sitio, or street..."
+                helperText={
+                    formData.city
+                        ? `Showing barangays & street/sitio options for ${formData.city}. You can also type your exact street/sitio in the search bar.`
+                        : 'Select a Town/City/Municipality or search your street, sitio, and barangay.'
+                }
+            />
             <div className={gridThreeClass}>
-                <div className="space-y-1.5"><label htmlFor="profileCity" className={labelClass}>Town/City Municipality *</label><input id="profileCity" name="city" value={formData.city} onChange={onChange} className={inputClass} /></div>
-                <div className="space-y-1.5"><label htmlFor="profileProvince" className={labelClass}>Province *</label><input id="profileProvince" name="province" value={formData.province} onChange={onChange} className={inputClass} /></div>
+                <SearchableSelect
+                    id="profileCity"
+                    label="Town/City Municipality"
+                    required
+                    allowCustomValue
+                    isLoading={isLoadingCities}
+                    value={formData.city || ''}
+                    onChange={(val) => emitFieldChange('city', val)}
+                    options={citySelectOptions}
+                    placeholder="Select Town/City/Municipality"
+                    searchPlaceholder="Search town, city, or municipality..."
+                    helperText={
+                        formData.province
+                            ? `Cities & municipalities in ${formData.province}`
+                            : 'Select or search any Philippine town, city, or municipality'
+                    }
+                />
+                <SearchableSelect
+                    id="profileProvince"
+                    label="Province"
+                    required
+                    allowCustomValue
+                    value={formData.province || ''}
+                    onChange={(val) => emitFieldChange('province', val)}
+                    options={provinceSelectOptions}
+                    placeholder="Select Province"
+                    searchPlaceholder="Search province..."
+                    helperText={
+                        formData.region && formData.region !== 'Other'
+                            ? `Prioritizing provinces in ${formData.region}`
+                            : 'Search all Philippine provinces'
+                    }
+                />
                 <div className="space-y-1.5"><label htmlFor="profileZipCode" className={labelClass}>Zip Code *</label><input id="profileZipCode" name="zipCode" value={formData.zipCode} onChange={onChange} className={inputClass} /></div>
             </div>
             <div className={gridTwoClass}>
-                <div className="space-y-1.5"><label htmlFor="profileRegion" className={labelClass}>Region *</label><select id="profileRegion" name="region" value={formData.region} onChange={onChange} className={inputClass}><option value="">Select</option>{regionOptions.map((option) => <option key={option} value={option}>{option}</option>)}</select></div>
+                <SearchableSelect
+                    id="profileRegion"
+                    label="Region"
+                    required
+                    value={formData.region || ''}
+                    onChange={(val) => emitFieldChange('region', val)}
+                    options={regionSelectOptions}
+                    placeholder="Select Region"
+                    searchPlaceholder="Search Philippine region..."
+                />
                 {formData.region === 'Other' && (
                     <div className="space-y-1.5"><label htmlFor="regionOther" className={labelClass}>Specify Region *</label><input id="regionOther" name="regionOther" value={formData.regionOther || ''} onChange={onChange} className={inputClass} /></div>
                 )}

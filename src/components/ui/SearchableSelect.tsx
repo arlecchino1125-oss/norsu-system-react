@@ -1,9 +1,9 @@
-import React, { useId, useRef, useState } from 'react';
-import { Search, ChevronDown, X, Check } from 'lucide-react';
+import React, { useId, useMemo, useRef, useState } from 'react';
+import { Search, ChevronDown, X, Check, Loader2, Plus } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { m, AnimatePresence } from 'framer-motion';
 
-interface SelectOption {
+export interface SelectOption {
     label: string;
     value: string;
 }
@@ -15,8 +15,14 @@ interface SearchableSelectProps {
     options: SelectOption[];
     onChange: (value: string) => void;
     placeholder?: string;
+    searchPlaceholder?: string;
+    helperText?: string;
     required?: boolean;
     searchable?: boolean;
+    allowCustomValue?: boolean;
+    isLoading?: boolean;
+    hideLabel?: boolean;
+    onSearchChange?: (searchTerm: string) => void;
     className?: string;
     disabled?: boolean;
     onDisabledClick?: () => void;
@@ -29,8 +35,14 @@ export default function SearchableSelect({
     options,
     onChange,
     placeholder = 'Select an option',
+    searchPlaceholder = 'Search...',
+    helperText,
     required = false,
     searchable = true,
+    allowCustomValue = false,
+    isLoading = false,
+    hideLabel = false,
+    onSearchChange,
     className = '',
     disabled = false,
     onDisabledClick
@@ -42,15 +54,48 @@ export default function SearchableSelect({
     const controlId = id || generatedId;
 
     const selectedOption = options.find(opt => opt.value === value);
+    const displayValue = selectedOption ? selectedOption.label : (value ? value : '');
 
-    const filteredOptions = options.filter(opt =>
-        opt.label.toLowerCase().includes(searchTerm.toLowerCase())
+    const filteredOptions = useMemo(() => {
+        const trimmed = searchTerm.trim().toLowerCase();
+        if (!trimmed) return options;
+        const tokens = trimmed.split(/\s+/).filter(Boolean);
+        return options.filter(opt => {
+            const hay = `${opt.label} ${opt.value}`.toLowerCase();
+            return tokens.every(token => hay.includes(token));
+        });
+    }, [options, searchTerm]);
+
+    const trimmedSearch = searchTerm.trim();
+    const hasExactMatch = Boolean(
+        trimmedSearch &&
+        options.some(
+            opt =>
+                opt.value.toLowerCase() === trimmedSearch.toLowerCase() ||
+                opt.label.toLowerCase() === trimmedSearch.toLowerCase()
+        )
     );
 
     const handleSelect = (optionValue: string) => {
         onChange(optionValue);
         setIsOpen(false);
         setSearchTerm('');
+        onSearchChange?.('');
+    };
+
+    const handleSearchInput = (nextValue: string) => {
+        setSearchTerm(nextValue);
+        onSearchChange?.(nextValue);
+    };
+
+    const handleClose = (e?: React.MouseEvent) => {
+        if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        setIsOpen(false);
+        setSearchTerm('');
+        onSearchChange?.('');
     };
 
     const handleClick = (e: React.MouseEvent) => {
@@ -64,8 +109,8 @@ export default function SearchableSelect({
     };
 
     return (
-        <div className={`space-y-1.5 relative ${className}`} ref={containerRef}>
-            <div className="flex justify-between items-center px-1">
+        <div className={`${hideLabel ? '' : 'space-y-1.5'} relative ${className}`} ref={containerRef}>
+            <div className={hideLabel ? 'sr-only' : 'flex justify-between items-center px-1'}>
                 <label htmlFor={controlId} className="text-[11px] font-bold uppercase tracking-[0.08em] text-slate-500">
                     {label} {required && <span className="text-rose-500">*</span>}
                 </label>
@@ -75,14 +120,14 @@ export default function SearchableSelect({
                 id={controlId}
                 type="button"
                 onClick={handleClick}
-                className={`w-full px-4 py-3 sm:py-2.5 bg-slate-50 border rounded-xl text-left transition-all duration-200 flex items-center justify-between ${
+                className={`w-full px-4 py-3 sm:py-2.5 bg-slate-50 border rounded-xl text-left transition-all duration-200 flex items-center justify-between gap-2 ${
                     disabled 
                         ? 'border-slate-200 cursor-not-allowed opacity-70' 
                         : 'border-slate-200 hover:border-slate-300 hover:bg-slate-100 cursor-pointer focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none'
                 }`}
             >
-                <span className={`text-sm sm:text-[13px] line-clamp-2 leading-tight ${!selectedOption ? 'text-slate-300' : 'text-slate-700 font-bold'}`}>
-                    {selectedOption ? selectedOption.label : placeholder}
+                <span className={`text-sm sm:text-[13px] line-clamp-2 leading-tight ${!displayValue ? 'text-slate-400' : 'text-slate-700 font-bold'}`}>
+                    {displayValue || placeholder}
                 </span>
                 <ChevronDown className={`w-4 h-4 shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-180 text-indigo-500' : 'text-slate-400'}`} />
             </button>
@@ -103,7 +148,7 @@ export default function SearchableSelect({
                                     type="button"
                                     aria-label="Close options"
                                     className="absolute inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-400"
-                                    onClick={(e) => { e.preventDefault(); e.stopPropagation(); setIsOpen(false); }}
+                                    onClick={handleClose}
                                 />
                             </m.div>
                             
@@ -117,8 +162,13 @@ export default function SearchableSelect({
                             >
                                 {/* Modal Header */}
                                 <div className="flex items-center justify-between p-4 border-b border-slate-100 bg-slate-50/50">
-                                    <h3 className="font-bold text-slate-800">{placeholder}</h3>
-                                    <button type="button" aria-label="Close options" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setIsOpen(false); }} className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-200 transition-colors">
+                                    <div className="min-w-0 pr-2">
+                                        <h3 className="font-bold text-slate-800 truncate">{placeholder}</h3>
+                                        {helperText && (
+                                            <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">{helperText}</p>
+                                        )}
+                                    </div>
+                                    <button type="button" aria-label="Close options" onClick={handleClose} className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-200 transition-colors shrink-0">
                                         <X size={20} />
                                     </button>
                                 </div>
@@ -130,16 +180,43 @@ export default function SearchableSelect({
                                             <input
                                                 autoFocus
                                                 type="text"
-                                                className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-indigo-400 focus:bg-white transition-all focus:ring-4 focus:ring-indigo-500/10 placeholder:text-slate-400"
-                                                placeholder={`Search...`}
+                                                className="w-full pl-10 pr-9 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-indigo-400 focus:bg-white transition-all focus:ring-4 focus:ring-indigo-500/10 placeholder:text-slate-400"
+                                                placeholder={searchPlaceholder}
                                                 value={searchTerm}
-                                                onChange={(e) => setSearchTerm(e.target.value)}
+                                                onChange={(e) => handleSearchInput(e.target.value)}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter' && allowCustomValue && trimmedSearch && filteredOptions.length === 0) {
+                                                        e.preventDefault();
+                                                        handleSelect(trimmedSearch);
+                                                    }
+                                                }}
                                             />
+                                            {isLoading && (
+                                                <Loader2 className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-indigo-500 animate-spin" />
+                                            )}
                                         </div>
                                     </div>
                                 )}
 
                                 <div className="overflow-y-auto flex-grow custom-scrollbar p-2">
+                                    {allowCustomValue && trimmedSearch && !hasExactMatch && (
+                                        <div className="mb-1.5 pb-1.5 border-b border-slate-100">
+                                            <button
+                                                type="button"
+                                                onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleSelect(trimmedSearch); }}
+                                                className="w-full px-4 py-2.5 rounded-xl text-left text-sm sm:text-[13px] leading-tight cursor-pointer flex items-center justify-between gap-2 bg-indigo-50/70 text-indigo-700 hover:bg-indigo-100 font-bold transition-all"
+                                            >
+                                                <span className="flex items-center gap-2 min-w-0">
+                                                    <Plus className="w-4 h-4 shrink-0 text-indigo-600" />
+                                                    <span className="truncate">Use &ldquo;{trimmedSearch}&rdquo;</span>
+                                                </span>
+                                                <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white text-indigo-600 border border-indigo-200 shrink-0">
+                                                    Custom
+                                                </span>
+                                            </button>
+                                        </div>
+                                    )}
+
                                     {filteredOptions.length > 0 ? (
                                         <div className="space-y-1">
                                             {filteredOptions.map((option) => (
@@ -164,7 +241,11 @@ export default function SearchableSelect({
                                                 <Search className="w-6 h-6 text-slate-300" />
                                             </div>
                                             <p className="text-sm text-slate-600 font-bold">No results found</p>
-                                            <p className="text-xs text-slate-400 mt-1">Try a different search term</p>
+                                            <p className="text-xs text-slate-400 mt-1">
+                                                {allowCustomValue && trimmedSearch
+                                                    ? 'Click the custom option above to use your typed entry'
+                                                    : 'Try a different search term'}
+                                            </p>
                                         </div>
                                     )}
                                 </div>

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { HiOutlineShieldCheck } from 'react-icons/hi2';
 
 export default function PublicPrivacyFooter() {
     const [isOpen, setIsOpen] = useState(false);
@@ -14,9 +15,9 @@ export default function PublicPrivacyFooter() {
                     <button
                         type="button"
                         onClick={() => setIsOpen(!isOpen)}
-                        className="inline-flex items-center gap-1 font-bold text-violet-600 hover:text-violet-700 hover:underline transition"
+                        className="inline-flex items-center gap-1 font-bold text-blue-600 hover:text-blue-700 hover:underline transition"
                     >
-                        <span>🛡️</span>
+                        <HiOutlineShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span>Privacy Policy</span>
                         <span className="text-[9px]">{isOpen ? '▲' : '▼'}</span>
                     </button>
@@ -35,8 +36,8 @@ export default function PublicPrivacyFooter() {
                     <div className="mt-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm text-left text-xs leading-relaxed text-slate-600 space-y-2.5 animate-fade-in">
                         <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
                             <div className="flex items-center gap-1.5 min-w-0">
-                                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-violet-100 text-[10px]">
-                                    🛡️
+                                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-blue-100 text-blue-700">
+                                    <HiOutlineShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                                 </span>
                                 <span className="text-[11px] font-black uppercase tracking-wider text-slate-800 truncate">
                                     NORSU CARE Center Management System — Guihulngan Campus
@@ -62,10 +63,10 @@ export default function PublicPrivacyFooter() {
                         </div>
 
                         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2 text-[10px] text-slate-400">
-                            <span>Developer Contact: <a href="mailto:cjbustajod@gmail.com" className="font-bold text-violet-600 hover:underline">cjbustajod@gmail.com</a></span>
+                            <span>Developer Contact: <a href="mailto:cjbustajod@gmail.com" className="font-bold text-blue-600 hover:underline">cjbustajod@gmail.com</a></span>
                             <Link
                                 to="/privacy-policy"
-                                className="font-bold text-violet-600 hover:underline"
+                                className="font-bold text-blue-600 hover:underline"
                             >
                                 Full University Policy →
                             </Link>

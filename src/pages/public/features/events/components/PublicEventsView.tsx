@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
+import { HiOutlineIdentification } from 'react-icons/hi2';
 import * as Icons from '../../../../student/components/StudentPortalIcons';
 import { getAudienceLabel, isAttendanceActivityType } from '../../../../../utils/eventAudience';
 import { getEventWindows } from '../../../../../utils/eventWindows';
@@ -213,9 +214,9 @@ const EventDetailModal = ({
                                 )}
 
                                 {!isSignedIn ? (
-                                    <div className="rounded-xl border border-violet-200/80 bg-violet-50/70 p-3.5 text-center">
-                                        <p className="text-xs font-black text-violet-950">Student ID Required to Interact</p>
-                                        <p className="mt-1 text-[11px] leading-relaxed text-violet-700">Enter your Student ID to record attendance (Time In/Time Out), rate, or evaluate this activity.</p>
+                                    <div className="rounded-xl border border-blue-200/80 bg-blue-50/70 p-3.5 text-center">
+                                        <p className="text-xs font-black text-blue-950">Student ID Required to Interact</p>
+                                        <p className="mt-1 text-[11px] leading-relaxed text-blue-700">Enter your Student ID to record attendance (Time In/Time Out), rate, or evaluate this activity.</p>
                                         <button
                                             type="button"
                                             onClick={() => {
@@ -226,7 +227,7 @@ const EventDetailModal = ({
                                                     onTimeIn(item);
                                                 }
                                             }}
-                                            className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-violet-600 px-4 py-2.5 text-xs font-black text-white shadow-sm transition hover:bg-violet-700 active:scale-95"
+                                            className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-black text-white shadow-sm transition hover:bg-blue-700 active:scale-95"
                                         >
                                             Enter Student ID →
                                         </button>
@@ -292,7 +293,7 @@ const EventDetailModal = ({
                                     <button
                                         type="button"
                                         onClick={() => { onClose(); onEvaluate(item); }}
-                                        className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-purple-200 bg-purple-50 py-3 text-sm font-black text-purple-700 transition-colors hover:bg-purple-100"
+                                        className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 py-3 text-sm font-black text-blue-700 transition-colors hover:bg-blue-100"
                                     >
                                         Answer evaluation form
                                     </button>
@@ -338,19 +339,19 @@ export default function PublicEventsView({
             <div className="mx-auto max-w-lg space-y-2.5 page-transition px-3.5 pt-3.5 pb-8 sm:space-y-3 sm:px-4 sm:pt-5 sm:pb-10">
                 {/* Guest banner */}
                 {!isSignedIn && (
-                    <div className="flex items-center justify-between gap-2.5 rounded-xl border border-violet-200/90 bg-violet-50/80 p-3 sm:rounded-2xl sm:p-4 text-violet-950 shadow-sm animate-fade-in-up">
+                    <div className="flex items-center justify-between gap-2.5 rounded-xl border border-blue-200/90 bg-blue-50/80 p-3 sm:rounded-2xl sm:p-4 text-blue-950 shadow-sm animate-fade-in-up">
                         <div className="flex items-center gap-2.5 min-w-0 sm:gap-3">
-                            <span className="text-xl sm:text-2xl shrink-0">🪪</span>
+                            <HiOutlineIdentification className="h-6 w-6 shrink-0 text-blue-600 sm:h-7 sm:w-7" aria-hidden="true" />
                             <div className="min-w-0">
-                                <p className="text-[11px] sm:text-sm font-black leading-tight text-violet-950">Viewing as Guest</p>
-                                <p className="mt-0.5 text-[10px] sm:text-xs leading-tight text-violet-700">Enter your Student ID to record attendance, rate, or evaluate.</p>
+                                <p className="text-[11px] sm:text-sm font-black leading-tight text-blue-950">Viewing as Guest</p>
+                                <p className="mt-0.5 text-[10px] sm:text-xs leading-tight text-blue-700">Enter your Student ID to record attendance, rate, or evaluate.</p>
                             </div>
                         </div>
                         {onRequireSignIn && (
                             <button
                                 type="button"
                                 onClick={onRequireSignIn}
-                                className="shrink-0 rounded-lg bg-violet-600 px-3 py-1.5 text-[11px] font-black text-white shadow-sm transition hover:bg-violet-700 active:scale-95 sm:rounded-xl sm:px-3.5 sm:py-2 sm:text-xs"
+                                className="shrink-0 rounded-lg bg-blue-600 px-3 py-1.5 text-[11px] font-black text-white shadow-sm transition hover:bg-blue-700 active:scale-95 sm:rounded-xl sm:px-3.5 sm:py-2 sm:text-xs"
                             >
                                 Enter ID
                             </button>
@@ -510,7 +511,7 @@ export default function PublicEventsView({
                                                     <button
                                                         type="button"
                                                         onClick={() => onEvaluate(item)}
-                                                        className="flex w-full items-center justify-center gap-2 rounded-xl border border-purple-200 bg-purple-50 py-2.5 text-[11px] font-black text-purple-700 shadow-sm transition-all hover:bg-purple-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 sm:text-xs"
+                                                        className="flex w-full items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 py-2.5 text-[11px] font-black text-blue-700 shadow-sm transition-all hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 sm:text-xs"
                                                     >
                                                         Evaluation Form
                                                     </button>

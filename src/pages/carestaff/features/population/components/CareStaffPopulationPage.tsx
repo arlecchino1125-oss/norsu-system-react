@@ -5,8 +5,8 @@ import {
     Users, Search, Edit, Trash2, Archive,
     PieChart, List, ArrowUpDown, TrendingUp, CheckCircle2,
     Eye, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight,
-    FileSpreadsheet, RefreshCw, Settings, Flag, MessageSquareMore,
-    Users2, X, Check, Filter, XCircle, FileArchive, Loader2, MoreHorizontal,
+    Download, RefreshCw, Settings, Flag, MessageSquareMore,
+    Users2, X, Check, Filter, XCircle, Loader2, MoreHorizontal,
     ChevronDown, ChevronUp
 } from 'lucide-react';
 import { AsyncButton } from '../../../../../components/ui/Button';
@@ -18,6 +18,7 @@ import ArchivedStudentsModal from './ArchivedStudentsModal';
 import EnrollmentKeysModal from './EnrollmentKeysModal';
 import StudentProfileModal from './StudentProfileModal';
 import IdSwapModal from './IdSwapModal';
+import CareStaffStudentProfileExportPage from '../../export/components/CareStaffStudentProfileExportPage';
 import { STUDENT_BACKGROUND_FILTERS } from '../constants';
 import { renderCareStudentPaddingRows, getArchivedSnapshotForSchoolYear, abbreviateCourseName } from '../utils';
 import { toTitleCase } from '../../../../../utils/formatters';
@@ -33,7 +34,7 @@ const PopulationHeader = ({
     isRefreshingData, handleRefreshData, canArchiveRecords, canRestoreRecords,
     overviewLoading, populationOverview, openArchivedStudentsModal, setShowIdSwapModal,
     setShowEnrollmentModal, viewMode, setViewMode,
-    handleExportExcel, canExportStudents, exportStatus
+    canExportStudents
 }: any) => {
     const [isMobileHeroExpanded, setIsMobileHeroExpanded] = useState(false);
 
@@ -79,7 +80,7 @@ const PopulationHeader = ({
                         <span className="flex items-center gap-1.5 min-w-0 flex-wrap">
                             <span className="inline-flex items-center gap-1 text-purple-200 shrink-0">
                                 <RefreshCw size={11} />
-                                <FileSpreadsheet size={11} />
+                                <Download size={11} />
                                 <Archive size={11} />
                                 <ArrowUpDown size={11} />
                                 <Settings size={11} className="text-purple-300" />
@@ -105,12 +106,16 @@ const PopulationHeader = ({
 
                         <button
                             type="button"
-                            onClick={handleExportExcel}
-                            disabled={!canExportStudents || !!exportStatus}
-                            className="inline-flex items-center justify-center gap-1 min-h-8 px-1.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[10.5px] sm:text-xs font-semibold backdrop-blur-sm transition-all duration-200 disabled:opacity-50"
+                            onClick={() => setViewMode(viewMode === 'export' ? 'list' : 'export')}
+                            disabled={!canExportStudents}
+                            className={`inline-flex items-center justify-center gap-1 min-h-8 px-1.5 py-1.5 rounded-lg border text-[10.5px] sm:text-xs font-semibold backdrop-blur-sm transition-all duration-200 disabled:opacity-50 ${
+                                viewMode === 'export'
+                                    ? 'bg-white text-[#0a192f] border-white font-bold'
+                                    : 'bg-white/10 hover:bg-white/20 border-white/15 text-white'
+                            }`}
                         >
-                            <FileSpreadsheet size={12} className="shrink-0" />
-                            <span>Export</span>
+                            {viewMode === 'export' ? <List size={12} className="shrink-0" /> : <Download size={12} className="shrink-0" />}
+                            <span>{viewMode === 'export' ? 'Student List' : 'Export'}</span>
                         </button>
 
                         <button
@@ -135,19 +140,20 @@ const PopulationHeader = ({
                         <button
                             type="button"
                             onClick={() => setShowEnrollmentModal(true)}
-                            className="inline-flex items-center justify-center gap-1 min-h-8 px-1.5 py-1.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] border border-purple-400/80 text-white text-[10.5px] sm:text-xs font-bold shadow-sm transition-all duration-200"
+                            aria-label="Settings"
+                            title="System Settings"
+                            className="inline-flex items-center justify-center min-h-8 px-1.5 py-1.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] border border-purple-400/80 text-white shadow-sm transition-all duration-200"
                         >
-                            <Settings size={12} className="shrink-0" />
-                            <span>Settings</span>
+                            <Settings size={14} className="shrink-0" />
                         </button>
 
                         <button
                             type="button"
-                            onClick={() => setViewMode(viewMode === 'list' ? 'stats' : 'list')}
+                            onClick={() => setViewMode(viewMode === 'stats' ? 'list' : 'stats')}
                             className="inline-flex items-center justify-center gap-1 min-h-8 px-1.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[10.5px] sm:text-xs font-semibold backdrop-blur-sm transition-all duration-200"
                         >
-                            {viewMode === 'list' ? <TrendingUp size={12} className="shrink-0" /> : <List size={12} className="shrink-0" />}
-                            <span>{viewMode === 'list' ? 'Stats' : 'List'}</span>
+                            {viewMode === 'stats' ? <List size={12} className="shrink-0" /> : <TrendingUp size={12} className="shrink-0" />}
+                            <span>{viewMode === 'stats' ? 'List' : 'Stats'}</span>
                         </button>
                     </div>
                 )}
@@ -181,26 +187,42 @@ const PopulationHeader = ({
                     onClick={() => setShowIdSwapModal(true)}
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold backdrop-blur-sm transition-all duration-200 hover:shadow-sm"
                 >
-                    <RefreshCw size={14} />
+                    <ArrowUpDown size={14} />
                     <span>Swap IDs</span>
                 </button>
+
+                {canExportStudents && (
+                    <button
+                        type="button"
+                        onClick={() => setViewMode(viewMode === 'export' ? 'list' : 'export')}
+                        className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-semibold backdrop-blur-sm transition-all duration-200 hover:shadow-sm ${
+                            viewMode === 'export'
+                                ? 'bg-white text-[#0a192f] border-white font-bold shadow-sm'
+                                : 'bg-white/10 hover:bg-white/20 border-white/20 text-white'
+                        }`}
+                    >
+                        {viewMode === 'export' ? <List size={14} /> : <Download size={14} />}
+                        <span>{viewMode === 'export' ? 'Student List' : 'Export'}</span>
+                    </button>
+                )}
 
                 <button
                     type="button"
                     onClick={() => setShowEnrollmentModal(true)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] border border-purple-400/80 text-white text-xs font-bold shadow-sm transition-all duration-200 hover:shadow-md hover:shadow-purple-500/20"
+                    aria-label="System Settings"
+                    title="System Settings"
+                    className="inline-flex items-center justify-center p-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] border border-purple-400/80 text-white shadow-sm transition-all duration-200 hover:shadow-md hover:shadow-purple-500/20"
                 >
-                    <Settings size={14} />
-                    <span>System Settings</span>
+                    <Settings size={15} />
                 </button>
 
                 <button
                     type="button"
-                    onClick={() => setViewMode(viewMode === 'list' ? 'stats' : 'list')}
+                    onClick={() => setViewMode(viewMode === 'stats' ? 'list' : 'stats')}
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold backdrop-blur-sm transition-all duration-200 hover:shadow-sm"
                 >
-                    {viewMode === 'list' ? <PieChart size={14} /> : <List size={14} />}
-                    <span>{viewMode === 'list' ? 'View Stats' : 'View List'}</span>
+                    {viewMode === 'stats' ? <List size={14} /> : <PieChart size={14} />}
+                    <span>{viewMode === 'stats' ? 'View List' : 'View Stats'}</span>
                 </button>
             </div>
         </m.div>
@@ -209,8 +231,7 @@ const PopulationHeader = ({
 
 const PopulationToolbar = ({
     searchTerm, setSearchTerm, overviewLoading, populationOverview,
-    activeFilterCount, onOpenFilters,
-    handleExportExcel, handleExportZip, canExportStudents, exportStatus
+    activeFilterCount, onOpenFilters
 }: any) => (
     <m.div
         initial={{ opacity: 0, y: 8 }}
@@ -296,42 +317,8 @@ const PopulationToolbar = ({
                 </div>
             </div>
 
-            {/* Export buttons + Filter — grouped on the right */}
+            {/* Filter — aligned on the right (exports consolidated in the Export tab) */}
             <div className="shrink-0 flex items-center gap-2 justify-end">
-                {canExportStudents && (
-                    <div className="relative group">
-                        <button
-                            type="button"
-                            onClick={handleExportExcel}
-                            disabled={!!exportStatus}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold transition-all hover:border-purple-300 hover:bg-purple-50/40 shadow-2xs disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                            <FileSpreadsheet size={14} />
-                            <span>Excel</span>
-                        </button>
-                        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-slate-800 text-white text-[11px] rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-lg z-10">
-                            Export student profiles as an Excel spreadsheet with signed document links
-                            <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-slate-800" />
-                        </div>
-                    </div>
-                )}
-                {canExportStudents && (
-                    <div className="relative group">
-                        <button
-                            type="button"
-                            onClick={handleExportZip}
-                            disabled={!!exportStatus}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold transition-all hover:border-purple-300 hover:bg-purple-50/40 shadow-2xs disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                            <FileArchive size={14} />
-                            <span>ZIP</span>
-                        </button>
-                        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-slate-800 text-white text-[11px] rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-lg z-10">
-                            Export Excel + actual supporting documents bundled in a ZIP file
-                            <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-slate-800" />
-                        </div>
-                    </div>
-                )}
                 <button
                     type="button"
                     onClick={onOpenFilters}
@@ -1308,7 +1295,7 @@ const CareStaffPopulationPage = ({ functions, pendingProfileId, onProfileOpened,
         <div className={`relative flex-1 flex flex-col min-h-0 gap-2 md:gap-3 w-full max-w-full md:h-full md:overflow-hidden ${isRefreshingData ? 'care-student-refreshing' : ''}`}>
             {isRefreshingData && <RefreshingOverlay />}
 
-            {/* 1. Header Banner */}
+            {/* 1. Header Banner (Always Retained Across List, Stats, and Export Views) */}
             <PopulationHeader
                 isRefreshingData={isRefreshingData}
                 handleRefreshData={handleRefreshData}
@@ -1321,57 +1308,64 @@ const CareStaffPopulationPage = ({ functions, pendingProfileId, onProfileOpened,
                 setShowEnrollmentModal={setShowEnrollmentModal}
                 viewMode={viewMode}
                 setViewMode={setViewMode}
-                handleExportExcel={handleExportExcel}
                 canExportStudents={canExportStudents}
-                exportStatus={exportStatus}
             />
 
-            {/* 2. Search & Stats Toolbar */}
-            <PopulationToolbar
-                searchTerm={searchTerm}
-                setSearchTerm={setSearchTerm}
-                overviewLoading={overviewLoading}
-                populationOverview={populationOverview}
-                activeFilterCount={activeFilterCount}
-                onOpenFilters={() => setIsFilterDrawerOpen(true)}
-                handleExportExcel={handleExportExcel}
-                handleExportZip={handleExportZip}
-                canExportStudents={canExportStudents}
-                exportStatus={exportStatus}
-            />
-
-            {/* 3. Table / Stats View */}
-            {viewMode === 'stats' ? (
-                <PopulationStatsView
-                    courseYearCountsLoading={courseYearCountsLoading}
-                    allCourses={allCourses}
-                    courseYearCountMap={courseYearCountMap}
+            {/* 2. Export Tab View OR Student List / Stats View */}
+            {viewMode === 'export' ? (
+                <CareStaffStudentProfileExportPage
+                    showToast={showToast}
+                    handleExportExcel={handleExportExcel}
+                    handleExportZip={handleExportZip}
+                    canExportStudents={canExportStudents}
+                    exportStatus={exportStatus}
                 />
             ) : (
-                <PopulationTable
-                    sortConfig={sortConfig}
-                    handleSort={handleSort}
-                    isStudentTableLoading={isStudentTableLoading}
-                    effectiveTotal={effectiveTotal}
-                    paginatedStudents={paginatedStudents}
-                    studentAnnotationsById={studentAnnotationsById}
-                    schoolYearFilter={schoolYearFilter}
-                    canArchiveRecords={canArchiveRecords}
-                    openProfileModal={openProfileModal}
-                    openEditModal={openEditModal}
-                    setStudentToDelete={setStudentToDelete}
-                    setShowDeleteModal={setShowDeleteModal}
-                    renderCareStudentPaddingRows={renderCareStudentPaddingRows}
-                    startIndex={startIndex}
-                    endIndex={endIndex}
-                    currentPage={currentPage}
-                    setCurrentPage={setCurrentPage}
-                    totalPages={totalPages}
-                    paginationItems={paginationItems}
-                    itemsPerPage={itemsPerPage}
-                    overviewLoading={overviewLoading}
-                    populationOverview={populationOverview}
-                />
+                <>
+                    {/* Search & Stats Toolbar */}
+                    <PopulationToolbar
+                        searchTerm={searchTerm}
+                        setSearchTerm={setSearchTerm}
+                        overviewLoading={overviewLoading}
+                        populationOverview={populationOverview}
+                        activeFilterCount={activeFilterCount}
+                        onOpenFilters={() => setIsFilterDrawerOpen(true)}
+                    />
+
+                    {/* Table / Stats View */}
+                    {viewMode === 'stats' ? (
+                        <PopulationStatsView
+                            courseYearCountsLoading={courseYearCountsLoading}
+                            allCourses={allCourses}
+                            courseYearCountMap={courseYearCountMap}
+                        />
+                    ) : (
+                        <PopulationTable
+                            sortConfig={sortConfig}
+                            handleSort={handleSort}
+                            isStudentTableLoading={isStudentTableLoading}
+                            effectiveTotal={effectiveTotal}
+                            paginatedStudents={paginatedStudents}
+                            studentAnnotationsById={studentAnnotationsById}
+                            schoolYearFilter={schoolYearFilter}
+                            canArchiveRecords={canArchiveRecords}
+                            openProfileModal={openProfileModal}
+                            openEditModal={openEditModal}
+                            setStudentToDelete={setStudentToDelete}
+                            setShowDeleteModal={setShowDeleteModal}
+                            renderCareStudentPaddingRows={renderCareStudentPaddingRows}
+                            startIndex={startIndex}
+                            endIndex={endIndex}
+                            currentPage={currentPage}
+                            setCurrentPage={setCurrentPage}
+                            totalPages={totalPages}
+                            paginationItems={paginationItems}
+                            itemsPerPage={itemsPerPage}
+                            overviewLoading={overviewLoading}
+                            populationOverview={populationOverview}
+                        />
+                    )}
+                </>
             )}
 
             {/* 4. Filter Right-Side Drawer */}
