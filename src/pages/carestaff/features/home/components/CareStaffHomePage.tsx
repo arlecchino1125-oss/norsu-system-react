@@ -1,15 +1,15 @@
 import { ClockDisplay, GreetingText } from '../../../../../components/ClockDisplay';
 import {
-    Search, Settings, BarChart2, Rocket,
-    ClipboardCheck, CalendarCheck, Award
-} from 'lucide-react';
-import { Button } from '../../../../../components/ui/Button';
-import type { CareStaffDashboardFunctions } from '../../../types';
+    BarChart2, LayoutDashboard,
+    ClipboardCheck, CalendarCheck, Award,
+    Users, HeartHandshake, FileText, BookOpen
+} from '../../../../../components/icons/solarIcons';
+import type { AuthSession, CareStaffDashboardFunctions } from '../../../types';
 import { m } from 'framer-motion';
 
 type HomePageFunctions = Pick<
     CareStaffDashboardFunctions,
-    'handleLaunchModule' | 'handleGetStarted' | 'handleOpenAnalytics'
+    'handleLaunchModule'
 >;
 
 interface HomeAdminToolsProps {
@@ -18,7 +18,15 @@ interface HomeAdminToolsProps {
 
 interface CareStaffHomePageProps {
     functions: HomePageFunctions;
+    session?: AuthSession | null;
 }
+
+const SYSTEM_HIGHLIGHTS = [
+    { label: 'Student Records & Profiles', icon: Users },
+    { label: 'Counseling & Support Requests', icon: HeartHandshake },
+    { label: 'NAT & Scholarships', icon: FileText },
+    { label: 'Events, Forms & Office Logbook', icon: BookOpen }
+];
 
 const STAGGER_CONTAINER = {
     hidden: { opacity: 0 },
@@ -37,10 +45,10 @@ const ITEM_SPRING = {
 };
 
 const HOME_ADMIN_TOOLS = [
-    { title: 'Student Analytics', module: 'Student Analytics', desc: 'Monitor trends & tracking data', icon: <Search size={22} />, color: 'from-blue-500 to-indigo-600', shadow: 'shadow-blue-500/30' },
-    { title: 'Form Management', module: 'Form Management', desc: 'Process and review user forms', icon: <ClipboardCheck size={22} />, color: 'from-purple-500 to-violet-600', shadow: 'shadow-purple-500/30' },
-    { title: 'Event Broadcaster', module: 'Event Broadcaster', desc: 'Manage system announcements', icon: <CalendarCheck size={22} />, color: 'from-emerald-400 to-teal-500', shadow: 'shadow-emerald-500/30' },
-    { title: 'Manage Scholarships', module: 'Manage Scholarships', desc: 'Manage scholarship programs and applications', icon: <Award size={22} />, color: 'from-amber-400 to-orange-500', shadow: 'shadow-amber-500/30' },
+    { title: 'Student Analytics', module: 'Student Analytics', desc: 'Monitor trends & tracking data', icon: <BarChart2 size={21} /> },
+    { title: 'Form Management', module: 'Form Management', desc: 'Process and review user forms', icon: <ClipboardCheck size={21} /> },
+    { title: 'Event Broadcaster', module: 'Event Broadcaster', desc: 'Manage system announcements', icon: <CalendarCheck size={21} /> },
+    { title: 'Manage Scholarships', module: 'Manage Scholarships', desc: 'Manage scholarship programs and applications', icon: <Award size={21} /> },
 ];
 
 const HomeAdminTools = ({ functions }: HomeAdminToolsProps) => {
@@ -48,7 +56,7 @@ const HomeAdminTools = ({ functions }: HomeAdminToolsProps) => {
         <div className="relative z-10 mt-6 sm:mt-10 border-t border-white/10 pt-5 sm:pt-8">
             <div className="mb-4 sm:mb-6 flex items-center justify-between px-1 sm:px-2">
                 <h2 className="flex items-center gap-2 text-base sm:text-lg font-bold text-white">
-                    <Settings size={18} className="text-purple-200" /> Quick Launch
+                    <LayoutDashboard size={18} className="text-sky-200" /> Quick Launch
                 </h2>
             </div>
             <m.div
@@ -61,19 +69,16 @@ const HomeAdminTools = ({ functions }: HomeAdminToolsProps) => {
                     <m.button
                         key={tool.module}
                         variants={ITEM_SPRING}
-                        whileHover={{ scale: 1.04, y: -8, transition: { type: "spring", stiffness: 420, damping: 16 } }}
-                        whileTap={{ scale: 0.98 }}
+                        whileHover={{ y: -3, transition: { duration: 0.2 } }}
+                        whileTap={{ scale: 0.99 }}
                         onClick={() => functions.handleLaunchModule(tool.module)}
-                        className="group relative flex flex-col items-start overflow-hidden rounded-2xl sm:rounded-3xl border border-white/80 bg-white/95 p-4 sm:p-6 text-left shadow-sm shadow-black/10 transition-[box-shadow,border-color,background-color] duration-500 will-change-transform hover:border-blue-200 hover:bg-white hover:shadow-2xl hover:shadow-blue-950/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-200 focus-visible:ring-offset-2 focus-visible:ring-offset-[#081834]"
+                        className="care-glass-refract group relative flex flex-col items-start rounded-[1.5rem] sm:rounded-[1.85rem] p-4 sm:p-6 text-left transition-all duration-200 hover:bg-white/90 hover:shadow-[inset_0_1.5px_0.5px_rgba(255,255,255,1),0_20px_42px_-12px_rgba(8,24,56,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-200 focus-visible:ring-offset-2 focus-visible:ring-offset-[#081834]"
                     >
-                        {/* Animated background gradient accent */}
-                        <div className={`absolute -right-8 sm:-right-12 -top-8 sm:-top-12 w-28 sm:w-40 h-28 sm:h-40 bg-gradient-to-br ${tool.color} rounded-full opacity-[0.04] transition-all duration-700 ease-out group-hover:scale-[2.25] group-hover:opacity-25`} />
-
-                        <div className={`relative z-10 mb-3 sm:mb-5 flex h-10 w-10 sm:h-14 sm:w-14 items-center justify-center rounded-xl sm:rounded-[1.25rem] bg-gradient-to-br ${tool.color} text-white shadow-lg ${tool.shadow} transition-all duration-300 ease-out group-hover:scale-110 group-hover:rotate-6 group-hover:shadow-xl [&>svg]:w-4 [&>svg]:h-4 sm:[&>svg]:w-[22px] sm:[&>svg]:h-[22px]`}>
+                        <div className="relative z-10 mb-3 sm:mb-5 flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-2xl border border-white/95 bg-white/85 text-[#0c2348] shadow-[inset_0_1px_0_rgba(255,255,255,1),0_4px_12px_rgba(15,38,84,0.08)] transition-all duration-200 group-hover:border-[#0c2348] group-hover:bg-[#0c2348] group-hover:text-white [&>svg]:w-4 [&>svg]:h-4 sm:[&>svg]:w-[21px] sm:[&>svg]:h-[21px]">
                             {tool.icon}
                         </div>
-                        <h3 className="font-bold text-slate-900 group-hover:text-blue-700 transition-colors text-sm sm:text-base tracking-tight z-10">{tool.title}</h3>
-                        <p className="text-xs sm:text-[14px] text-slate-500 mt-1 sm:mt-2 font-medium leading-relaxed z-10">{tool.desc}</p>
+                        <h3 className="font-bold text-slate-900 group-hover:text-[#0c2348] transition-colors text-sm sm:text-base tracking-tight z-10">{tool.title}</h3>
+                        <p className="text-xs sm:text-[14px] text-slate-600 mt-1 sm:mt-2 font-medium leading-relaxed z-10">{tool.desc}</p>
                     </m.button>
                 ))}
             </m.div>
@@ -81,7 +86,9 @@ const HomeAdminTools = ({ functions }: HomeAdminToolsProps) => {
     );
 };
 
-const CareStaffHomePage = ({ functions }: CareStaffHomePageProps) => {
+const CareStaffHomePage = ({ functions, session }: CareStaffHomePageProps) => {
+    const rawStaffName = String(session?.full_name || '').trim();
+    const hasPersonalStaffName = Boolean(rawStaffName) && !/^care\s*staff$/i.test(rawStaffName);
 
     return (
         <div className="overflow-x-hidden pt-2">
@@ -90,72 +97,60 @@ const CareStaffHomePage = ({ functions }: CareStaffHomePageProps) => {
                 initial={{ opacity: 0, y: 30, scale: 0.98 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={{ type: "spring", stiffness: 200, damping: 25 }}
-                className="group relative flex flex-col overflow-hidden rounded-2xl sm:rounded-[2.5rem] border border-blue-500/20 bg-gradient-to-br from-[#0c2348] via-[#081834] to-[#050e21] p-5 sm:p-8 lg:p-14 text-white shadow-[0_20px_50px_rgba(30,58,138,0.18)] sm:min-h-[calc(100vh-7.25rem)] md:min-h-[calc(100vh-8.25rem)]"
+                className="care-glass-sapphire relative flex flex-col overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] p-5 sm:p-8 lg:p-14 text-white sm:min-h-[calc(100vh-8rem)] md:min-h-[calc(100vh-8.75rem)]"
             >
-                {/* Decorative Premium Glows with Mouse Reactivity */}
+                {/* Top specular meniscus reflection */}
+                <div className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white/60 to-transparent" />
+                {/* Subtle ambient lighting */}
                 <m.div
                     initial={{ rotate: 0 }}
                     animate={{ rotate: 360 }}
                     transition={{ duration: 150, repeat: Infinity, ease: "linear" }}
-                    className="absolute top-0 right-0 w-[400px] sm:w-[800px] h-[400px] sm:h-[800px] bg-blue-500/20 rounded-full blur-[80px] sm:blur-[120px] -mr-40 sm:-mr-64 -mt-40 sm:-mt-64 pointer-events-none group-hover:bg-blue-500/30 transition-colors duration-1000"
+                    className="absolute top-0 right-0 w-[400px] sm:w-[800px] h-[400px] sm:h-[800px] bg-blue-500/15 rounded-full blur-[80px] sm:blur-[120px] -mr-40 sm:-mr-64 -mt-40 sm:-mt-64 pointer-events-none"
                 />
                 <m.div
                     initial={{ rotate: 0 }}
                     animate={{ rotate: -360 }}
                     transition={{ duration: 200, repeat: Infinity, ease: "linear" }}
-                    className="absolute bottom-0 left-0 w-[300px] sm:w-[600px] h-[300px] sm:h-[600px] bg-sky-500/15 rounded-full blur-[60px] sm:blur-[100px] -ml-24 sm:-ml-40 -mb-24 sm:-mb-40 pointer-events-none group-hover:bg-sky-400/25 transition-colors duration-1000"
+                    className="absolute bottom-0 left-0 w-[300px] sm:w-[600px] h-[300px] sm:h-[600px] bg-sky-500/10 rounded-full blur-[60px] sm:blur-[100px] -ml-24 sm:-ml-40 -mb-24 sm:-mb-40 pointer-events-none"
                 />
 
                 {/* Subtle grid pattern overlay */}
                 <div className="absolute inset-0 opacity-[0.15] pointer-events-none" style={{ backgroundImage: `url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNNTQgNThoLTQ4YTYgNiAwIDAgMS02LTZWNmE2IDYgMCAwIDEgNi02aDQ4YTYgNiAwIDAgMSA2IDZ2NDhhNiA2IDAgMCAxLTYgNnoiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgyNTUsMjU1LDI1NSwwLjA1KSIgc3Ryb2tlLXdpZHRoPSIxIi8+PC9zdmc+")` }} />
 
                 <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-6 sm:gap-12">
-                    {/* Left: Greeting */}
+                    {/* Left: Greeting & System Overview */}
                     <div className="text-center lg:text-left flex-1 max-w-3xl">
                         <GreetingText />
-                        <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight mb-3 sm:mb-6 leading-[1.15]">
-                            Welcome to the <br className="hidden lg:block" />
+                        <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight mb-3 sm:mb-5 leading-[1.15]">
+                            {hasPersonalStaffName ? `Welcome, ${rawStaffName}` : 'Welcome'}{' '}
+                            <br className="hidden lg:block" />
                             <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-blue-200 to-indigo-300">
-                                CARE Staff Portal
+                                to CARE
                             </span>
                         </h1>
-                        <p className="text-blue-200/75 text-sm sm:text-[16px] lg:text-[17px] leading-relaxed mb-6 sm:mb-10 max-w-2xl font-medium mx-auto lg:mx-0">
-                            Experience streamlined student care management. Access comprehensive analytics, administrative tools, and real-time insights—all from a single, unified command center.
+                        <p className="text-blue-100/90 text-sm sm:text-[15.5px] lg:text-[16.5px] leading-relaxed mb-5 sm:mb-6 max-w-2xl font-medium mx-auto lg:mx-0">
+                            Your centralized hub for NORSU-G student care operations. Manage student population records and printable profiles, track counseling and support requests, oversee NAT admissions and scholarships, and coordinate forms, events, and office logs—all in one unified workspace.
                         </p>
-                        <div className="flex flex-wrap gap-3 sm:gap-5 justify-center lg:justify-start">
-                            <m.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                                <Button
-                                    variant="primary"
-                                    size="lg"
-                                    onClick={functions.handleGetStarted}
-                                    className="bg-white !text-blue-900 border-none shadow-[0_0_40px_rgba(255,255,255,0.2)] font-bold px-5 sm:px-8 h-11 sm:h-14 rounded-xl sm:rounded-2xl relative overflow-hidden group hover:!bg-blue-50 text-sm sm:text-base"
+                        <div className="flex flex-wrap gap-2 justify-center lg:justify-start">
+                            {SYSTEM_HIGHLIGHTS.map(({ label, icon: Icon }) => (
+                                <span
+                                    key={label}
+                                    className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-[11px] sm:text-xs font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] backdrop-blur-md"
                                 >
-                                    <div className="absolute inset-0 bg-gradient-to-r from-blue-100 to-white opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                                    <div className="relative z-10 flex items-center">
-                                        <Rocket size={18} className="mr-2 sm:mr-3 text-blue-600 group-hover:-translate-y-1 group-hover:translate-x-1 transition-transform duration-300" /> Start Session
-                                    </div>
-                                </Button>
-                            </m.div>
-                            <m.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                                <Button
-                                    variant="primary"
-                                    size="lg"
-                                    onClick={functions.handleOpenAnalytics}
-                                    className="bg-white/5 border border-white/10 hover:bg-white/10 text-white backdrop-blur-md rounded-xl sm:rounded-2xl h-11 sm:h-14 px-5 sm:px-8 text-sm sm:text-base"
-                                >
-                                    <BarChart2 size={18} className="mr-2 sm:mr-3 opacity-70" /> View Analytics
-                                </Button>
-                            </m.div>
+                                    <Icon size={13} className="text-sky-200 shrink-0" />
+                                    <span>{label}</span>
+                                </span>
+                            ))}
                         </div>
                     </div>
 
                     {/* Right: Live Clock */}
                     <m.div
-                        initial={{ opacity: 0, rotateX: 20, scale: 0.8 }}
-                        animate={{ opacity: 1, rotateX: 0, scale: 1 }}
-                        transition={{ type: "spring", stiffness: 150, damping: 20, delay: 0.2 }}
-                        whileHover={{ scale: 1.05, rotateY: -5, transition: { type: "spring", stiffness: 300 } }}
-                        className="hidden lg:block flex-shrink-0 cursor-default perspective-1000"
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ duration: 0.3, delay: 0.15 }}
+                        className="hidden lg:block flex-shrink-0 cursor-default"
                     >
                         <ClockDisplay />
                     </m.div>

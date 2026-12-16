@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Search, Download, UploadCloud, Info, RefreshCw, Settings, Plus, XCircle, X, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
+import { Search, Download, UploadCloud, Info, RefreshCw, Settings, Plus, XCircle, X, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from '../../../../../components/icons/solarIcons';
 import { AsyncButton, useAsyncHandler } from '../../../../../components/ui/Button';
 import { YEAR_LEVEL_OPTIONS } from '../constants';
 import { buildCareStudentPaginationItems } from '../utils';
@@ -109,7 +109,7 @@ const EnrollmentKeysModal = ({
             {/* Modal Dialog with comfortable spacing from ceiling and bottom */}
             <div className="relative z-10 bg-white rounded-3xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.28)] w-full max-w-4xl max-h-[calc(100%-2.5rem)] overflow-hidden flex flex-col border border-slate-200/90 animate-scale-in">
                 {/* Dark Purple Gradient Header Banner */}
-                <div className="bg-gradient-to-r from-[#0a192f] via-[#112a5c] to-[#0a192f] p-5 px-6 flex justify-between items-center text-white border-b border-purple-900/40 shrink-0">
+                <div className="bg-gradient-to-r from-[#0a192f] via-[#112a5c] to-[#0a192f] p-5 px-6 flex justify-between items-center text-white border-b border-white/10 shrink-0">
                     <div>
                         <h3 className="font-extrabold text-lg sm:text-xl tracking-tight flex items-center gap-2.5 text-white">
                             <Settings size={20} className="text-purple-300" />
@@ -165,9 +165,9 @@ const EnrollmentKeysModal = ({
                 <div className="p-6 overflow-y-auto flex-1 custom-scrollbar min-h-0">
                     {settingsTab === 'keys' && (
                         <div className="space-y-6">
-                            <div className="bg-purple-50/70 border border-purple-100 rounded-2xl p-3.5 text-xs text-purple-900">
-                                <p className="font-bold mb-1 flex items-center gap-1.5"><Info size={14} className="text-purple-600" /> How ID Whitelisting works:</p>
-                                <p className="text-purple-800/80 leading-relaxed">This list acts as a <strong>whitelist of valid IDs</strong>. Student profiles will appear in the active population only <strong>after</strong> the student activates their account using one of these keys.</p>
+                            <div className="bg-slate-50/80 border border-slate-200/80 rounded-2xl p-3.5 text-xs text-slate-700">
+                                <p className="font-bold text-slate-900 mb-1 flex items-center gap-1.5"><Info size={14} className="text-[#0c2348]" /> How ID Whitelisting works:</p>
+                                <p className="text-slate-600 leading-relaxed">This list acts as a <strong>whitelist of valid IDs</strong>. Student profiles will appear in the active population only <strong>after</strong> the student activates their account using one of these keys.</p>
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -542,9 +542,9 @@ const EnrollmentKeysModal = ({
                                     </div>
                                 </div>
 
-                                <div className="bg-white border border-purple-100 rounded-xl p-3.5 flex items-center justify-between">
+                                <div className="bg-white border border-slate-200/80 rounded-xl p-3.5 flex items-center justify-between">
                                     <span className="text-xs font-semibold text-slate-600">Target students based on current filters:</span>
-                                    <span className="font-extrabold text-purple-900 text-base px-3 py-1 bg-purple-50 rounded-lg">{bulkTargetCount}</span>
+                                    <span className="font-extrabold text-slate-900 text-base px-3 py-1 bg-slate-100 rounded-lg">{bulkTargetCount}</span>
                                 </div>
 
                                 <div className="flex flex-col sm:flex-row gap-3 pt-1">
@@ -567,9 +567,9 @@ const EnrollmentKeysModal = ({
                                 </div>
                             </div>
 
-                            <div className="border border-purple-100 rounded-2xl p-6 bg-purple-50/40 space-y-3">
-                                <h4 className="font-bold text-base text-purple-900">Sync Enrollment Keys</h4>
-                                <p className="text-xs text-purple-700/80 leading-relaxed">Manually synchronize the enrollment keys whitelist with the currently active student records.</p>
+                            <div className="border border-slate-200/80 rounded-2xl p-6 bg-slate-50/60 space-y-3">
+                                <h4 className="font-bold text-base text-slate-900">Sync Enrollment Keys</h4>
+                                <p className="text-xs text-slate-600 leading-relaxed">Manually synchronize the enrollment keys whitelist with the currently active student records.</p>
                                 <button
                                     type="button"
                                     onClick={syncEnrollmentKeysFromStudents}

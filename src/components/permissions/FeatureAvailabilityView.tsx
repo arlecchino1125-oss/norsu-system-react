@@ -3,7 +3,7 @@ import {
     EyeOff,
     Settings2,
     Sparkles
-} from 'lucide-react';
+} from '../icons/solarIcons';
 import {
     getPermissionNotice,
     PERMISSION_STATUS_LABELS,

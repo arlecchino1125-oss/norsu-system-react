@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ClipboardList, Download, FileQuestion, Link2 } from 'lucide-react';
+import { ClipboardList, Download, FileQuestion, Link2, X } from '../../../../../components/icons/solarIcons';
 
 import { formatDateTime, toTitleCase } from '../../../../../utils/formatters';
 import { exportSingleCounselingEvaluationPdf } from '../counselingEvaluationExport';
@@ -65,7 +65,7 @@ export default function CounselingResponseDetailModal({
                             onClick={onClose}
                             className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/10 text-white transition hover:bg-white/15"
                         >
-                            ✕
+                            <X size={16} />
                         </button>
                     </div>
                     <div className="mt-3 flex flex-wrap items-center gap-2">

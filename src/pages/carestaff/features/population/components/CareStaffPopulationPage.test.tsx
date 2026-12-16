@@ -249,11 +249,19 @@ describe('CareStaffPopulationPage', () => {
         expect(screen.getByText('ACTIVE STUDENTS')).toBeInTheDocument();
         expect(screen.getByText('ARCHIVED STUDENTS')).toBeInTheDocument();
 
-        // Abbreviated courses on mobile cards
-        expect(screen.getByText('BS Agribusiness')).toBeInTheDocument();
-        expect(screen.getByText('BSCS')).toBeInTheDocument();
-        expect(screen.getByText('BSHM')).toBeInTheDocument();
-        expect(screen.getByText('BSOA')).toBeInTheDocument();
+        // Desktop aligned per-column headers
+        expect(screen.getByRole('columnheader', { name: /Student$/i })).toBeInTheDocument();
+        expect(screen.getByRole('columnheader', { name: /Student ID/i })).toBeInTheDocument();
+        expect(screen.getByRole('columnheader', { name: /Department/i })).toBeInTheDocument();
+        expect(screen.getByRole('columnheader', { name: /Program/i })).toBeInTheDocument();
+        expect(screen.getByRole('columnheader', { name: /Year/i })).toBeInTheDocument();
+        expect(screen.getByRole('columnheader', { name: /Status/i })).toBeInTheDocument();
+
+        // Abbreviated courses across both mobile cards and desktop Program column
+        expect(screen.getAllByText('BS Agribusiness').length).toBeGreaterThanOrEqual(1);
+        expect(screen.getAllByText('BSCS').length).toBeGreaterThanOrEqual(1);
+        expect(screen.getAllByText('BSHM').length).toBeGreaterThanOrEqual(1);
+        expect(screen.getAllByText('BSOA').length).toBeGreaterThanOrEqual(1);
 
         // Mobile pagination center indicator
         expect(screen.getByText('Page 1 of 336')).toBeInTheDocument();

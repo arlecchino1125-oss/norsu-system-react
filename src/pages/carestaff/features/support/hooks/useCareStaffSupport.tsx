@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useCareFitPageSize } from '../../../components/CareUnifiedList';
 import { supabase } from '../../../../../lib/supabase';
 import { createDeferredChannelCleanup } from '../../../../../lib/realtime';
 import { invokeEdgeFunction } from '../../../../../lib/invokeEdgeFunction';
@@ -8,7 +9,7 @@ import { loadJsPdf } from '../../../../../lib/exportVendors';
 import {
     FileText, CheckCircle, Send, AlertTriangle,
     Filter, ClipboardList, GraduationCap, XCircle, Download, Paperclip, RefreshCw
-} from 'lucide-react';
+} from '../../../../../components/icons/solarIcons';
 import StatusBadge from '../../../../../components/StatusBadge';
 import { MAX_SUPPORT_DOCUMENT_BYTES, isSupportedDocumentFile } from '../../../../../utils/inputSecurity';
 import { formatDate, generateExportFilename } from '../../../../../utils/formatters';
@@ -27,7 +28,8 @@ import {
     applySupportTabFilter as applyTabFilter,
     applySupportCategoryFilter as applyCategoryFilter,
     fetchSupportCounts,
-    fetchSupportListPage
+    fetchSupportListPage,
+    SUPPORT_REQUESTS_PAGE_SIZE
 } from '../supportData';
 import { uploadCareEndorsement } from '../../../../student/features/support/supportDocumentStorage';
 import { Button } from '../../../../../components/ui/Button';
@@ -117,6 +119,7 @@ export function useCareStaffSupport({ functions, refreshSignal = 0 }: any) {
     const [supportTotal, setSupportTotal] = useState(0);
     const [supportCounts, setSupportCounts] = useState<Record<string, number>>({});
     const [currentPage, setCurrentPage] = useState(1);
+    const { pageSize: supportPageSize, onFitPageSize: onFitSupportPageSize } = useCareFitPageSize(SUPPORT_REQUESTS_PAGE_SIZE, currentPage, setCurrentPage);
     const [refreshTick, setRefreshTick] = useState(0);
     const [supportTab, setSupportTab] = useState<string>(SUPPORT_STATUS.SUBMITTED);
     const [supportCategory, setSupportCategory] = useState<string>('All');
@@ -165,8 +168,8 @@ export function useCareStaffSupport({ functions, refreshSignal = 0 }: any) {
     // this legitimately refetches on those changes; refreshTick busts it on
     // realtime writes.
     const { data: listData, isFetching: supportLoading, refetch: refetchList } = useQuery({
-        queryKey: ['care_staff_support_list', supportTab, supportCategory, currentPage, refreshTick],
-        queryFn: () => fetchSupportListPage(supportTab, supportCategory, currentPage),
+        queryKey: ['care_staff_support_list', supportTab, supportCategory, currentPage, supportPageSize, refreshTick],
+        queryFn: () => fetchSupportListPage(supportTab, supportCategory, currentPage, supportPageSize),
         staleTime: 60000
     });
 
@@ -581,6 +584,8 @@ export function useCareStaffSupport({ functions, refreshSignal = 0 }: any) {
         setSupportCounts,
         currentPage,
         setCurrentPage,
+        supportPageSize,
+        onFitSupportPageSize,
         supportLoading,
         refreshTick,
         setRefreshTick,

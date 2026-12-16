@@ -2,26 +2,20 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { m } from 'framer-motion';
 import {
     Calendar,
-    CheckCircle,
     CheckCircle2,
     ChevronDown,
     ChevronLeft,
     ChevronRight,
     ChevronUp,
     ClipboardList,
-    Clock,
-    Eye,
     FileText,
     Filter,
     MoreHorizontal,
-    MoreVertical,
     Search,
-    Send,
     User,
     Users,
-    X,
-    XCircle
-} from 'lucide-react';
+    X
+} from '../../../../../components/icons/solarIcons';
 
 import {
     COUNSELING_STATUS,
@@ -40,7 +34,16 @@ import {
     getCounselingStatusTone
 } from '../../../../../utils/counselingStatusMeta';
 import { toTitleCase } from '../../../../../utils/formatters';
+import Modal from '../../../../../components/ui/Modal';
 import { Button } from '../../../../../components/ui/Button';
+import {
+    CareDetailField,
+    CareDetailSection,
+    CareUnifiedList,
+    CareUnifiedListRow,
+    formatShortDepartment,
+    splitCourseAndYear
+} from '../../../components/CareUnifiedList';
 import CalendarView from '../../../../../components/CalendarView';
 import CounselingEvaluationsList from './CounselingEvaluationsList';
 import CounselingEvaluationFormModal from './CounselingEvaluationFormModal';
@@ -56,7 +59,6 @@ import {
 } from '../counselingEvaluationService';
 import { useCareStaffCounseling } from '../hooks/useCareStaffCounseling';
 import { COUNSELING_REQUESTS_PAGE_SIZE } from '../counselingData';
-import { abbreviateCourseName } from '../../population/utils';
 
 interface CareStaffCounselingPageProps {
     functions: any;
@@ -69,19 +71,6 @@ const getInitials = (name?: string | null) => {
     if (parts.length === 0) return 'ST';
     if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
     return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-};
-
-const parseMobileCourseYear = (courseYear?: string | null): { shortCourse: string; yearLabel: string } => {
-    const raw = String(courseYear || '').trim();
-    if (!raw || raw === '—' || raw === '-') return { shortCourse: '', yearLabel: '' };
-    const match = raw.match(/^(.*?)\s*[-–·]\s*((?:1st|2nd|3rd|4th|5th|6th|\d+)\s*(?:Year|Yr)?.*)$/i);
-    if (match) {
-        return {
-            shortCourse: abbreviateCourseName(match[1].trim()),
-            yearLabel: match[2].trim()
-        };
-    }
-    return { shortCourse: abbreviateCourseName(raw), yearLabel: '' };
 };
 
 const COUNSELING_TAB_ACTIVE_STYLES: Record<string, { pill: string; badge: string }> = {
@@ -131,19 +120,6 @@ const COUNSELING_TAB_ACTIVE_STYLES: Record<string, { pill: string; badge: string
     }
 };
 
-const staggerContainer = {
-    hidden: { opacity: 0 },
-    show: {
-        opacity: 1,
-        transition: { staggerChildren: 0.04 }
-    }
-};
-
-const itemReveal = {
-    hidden: { opacity: 0, y: 10 },
-    show: { opacity: 1, y: 0, transition: { duration: 0.2 } }
-};
-
 const formatDateTime = (dateStr: string | null) => {
     if (!dateStr) return '—';
     return new Date(dateStr).toLocaleString(undefined, {
@@ -159,148 +135,201 @@ const formatDate = (dateStr: string | null) => {
     });
 };
 
-/** Detail modal for viewing Referral or Self-Referral form */
+/** Anchored Student-Profile-style detail modal for Counseling Requests */
 const CounselingDetailModal = ({
     request,
     view,
     setFormModalView,
     onClose,
+    onViewProfile,
+    onApprove,
     onSchedule,
     onReschedule,
     onComplete,
+    onOpenOutcomeMenu,
     onDownloadReferral
-}: any) => (
-    <m.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto"
-        onClick={onClose}
-    >
-        <m.div
-            initial={{ scale: 0.95, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.95, opacity: 0 }}
-            className="bg-white rounded-2xl md:rounded-[2.5rem] shadow-2xl border border-slate-100 max-w-2xl w-full my-4 md:my-8 overflow-hidden relative text-left"
-            onClick={(e) => e.stopPropagation()}
+}: any) => {
+    const isReferralView = view === 'referral' && Boolean(request.referred_by);
+    const scheduledDate = getCounselingScheduledDate(request);
+    const hasOutcomeActions = isCounselingSessionDone(request.status) || isCounselingReschedulable(request.status);
+    const canScheduleNow =
+        isCareStaffCounselingSchedulable(request.status) ||
+        isCounselingReturnedToCare(request.status) ||
+        request.status === COUNSELING_STATUS.REFERRED;
+    const canCompleteNow =
+        request.status === COUNSELING_STATUS.SCHEDULED ||
+        request.status === COUNSELING_STATUS.STAFF_SCHEDULED ||
+        request.status === COUNSELING_STATUS.RESCHEDULED;
+
+    return (
+        <Modal
+            open
+            onClose={onClose}
+            anchorId="staff-content-region"
+            size="xl"
+            title={toTitleCase(request.student_name, 'Counseling Request')}
+            subtitle={`${request.student_id || 'No ID'} · ${request.course_year || 'Course & Year not set'}`}
+            headerMeta={(
+                <div className="flex flex-wrap items-center gap-2">
+                    <span className={`px-3 py-1 rounded-full text-[10.5px] font-black uppercase tracking-wider ${getCounselingStatusTone(request.status)}`}>
+                        {getCounselingStatusLabel(request.status)}
+                    </span>
+                    <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => onViewProfile(request.student_id)}
+                        leftIcon={<User size={13} />}
+                        className="!rounded-xl"
+                    >
+                        Profile
+                    </Button>
+                </div>
+            )}
+            footer={(
+                <div className="flex w-full flex-wrap items-center justify-between gap-2.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                        {request.referred_by && (
+                            <>
+                                <Button
+                                    variant="secondary"
+                                    size="sm"
+                                    onClick={() => onDownloadReferral(request)}
+                                    leftIcon={<FileText size={14} />}
+                                    className="!rounded-xl"
+                                >
+                                    Download Referral PDF
+                                </Button>
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => setFormModalView(isReferralView ? 'student' : 'referral')}
+                                    leftIcon={<ClipboardList size={14} />}
+                                    className="!rounded-xl border border-slate-200"
+                                >
+                                    {isReferralView ? 'View Student Form' : 'View Referral Form'}
+                                </Button>
+                            </>
+                        )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 ml-auto">
+                        {isCareStaffCounselingApprovable(request.status) && (
+                            <Button
+                                variant="primary"
+                                size="sm"
+                                onClick={() => {
+                                    onApprove(request);
+                                    onClose();
+                                }}
+                                className="!rounded-xl !bg-emerald-600 hover:!bg-emerald-700"
+                            >
+                                Approve
+                            </Button>
+                        )}
+                        {canScheduleNow && (
+                            <Button
+                                variant="primary"
+                                size="sm"
+                                onClick={() => onSchedule(request)}
+                                leftIcon={<Calendar size={14} />}
+                                className="!rounded-xl !bg-[#0c2348] hover:!bg-[#143263]"
+                            >
+                                Schedule Session
+                            </Button>
+                        )}
+                        {isCounselingReschedulable(request.status) && (
+                            <Button
+                                variant="secondary"
+                                size="sm"
+                                onClick={() => onReschedule(request)}
+                                className="!rounded-xl"
+                            >
+                                Reschedule
+                            </Button>
+                        )}
+                        {canCompleteNow && (
+                            <Button
+                                variant="primary"
+                                size="sm"
+                                onClick={() => onComplete(request)}
+                                leftIcon={<CheckCircle2 size={14} />}
+                                className="!rounded-xl !bg-emerald-600 hover:!bg-emerald-700"
+                            >
+                                Complete
+                            </Button>
+                        )}
+                        {hasOutcomeActions && (
+                            <Button
+                                variant="secondary"
+                                size="sm"
+                                aria-label="Counseling action menu"
+                                onClick={(e) => onOpenOutcomeMenu(request, e)}
+                                leftIcon={<MoreHorizontal size={14} />}
+                                className="!rounded-xl"
+                            >
+                                Outcomes &amp; Follow-up
+                            </Button>
+                        )}
+                        <Button variant="secondary" size="sm" onClick={onClose} className="!rounded-xl">
+                            Close
+                        </Button>
+                    </div>
+                </div>
+            )}
         >
-            <div className="p-4 sm:p-6 md:p-8 max-h-[82vh] md:max-h-[80vh] overflow-y-auto custom-scrollbar">
-                {view === 'referral' && request.referred_by ? (
-                    /* Department Referral Form view */
+            <div className="mx-auto max-w-4xl space-y-4">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    <CareDetailField label="Student ID" value={request.student_id || '—'} mono />
+                    <CareDetailField
+                        label="Request Type"
+                        value={request.referred_by ? `Referred by ${request.referred_by}` : (request.request_type || 'Student Self-Referral')}
+                    />
+                    <CareDetailField label="Date Filed" value={formatDateTime(request.created_at)} />
+                    <CareDetailField
+                        label="Scheduled Session"
+                        value={scheduledDate ? new Date(scheduledDate as string).toLocaleString() : 'Not scheduled'}
+                    />
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <CareDetailField label="Course & Year" value={request.course_year || '—'} />
+                    <CareDetailField label="Contact Number" value={request.contact_number || 'N/A'} />
+                </div>
+
+                {isReferralView ? (
                     <>
-                        <div className="flex justify-between items-start gap-2 mb-4 md:mb-6">
-                            <div>
-                                <h3 className="font-extrabold text-base sm:text-xl md:text-2xl text-slate-900 tracking-tight">REFERRAL FORM</h3>
-                                <p className="text-xs md:text-sm font-medium text-purple-600 mt-0.5 md:mt-1">College/Department Referral for Counseling</p>
-                                <p className="text-[10.5px] md:text-xs text-slate-400 mt-0.5 md:mt-1 font-medium">Forwarded: {formatDateTime(request.created_at)}</p>
-                            </div>
-                            <div className="flex items-center gap-2 md:gap-3 shrink-0">
-                                <span className={`px-2.5 py-1 md:px-4 md:py-1.5 rounded-full text-[9.5px] md:text-xs font-black uppercase tracking-wider ${getCounselingStatusTone(request.status)}`}>{getCounselingStatusLabel(request.status)}</span>
-                                <Button variant="ghost" size="sm" onClick={onClose} className="text-xl w-8 h-8 md:w-10 md:h-10 rounded-full hover:bg-slate-100/50 text-slate-400 shrink-0"><XCircle size={20} /></Button>
-                            </div>
-                        </div>
-                        <div className="grid grid-cols-2 gap-3 md:gap-5 mb-4 md:mb-8 bg-slate-50/50 p-3.5 md:p-6 rounded-xl md:rounded-[2rem] border border-slate-100/60">
-                            <div><p className="block text-[9.5px] md:text-xs font-bold text-slate-400 uppercase tracking-widest mb-1 md:mb-1.5">Student</p><p className="text-xs md:text-base text-slate-800 font-bold">{toTitleCase(request.student_name, '—')}</p></div>
-                            <div><p className="block text-[9.5px] md:text-xs font-bold text-slate-400 uppercase tracking-widest mb-1 md:mb-1.5">Course & Year</p><p className="text-xs md:text-base text-slate-800 font-bold">{request.course_year || '—'}</p></div>
-                            <div><p className="block text-[9.5px] md:text-xs font-bold text-slate-400 uppercase tracking-widest mb-1 md:mb-1.5">Referred By</p><p className="text-xs md:text-base text-slate-800 font-bold">{request.referred_by || '—'}</p></div>
-                            <div><p className="block text-[9.5px] md:text-xs font-bold text-slate-400 uppercase tracking-widest mb-1 md:mb-1.5">Contact</p><p className="text-xs md:text-base text-slate-800 font-bold">{request.contact_number || 'N/A'}</p></div>
-                        </div>
-                        <div className="mb-4 md:mb-6">
-                            <p className="block text-[10px] md:text-xs font-bold text-slate-400 uppercase tracking-widest mb-1.5 md:mb-2">Reason for Referral</p>
-                            <div className="w-full bg-slate-50 border border-slate-200/60 rounded-xl md:rounded-[1.5rem] p-3.5 md:p-5 text-xs md:text-sm font-medium text-slate-700 shadow-inner">{request.reason_for_referral || 'No reasons specified.'}</div>
-                        </div>
-                        <div className="mb-4 md:mb-6">
-                            <p className="block text-[10px] md:text-xs font-bold text-slate-400 uppercase tracking-widest mb-1.5 md:mb-2">Initial Actions Taken by Department</p>
-                            <div className="w-full bg-slate-50 border border-slate-200/60 rounded-xl md:rounded-[1.5rem] p-3.5 md:p-5 text-xs md:text-sm font-medium text-slate-700 shadow-inner">{request.personal_actions_taken || 'None reported.'}</div>
-                        </div>
-                        {getCounselingScheduledDate(request) && (
-                            <div className="bg-indigo-50 p-3.5 md:p-5 rounded-xl md:rounded-[1.5rem] border border-indigo-100 flex gap-3 md:gap-4 items-center mb-4 md:mb-6">
-                                <Calendar size={20} className="text-indigo-600 shrink-0" />
-                                <div><p className="text-[10px] md:text-xs font-bold text-indigo-400 uppercase tracking-widest mb-0.5">Scheduled Session</p><p className="text-xs md:text-base font-bold text-indigo-900">{new Date(getCounselingScheduledDate(request) as string).toLocaleString()}</p></div>
-                            </div>
-                        )}
-                        {request.resolution_notes && (
-                            <div className="bg-emerald-50 p-3.5 md:p-5 rounded-xl md:rounded-[1.5rem] border border-emerald-100 mb-4 md:mb-6">
-                                <p className="text-[10px] md:text-xs font-bold text-emerald-600 uppercase tracking-widest mb-1.5 md:mb-2">Resolution Notes</p>
-                                <p className="text-xs md:text-sm font-medium text-emerald-900 leading-relaxed">{request.resolution_notes}</p>
-                            </div>
-                        )}
-                        <div className="flex flex-col sm:flex-row gap-2 md:gap-3">
-                            <Button variant="secondary" size="md" onClick={() => onDownloadReferral(request)} leftIcon={<FileText size={15} />} className="flex-1 rounded-xl md:rounded-2xl text-xs md:text-sm">
-                                Download Referral PDF
-                            </Button>
-                            <Button variant="secondary" size="md" onClick={() => setFormModalView('student')} leftIcon={<FileText size={15} />} className="flex-1 rounded-xl md:rounded-2xl bg-purple-50 text-purple-700 hover:bg-purple-100 hover:text-purple-800 text-xs md:text-sm">
-                                View Student Form
-                            </Button>
-                        </div>
+                        <CareDetailSection title="Reason for Referral">
+                            <p className="whitespace-pre-wrap">{request.reason_for_referral || 'No reasons specified.'}</p>
+                        </CareDetailSection>
+                        <CareDetailSection title="Initial Actions Taken by Department">
+                            <p className="whitespace-pre-wrap">{request.personal_actions_taken || 'None reported.'}</p>
+                        </CareDetailSection>
                     </>
                 ) : (
-                    /* Student Self-Referral Form view */
                     <>
-                        <div className="flex justify-between items-start gap-2 mb-4 md:mb-6">
-                            <div>
-                                <h3 className="font-extrabold text-base sm:text-xl md:text-2xl text-slate-900 tracking-tight">SELF-REFERRAL FORM</h3>
-                                <p className="text-xs md:text-sm font-medium text-purple-600 mt-0.5 md:mt-1">Student Request for Counseling</p>
-                                <p className="text-[10.5px] md:text-xs text-slate-400 mt-0.5 md:mt-1 font-medium">Submitted: {formatDateTime(request.created_at)}</p>
-                            </div>
-                            <div className="flex items-center gap-2 md:gap-3 shrink-0">
-                                <span className={`px-2.5 py-1 md:px-4 md:py-1.5 rounded-full text-[9.5px] md:text-xs font-black uppercase tracking-wider ${getCounselingStatusTone(request.status)}`}>{getCounselingStatusLabel(request.status)}</span>
-                                <Button variant="ghost" size="sm" onClick={onClose} className="text-xl w-8 h-8 md:w-10 md:h-10 rounded-full hover:bg-slate-100/50 text-slate-400 shrink-0"><XCircle size={20} /></Button>
-                            </div>
+                        <CareDetailSection title="Reason / Description of Concern">
+                            <p className="whitespace-pre-wrap">{request.reason_for_referral || request.description || 'No reasons specified.'}</p>
+                        </CareDetailSection>
+                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                            <CareDetailSection title="Personal Actions Taken">
+                                <p className="whitespace-pre-wrap">{request.personal_actions_taken || 'None reported.'}</p>
+                            </CareDetailSection>
+                            <CareDetailSection title="Duration of Concern">
+                                <p className="whitespace-pre-wrap">{request.date_duration_of_concern || 'Not specified.'}</p>
+                            </CareDetailSection>
                         </div>
-                        <div className="grid grid-cols-2 gap-3 md:gap-5 mb-4 md:mb-8 bg-slate-50/50 p-3.5 md:p-6 rounded-xl md:rounded-[2rem] border border-slate-100/60">
-                            <div><p className="block text-[9.5px] md:text-xs font-bold text-slate-400 uppercase tracking-widest mb-1 md:mb-1.5">Student</p><p className="text-xs md:text-base text-slate-800 font-bold">{toTitleCase(request.student_name, '—')}</p></div>
-                            <div><p className="block text-[9.5px] md:text-xs font-bold text-slate-400 uppercase tracking-widest mb-1 md:mb-1.5">Course & Year</p><p className="text-xs md:text-base text-slate-800 font-bold">{request.course_year || '—'}</p></div>
-                            <div className="col-span-full"><p className="block text-[9.5px] md:text-xs font-bold text-slate-400 uppercase tracking-widest mb-1 md:mb-1.5">Contact</p><p className="text-xs md:text-base text-slate-800 font-bold">{request.contact_number || 'N/A'}</p></div>
-                        </div>
-                        <div className="mb-4 md:mb-6">
-                            <p className="block text-[10px] md:text-xs font-bold text-slate-400 uppercase tracking-widest mb-1.5 md:mb-2">Reason</p>
-                            <div className="w-full bg-slate-50 border border-slate-200/60 rounded-xl md:rounded-[1.5rem] p-3.5 md:p-5 text-xs md:text-sm font-medium text-slate-700 shadow-inner">{request.reason_for_referral || request.description || 'No reasons specified.'}</div>
-                        </div>
-                        <div className="mb-4 md:mb-6">
-                            <p className="block text-[10px] md:text-xs font-bold text-slate-400 uppercase tracking-widest mb-1.5 md:mb-2">Personal Actions Taken</p>
-                            <div className="w-full bg-slate-50 border border-slate-200/60 rounded-xl md:rounded-[1.5rem] p-3.5 md:p-5 text-xs md:text-sm font-medium text-slate-700 shadow-inner">{request.personal_actions_taken || 'None reported.'}</div>
-                        </div>
-                        <div className="mb-4 md:mb-8">
-                            <p className="block text-[10px] md:text-xs font-bold text-slate-400 uppercase tracking-widest mb-1.5 md:mb-2">Duration of Concern</p>
-                            <div className="w-full bg-slate-50 border border-slate-200/60 rounded-xl md:rounded-[1.5rem] p-3.5 md:p-5 text-xs md:text-sm font-medium text-slate-700 shadow-inner">{request.date_duration_of_concern || 'Not specified.'}</div>
-                        </div>
-                        {getCounselingScheduledDate(request) && (
-                            <div className="bg-indigo-50 p-3.5 md:p-5 rounded-xl md:rounded-[1.5rem] border border-indigo-100 flex gap-3 md:gap-4 items-center mb-4 md:mb-6">
-                                <Calendar size={20} className="text-indigo-600 shrink-0" />
-                                <div><p className="text-[10px] md:text-xs font-bold text-indigo-400 uppercase tracking-widest mb-0.5">Scheduled Session</p><p className="text-xs md:text-base font-bold text-indigo-900">{new Date(getCounselingScheduledDate(request) as string).toLocaleString()}</p></div>
-                            </div>
-                        )}
-                        {request.resolution_notes && (
-                            <div className="bg-emerald-50 p-3.5 md:p-5 rounded-xl md:rounded-[1.5rem] border border-emerald-100 mb-4 md:mb-6">
-                                <p className="text-[10px] md:text-xs font-bold text-emerald-600 uppercase tracking-widest mb-1.5 md:mb-2">Resolution Notes</p>
-                                <p className="text-xs md:text-sm font-medium text-emerald-900 leading-relaxed">{request.resolution_notes}</p>
-                            </div>
-                        )}
-                        {request.referred_by && (
-                            <Button variant="secondary" size="md" onClick={() => setFormModalView('referral')} leftIcon={<FileText size={15} />} className="w-full mt-1 md:mt-2 rounded-xl md:rounded-2xl bg-purple-50 text-purple-700 hover:bg-purple-100 text-xs md:text-sm">
-                                View Referral Form
-                            </Button>
-                        )}
                     </>
                 )}
+
+                {request.resolution_notes && (
+                    <CareDetailSection title="Session & Resolution Notes">
+                        <p className="whitespace-pre-wrap">{request.resolution_notes}</p>
+                    </CareDetailSection>
+                )}
             </div>
-            {/* Action buttons */}
-            <div className="p-3.5 sm:p-5 md:p-6 border-t border-slate-200/60 flex flex-wrap gap-2.5 md:gap-4 bg-slate-50/80 rounded-b-2xl md:rounded-b-[2.5rem]">
-                {isCareStaffCounselingSchedulable(request.status) && (
-                    <Button variant="primary" size="md" onClick={() => onSchedule(request)} className="flex-1 rounded-xl md:rounded-[1.5rem] shadow-md shadow-purple-500/20 text-xs md:text-sm">Schedule Session</Button>
-                )}
-                {isCounselingReschedulable(request.status) && (
-                    <Button variant="secondary" size="md" onClick={() => onReschedule(request)} className="flex-1 rounded-xl md:rounded-[1.5rem] bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 text-xs md:text-sm">Reschedule Session</Button>
-                )}
-                {(request.status === COUNSELING_STATUS.SCHEDULED || request.status === COUNSELING_STATUS.STAFF_SCHEDULED || request.status === COUNSELING_STATUS.RESCHEDULED) && (
-                    <Button variant="primary" size="md" onClick={() => onComplete(request)} className="flex-1 rounded-xl md:rounded-[1.5rem] bg-emerald-600 hover:bg-emerald-700 shadow-md shadow-emerald-500/20 text-xs md:text-sm">Mark as Complete</Button>
-                )}
-                <Button variant="secondary" size="md" onClick={onClose} className="flex-1 rounded-xl md:rounded-[1.5rem] bg-white border-slate-200 hover:bg-slate-100 text-xs md:text-sm">Close Form</Button>
-            </div>
-        </m.div>
-    </m.div>
-);
+        </Modal>
+    );
+};
 
 const CareStaffCounselingPage = ({ functions, refreshSignal = 0 }: CareStaffCounselingPageProps) => {
     const {
@@ -341,7 +370,9 @@ const CareStaffCounselingPage = ({ functions, refreshSignal = 0 }: CareStaffCoun
         handleCompleteSession,
         handleDownloadReferralForm,
         totalRequestCount,
-        visibleCounselingReqs
+        visibleCounselingReqs,
+        counselingPageSize,
+        onFitCounselingPageSize
     } = useCareStaffCounseling({ functions, refreshSignal });
 
     const permissionsHook = usePermissions();
@@ -371,6 +402,7 @@ const CareStaffCounselingPage = ({ functions, refreshSignal = 0 }: CareStaffCoun
     // Mobile UX state (collapsible pipeline summary & quick search)
     const [isMobileHeroSummaryOpen, setIsMobileHeroSummaryOpen] = useState(false);
     const [mobileSearchTerm, setMobileSearchTerm] = useState('');
+    const [localDetailReq, setLocalDetailReq] = useState<any>(null);
 
     // Horizontal Scroll & Drag state for Counseling Tabs
     const tabsContainerRef = useRef<HTMLDivElement | null>(null);
@@ -596,10 +628,6 @@ const CareStaffCounselingPage = ({ functions, refreshSignal = 0 }: CareStaffCoun
         }
     ];
 
-    const totalPages = Math.max(1, Math.ceil(counselingTotal / COUNSELING_REQUESTS_PAGE_SIZE));
-    const startItem = counselingTotal === 0 ? 0 : (currentPage - 1) * COUNSELING_REQUESTS_PAGE_SIZE + 1;
-    const endItem = Math.min(currentPage * COUNSELING_REQUESTS_PAGE_SIZE, counselingTotal);
-
     const needsActionCount =
         (counselingCounts.awaitingCare || counselingCounts[COUNSELING_STATUS.SUBMITTED] || 0) +
         (counselingCounts[COUNSELING_STATUS.RETURNED_TO_CARE] || 0);
@@ -616,6 +644,20 @@ const CareStaffCounselingPage = ({ functions, refreshSignal = 0 }: CareStaffCoun
         (counselingCounts[COUNSELING_STATUS.MONITORING] || 0);
 
     const activeTabObj = counselingTabs.find((tab) => tab.id === counselingTab);
+    const activeDetailReq = localDetailReq || (showCounselingFormModal ? viewFormReq : null);
+
+    const openRequestDetail = (req: any) => {
+        setLocalDetailReq(req);
+        setViewFormReq(req);
+        setFormModalView(req.referred_by ? 'referral' : 'student');
+        setShowCounselingFormModal(true);
+    };
+
+    const closeRequestDetail = () => {
+        setLocalDetailReq(null);
+        setShowCounselingFormModal(false);
+        setViewFormReq(null);
+    };
 
     const filteredCounselingReqs = mobileSearchTerm.trim()
         ? visibleCounselingReqs.filter((req) => {
@@ -634,7 +676,7 @@ const CareStaffCounselingPage = ({ functions, refreshSignal = 0 }: CareStaffCoun
         <>
             <div className="flex h-full min-h-0 w-full min-w-0 flex-col gap-2 md:gap-4">
                 {/* Hero Banner: Dark-Royal Gradient on Mobile (matching Student Population & Analytics), Original Purple on Desktop */}
-                <div className="bg-gradient-to-r from-[#0a192f] via-[#112a5c] to-[#0a192f] md:from-[#0b1d3a] md:via-[#1e3a8a] md:to-[#1d4ed8] rounded-xl md:rounded-3xl px-3 py-2.5 sm:p-5 md:p-6 text-white shadow-sm border border-purple-900/40 md:border-0 flex flex-col md:flex-row md:items-center justify-between gap-2 md:gap-4 shrink-0">
+                <div className="bg-gradient-to-r from-[#0a192f] via-[#112a5c] to-[#0a192f] md:from-[#0b1d3a] md:via-[#1e3a8a] md:to-[#1d4ed8] rounded-xl md:rounded-3xl px-3 py-2.5 sm:p-5 md:p-6 text-white shadow-sm border border-white/10 md:border-0 flex flex-col md:flex-row md:items-center justify-between gap-2 md:gap-4 shrink-0">
                     <div className="flex items-center justify-between md:block gap-2">
                         <div className="min-w-0">
                             <div className="hidden md:flex items-center gap-2 mb-1">
@@ -779,34 +821,34 @@ const CareStaffCounselingPage = ({ functions, refreshSignal = 0 }: CareStaffCoun
                     </div>
                 </div>
 
-                {/* White Toolbar - Mobile Search + Status Quick-Jump & Scrollable Status Tabs */}
+                {/* White Toolbar - Unified Search + Status Quick-Jump & Scrollable Status Tabs */}
                 {counselingTab !== 'Calendar' && counselingTab !== 'Evaluations' && (
-                    <div className="flex flex-col gap-1.5 bg-white rounded-xl md:rounded-3xl border border-slate-200/80 p-2 md:px-3 md:py-2.5 shadow-xs shrink-0 w-full min-w-0 overflow-hidden">
-                        {/* Mobile Search + Direct Status Jumper Row (Matches Student Population & Analytics filter bar) */}
-                        <div className="flex md:hidden items-center gap-1.5">
+                    <div className="flex flex-col xl:flex-row xl:items-center gap-2 bg-white rounded-xl md:rounded-3xl border border-slate-200/85 p-2 md:px-4 md:py-2.5 shadow-2xs shrink-0 w-full min-w-0 overflow-hidden">
+                        {/* Search + Mobile Direct Status Jumper */}
+                        <div className="flex items-center gap-1.5 xl:order-2 xl:w-72 shrink-0">
                             <div className="relative flex-1 min-w-0">
-                                <Search size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                                <Search size={13} className="pointer-events-none absolute left-2.5 md:left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                                 <input
                                     type="text"
                                     value={mobileSearchTerm}
                                     onChange={(e) => setMobileSearchTerm(e.target.value)}
                                     placeholder="Search name, ID, or referrer..."
                                     aria-label="Search counseling requests"
-                                    className="w-full rounded-lg border border-slate-200 bg-slate-50/70 pl-7 pr-6 py-1 text-[11px] font-medium text-slate-800 placeholder:text-slate-400 focus:border-purple-400 focus:bg-white focus:outline-none"
+                                    className="w-full rounded-lg md:rounded-full border border-slate-200 bg-slate-50/70 md:bg-white pl-7 md:pl-9 pr-6 md:pr-8 py-1 md:py-1.5 text-[11px] md:text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/15"
                                 />
                                 {mobileSearchTerm && (
                                     <button
                                         type="button"
                                         onClick={() => setMobileSearchTerm('')}
                                         aria-label="Clear search"
-                                        className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                                        className="absolute right-2 md:right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                                     >
                                         <X size={12} />
                                     </button>
                                 )}
                             </div>
-                            <div className="relative shrink-0">
-                                <Filter size={11} className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-purple-600" />
+                            <div className="relative md:hidden shrink-0">
+                                <Filter size={11} className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-[#0c2348]" />
                                 <select
                                     aria-label="Filter counseling status"
                                     value={counselingTab}
@@ -814,7 +856,7 @@ const CareStaffCounselingPage = ({ functions, refreshSignal = 0 }: CareStaffCoun
                                         setCounselingTab(e.target.value);
                                         setCurrentPage(1);
                                     }}
-                                    className="rounded-lg border border-slate-200 bg-slate-50/80 pl-6 pr-5 py-1 text-[11px] font-bold text-slate-700 focus:border-purple-400 focus:bg-white focus:outline-none max-w-[148px] truncate"
+                                    className="rounded-lg border border-slate-200 bg-slate-50/80 pl-6 pr-5 py-1 text-[11px] font-bold text-slate-700 focus:border-blue-500 focus:bg-white focus:outline-none max-w-[148px] truncate"
                                 >
                                     {counselingTabs.map((tab) => (
                                         <option key={tab.id} value={tab.id}>
@@ -826,14 +868,14 @@ const CareStaffCounselingPage = ({ functions, refreshSignal = 0 }: CareStaffCoun
                         </div>
 
                         {/* Horizontal Scrollable Status Pills Strip */}
-                        <div className="relative flex items-center w-full min-w-0">
+                        <div className="relative flex items-center flex-1 w-full min-w-0 xl:order-1">
                             {/* Scroll Left Button */}
                             {canScrollLeft && (
                                 <button
                                     type="button"
                                     onClick={() => handleScrollTabs('left')}
                                     aria-label="Scroll tabs left"
-                                    className="absolute left-0.5 md:left-1.5 z-10 flex h-6 w-6 md:h-7 md:w-7 items-center justify-center rounded-full bg-white/95 text-slate-600 shadow-md border border-slate-200 hover:bg-slate-50 hover:text-purple-600 transition-all shrink-0 cursor-pointer"
+                                    className="absolute left-0.5 md:left-1.5 z-10 flex h-6 w-6 md:h-7 md:w-7 items-center justify-center rounded-full bg-white/95 text-slate-600 shadow-md border border-slate-200 hover:bg-slate-50 hover:text-[#0c2348] transition-all shrink-0 cursor-pointer"
                                 >
                                     <ChevronLeft size={14} />
                                 </button>
@@ -855,8 +897,8 @@ const CareStaffCounselingPage = ({ functions, refreshSignal = 0 }: CareStaffCoun
                                 {counselingTabs.map((tab) => {
                                     const isActive = counselingTab === tab.id;
                                     const activeStyle = COUNSELING_TAB_ACTIVE_STYLES[tab.id] || {
-                                        pill: 'bg-purple-600 text-white border-purple-600 shadow-xs',
-                                        badge: 'bg-purple-800 text-white'
+                                        pill: 'bg-[#0c2348] text-white border-[#0c2348] shadow-xs',
+                                        badge: 'bg-white/20 text-white'
                                     };
                                     return (
                                         <button
@@ -868,10 +910,10 @@ const CareStaffCounselingPage = ({ functions, refreshSignal = 0 }: CareStaffCoun
                                                 setCounselingTab(tab.id);
                                                 setCurrentPage(1);
                                             }}
-                                            className={`inline-flex items-center gap-1.5 md:gap-2 rounded-full px-2.5 py-1 md:px-3.5 md:py-1.5 text-[10.5px] md:text-xs font-semibold border transition-all duration-150 shrink-0 select-none whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ${
+                                            className={`inline-flex items-center gap-1.5 md:gap-2 rounded-full px-2.5 py-1 md:px-3.5 md:py-1.5 text-[10.5px] md:text-xs font-semibold border transition-all duration-150 shrink-0 select-none whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                                                 isActive
                                                     ? activeStyle.pill
-                                                    : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
+                                                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'
                                             }`}
                                         >
                                             <span>{tab.label}</span>
@@ -879,7 +921,7 @@ const CareStaffCounselingPage = ({ functions, refreshSignal = 0 }: CareStaffCoun
                                                 className={`inline-flex items-center justify-center min-w-[1.1rem] md:min-w-[1.25rem] h-4 md:h-5 px-1 md:px-1.5 rounded-full text-[9.5px] md:text-[11px] font-bold ${
                                                     isActive
                                                         ? activeStyle.badge
-                                                        : 'bg-gray-100 text-gray-500'
+                                                        : 'bg-slate-100 text-slate-500'
                                                 }`}
                                             >
                                                 {tab.count}
@@ -895,7 +937,7 @@ const CareStaffCounselingPage = ({ functions, refreshSignal = 0 }: CareStaffCoun
                                     type="button"
                                     onClick={() => handleScrollTabs('right')}
                                     aria-label="Scroll tabs right"
-                                    className="absolute right-0.5 md:right-1.5 z-10 flex h-6 w-6 md:h-7 md:w-7 items-center justify-center rounded-full bg-white/95 text-slate-600 shadow-md border border-slate-200 hover:bg-slate-50 hover:text-purple-600 transition-all shrink-0 cursor-pointer"
+                                    className="absolute right-0.5 md:right-1.5 z-10 flex h-6 w-6 md:h-7 md:w-7 items-center justify-center rounded-full bg-white/95 text-slate-600 shadow-md border border-slate-200 hover:bg-slate-50 hover:text-[#0c2348] transition-all shrink-0 cursor-pointer"
                                 >
                                     <ChevronRight size={14} />
                                 </button>
@@ -905,8 +947,8 @@ const CareStaffCounselingPage = ({ functions, refreshSignal = 0 }: CareStaffCoun
                 )}
 
                 {/* Main Content Area */}
-                <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl md:rounded-3xl border border-slate-200/80 bg-white shadow-sm">
-                    {counselingTab === 'Evaluations' ? (
+                {counselingTab === 'Evaluations' ? (
+                    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl md:rounded-3xl border border-slate-200/80 bg-white shadow-xs">
                         <CounselingEvaluationsList
                             evaluations={evaluations}
                             questions={evaluationQuestions}
@@ -916,13 +958,49 @@ const CareStaffCounselingPage = ({ functions, refreshSignal = 0 }: CareStaffCoun
                             onRetry={loadEvaluations}
                             onManageForm={() => setShowEvaluationBuilder(true)}
                         />
-                    ) : counselingTab === 'Calendar' ? (
+                    </div>
+                ) : counselingTab === 'Calendar' ? (
+                    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl md:rounded-3xl border border-slate-200/80 bg-white shadow-xs">
                         <div className="min-h-0 flex-1 overflow-auto p-2.5 sm:p-4">
                             <CalendarView requests={counselingReqs} />
                         </div>
-                    ) : (
-                        <>
-                            {/* Mobile Section Header with Active Stage & Quick Counters (Matches Student Population) */}
+                    </div>
+                ) : (
+                    <CareUnifiedList
+                        ariaLabel="Counseling requests"
+                        onFitPageSize={onFitCounselingPageSize}
+                        columns={[
+                            { key: 'student', label: 'Student' },
+                            { key: 'student_id', label: 'Student ID' },
+                            { key: 'department', label: 'Department' },
+                            { key: 'program', label: 'Program' },
+                            { key: 'year', label: 'Year' },
+                            { key: 'type', label: 'Request Type' },
+                            { key: 'date', label: 'Date' },
+                            { key: 'status', label: 'Status', align: 'right' }
+                        ]}
+                        isLoading={loading}
+                        loadingText="Loading counseling requests..."
+                        isEmpty={filteredCounselingReqs.length === 0}
+                        emptyIcon={<Users size={24} />}
+                        emptyTitle="No requests found"
+                        emptyHint={
+                            mobileSearchTerm.trim()
+                                ? `No requests match "${mobileSearchTerm.trim()}".`
+                                : 'No records currently match this filter.'
+                        }
+                        emptyAction={
+                            mobileSearchTerm.trim() ? (
+                                <button
+                                    type="button"
+                                    onClick={() => setMobileSearchTerm('')}
+                                    className="rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-bold text-[#0c2348] hover:bg-slate-100 cursor-pointer"
+                                >
+                                    Clear search
+                                </button>
+                            ) : undefined
+                        }
+                        mobileHeader={(
                             <div className="flex md:hidden items-center justify-between gap-2 px-3 py-2 border-b border-slate-100 bg-slate-50/40 shrink-0">
                                 <div className="min-w-0">
                                     <h2 className="text-xs font-extrabold text-slate-900 truncate">
@@ -943,290 +1021,94 @@ const CareStaffCounselingPage = ({ functions, refreshSignal = 0 }: CareStaffCoun
                                     </div>
                                 </div>
                             </div>
-
-                            {loading ? (
-                                <div className="flex min-h-0 flex-1 items-center justify-center p-6 md:p-8 text-xs md:text-sm font-medium text-slate-500">
-                                    Loading counseling requests...
-                                </div>
-                            ) : filteredCounselingReqs.length === 0 ? (
-                                <div className="flex min-h-0 flex-1 flex-col items-center justify-center p-6 md:p-8 text-center">
-                                    <div className="flex h-12 w-12 md:h-14 md:w-14 items-center justify-center rounded-2xl bg-gray-100 text-gray-400">
-                                        <Users size={24} />
-                                    </div>
-                                    <p className="mt-2.5 md:mt-3 text-sm md:text-base font-bold text-slate-800">No requests found</p>
-                                    <p className="mt-1 text-xs text-slate-400 max-w-[240px] md:max-w-none">
-                                        {mobileSearchTerm.trim()
-                                            ? `No requests match "${mobileSearchTerm.trim()}".`
-                                            : 'No records currently match this filter.'}
-                                    </p>
-                                    {mobileSearchTerm.trim() && (
-                                        <button
-                                            type="button"
-                                            onClick={() => setMobileSearchTerm('')}
-                                            className="mt-2.5 md:hidden rounded-lg border border-purple-200 bg-purple-50 px-3 py-1 text-[11px] font-bold text-purple-700 hover:bg-purple-100"
-                                        >
-                                            Clear search
-                                        </button>
-                                    )}
-                                </div>
-                            ) : (
-                                <div className="min-h-0 flex-1 overflow-auto" style={{ scrollbarWidth: 'thin' }}>
-                                    <m.table
-                                        variants={staggerContainer}
-                                        initial="hidden"
-                                        animate="show"
-                                        aria-label="Counseling requests"
-                                        className="w-full text-left border-collapse block md:table"
-                                    >
-                                        <thead className="hidden md:table-header-group sticky top-0 z-10 border-b border-slate-100 bg-slate-50/95 text-[11px] font-bold uppercase tracking-widest text-slate-400 backdrop-blur-sm">
-                                            <tr>
-                                                <th scope="col" className="px-6 py-3.5 w-[26%]">Student</th>
-                                                <th scope="col" className="px-6 py-3.5 w-[22%]">Referral Info</th>
-                                                <th scope="col" className="px-6 py-3.5 w-[14%]">Date Filed</th>
-                                                <th scope="col" className="px-6 py-3.5 w-[14%]">Scheduled Date</th>
-                                                <th scope="col" className="px-6 py-3.5 w-[12%]">Status</th>
-                                                <th scope="col" className="px-6 py-3.5 text-right w-[12%] min-w-[160px]">Actions</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className="block md:table-row-group p-2 md:p-0 space-y-2 md:space-y-0 md:divide-y md:divide-slate-100 text-sm font-medium text-slate-700">
-                                            {filteredCounselingReqs.map((req) => {
-                                                const isDone = isCounselingSessionDone(req.status);
-                                                const hasRowMenu = isDone || isCounselingReschedulable(req.status);
-                                                const { shortCourse } = parseMobileCourseYear(req.course_year);
-                                                return (
-                                                    <m.tr
-                                                        variants={itemReveal}
-                                                        key={req.id}
-                                                        onContextMenu={(e) => {
-                                                            if (hasRowMenu) {
-                                                                e.preventDefault();
-                                                                openOutcomeMenu(req, { x: e.clientX, y: e.clientY });
-                                                            }
-                                                        }}
-                                                        onTouchStart={(e) => {
-                                                            if (hasRowMenu) startLongPress(req, e);
-                                                        }}
-                                                        onTouchEnd={cancelLongPress}
-                                                        onTouchMove={cancelLongPress}
-                                                        className={`block md:table-row relative rounded-xl md:rounded-none border border-slate-200/85 md:border-0 bg-white p-2.5 md:p-0 shadow-2xs md:shadow-none transition-colors ${
-                                                            hasRowMenu ? 'cursor-context-menu hover:bg-slate-50/80' : 'hover:bg-purple-50/30'
-                                                        }`}
-                                                    >
-                                                        {/* Student Info (Card Top on Mobile, Column 1 on Desktop) */}
-                                                        <td className="block md:table-cell p-0 pr-24 md:pr-6 md:px-6 md:py-4 min-w-0">
-                                                            <div className="flex items-center gap-2.5 md:gap-3">
-                                                                <div className="flex h-8 w-8 md:h-9 md:w-9 shrink-0 items-center justify-center rounded-full bg-purple-100 font-bold text-[11px] md:text-xs text-purple-600">
-                                                                    {getInitials(req.student_name)}
-                                                                </div>
-                                                                <div className="min-w-0 flex-1">
-                                                                    <div className="flex items-center gap-1.5">
-                                                                        <p className="font-bold text-xs md:text-sm text-slate-900 leading-snug truncate">
-                                                                            {toTitleCase(req.student_name, '—')}
-                                                                        </p>
-                                                                        <span className="md:hidden shrink-0 rounded-md bg-purple-50 border border-purple-200/60 px-1.5 py-0.5 text-[9px] font-extrabold text-purple-700">
-                                                                            {shortCourse}
-                                                                        </span>
-                                                                    </div>
-                                                                    <p className="text-[11px] md:text-xs text-slate-400 truncate">
-                                                                        {req.course_year || '—'} · ID: {req.student_id}
-                                                                        {req.follow_up_of && (
-                                                                            <span className="ml-1.5 text-[10px] bg-indigo-50 text-indigo-700 font-bold px-1.5 py-0.5 rounded-full">
-                                                                                Follow-up
-                                                                            </span>
-                                                                        )}
-                                                                    </p>
-                                                                </div>
-                                                            </div>
-                                                        </td>
-
-                                                        {/* Referral Info (Tinted Slate Box on Mobile, Column 2 on Desktop) */}
-                                                        <td className="block md:table-cell mt-2 md:mt-0 rounded-lg md:rounded-none bg-slate-50/90 md:bg-transparent border border-slate-100 md:border-0 px-2.5 py-1.5 md:px-6 md:py-4 min-w-0">
-                                                            <div className="text-[11px] md:text-sm font-bold text-purple-700 truncate">
-                                                                {req.referred_by || 'Student Self-Referral'}
-                                                            </div>
-                                                            <div className="text-[11px] md:text-xs text-slate-500 md:text-slate-400 truncate max-w-xs">
-                                                                {req.reason_for_referral || req.description || '—'}
-                                                            </div>
-                                                        </td>
-
-                                                        {/* Date Filed (Inline Meta Badge on Mobile, Column 3 on Desktop) */}
-                                                        <td className="inline-flex md:table-cell items-center gap-1 mt-1.5 mr-3 md:mt-0 md:mr-0 p-0 md:px-6 md:py-4 text-slate-500 whitespace-nowrap text-[10px] md:text-sm">
-                                                            <span className="md:hidden font-bold uppercase tracking-wider text-slate-400">Filed:</span>
-                                                            {formatDate(req.created_at)}
-                                                        </td>
-
-                                                        {/* Scheduled Date (Inline Meta Badge on Mobile, Column 4 on Desktop) */}
-                                                        <td className="inline-flex md:table-cell items-center gap-1 mt-1.5 md:mt-0 p-0 md:px-6 md:py-4 whitespace-nowrap text-[10px] md:text-sm">
-                                                            <span className="md:hidden font-bold uppercase tracking-wider text-slate-400">Session:</span>
-                                                            {getCounselingScheduledDate(req) ? (
-                                                                <span className="inline-flex items-center gap-1 font-bold text-indigo-700">
-                                                                    <Calendar size={12} className="md:w-[13px] md:h-[13px]" /> {new Date(getCounselingScheduledDate(req) as string).toLocaleDateString()}
-                                                                </span>
-                                                            ) : (
-                                                                <span className="text-slate-400 italic">Not scheduled</span>
-                                                            )}
-                                                        </td>
-
-                                                        {/* Status Pill (Pinned Top-Right of Card on Mobile, Column 5 on Desktop) */}
-                                                        <td className="absolute right-2.5 top-2.5 md:static md:table-cell p-0 md:px-6 md:py-4 whitespace-nowrap">
-                                                            <span className={`px-2 py-0.5 md:px-2.5 md:py-1 rounded-full text-[9px] md:text-[10px] font-black uppercase tracking-wider ${getCounselingStatusTone(req.status)}`}>
-                                                                {getCounselingStatusLabel(req.status)}
-                                                            </span>
-                                                        </td>
-
-                                                        {/* Actions (Card Bottom Bar on Mobile, Column 6 on Desktop) */}
-                                                        <td className="block md:table-cell mt-2 pt-2 border-t border-slate-100 md:border-0 md:mt-0 md:pt-0 p-0 md:px-6 md:py-4 text-right whitespace-nowrap">
-                                                            <div className="flex items-center justify-end gap-1.5 flex-wrap md:flex-nowrap">
-                                                                <Button
-                                                                    variant="ghost"
-                                                                    size="sm"
-                                                                    onClick={() => handleViewProfile(req.student_id)}
-                                                                    leftIcon={<User size={13} />}
-                                                                    className="rounded-lg md:rounded-xl border border-slate-200 text-[11px] md:text-xs font-semibold px-2 py-1 md:px-2.5 md:py-1 text-slate-600 hover:bg-slate-50 hover:text-purple-600"
-                                                                >
-                                                                    Profile
-                                                                </Button>
-                                                                <Button
-                                                                    variant="secondary"
-                                                                    size="sm"
-                                                                    onClick={() => {
-                                                                        setViewFormReq(req);
-                                                                        setShowCounselingFormModal(true);
-                                                                        setFormModalView('referral');
-                                                                    }}
-                                                                    leftIcon={<Eye size={13} />}
-                                                                    className="rounded-lg md:rounded-xl border border-slate-200 bg-white text-[11px] md:text-xs font-semibold px-2 py-1 md:px-2.5 md:py-1 text-slate-700 hover:bg-slate-50"
-                                                                >
-                                                                    View Form
-                                                                </Button>
-
-                                                                {/* Approval actions for Needs Review */}
-                                                                {isCareStaffCounselingApprovable(req.status) && (
-                                                                    <Button
-                                                                        variant="primary"
-                                                                        size="sm"
-                                                                        onClick={() => handleApproveRequest(req)}
-                                                                        className="rounded-lg md:rounded-xl bg-emerald-600 px-2 py-1 md:px-2.5 md:py-1 text-[11px] md:text-xs font-bold text-white shadow-sm hover:bg-emerald-700"
-                                                                    >
-                                                                        Approve
-                                                                    </Button>
-                                                                )}
-
-                                                                {/* Actions for Returned to CARE */}
-                                                                {isCounselingReturnedToCare(req.status) && (
-                                                                    <Button
-                                                                        variant="primary"
-                                                                        size="sm"
-                                                                        onClick={() => {
-                                                                            setSelectedApp(req);
-                                                                            setScheduleModalMode('schedule');
-                                                                            setScheduleData({ date: '', time: '', notes: '' });
-                                                                            setShowScheduleModal(true);
-                                                                        }}
-                                                                        leftIcon={<Calendar size={13} />}
-                                                                        className="rounded-lg md:rounded-xl bg-purple-600 px-2 py-1 md:px-2.5 md:py-1 text-[11px] md:text-xs font-bold text-white shadow-sm hover:bg-purple-700"
-                                                                    >
-                                                                        Schedule
-                                                                    </Button>
-                                                                )}
-
-                                                                {/* Scheduling for Forwarded */}
-                                                                {req.status === COUNSELING_STATUS.REFERRED && (
-                                                                    <Button
-                                                                        variant="primary"
-                                                                        size="sm"
-                                                                        onClick={() => {
-                                                                            setSelectedApp(req);
-                                                                            setScheduleModalMode('schedule');
-                                                                            setScheduleData({ date: '', time: '', notes: '' });
-                                                                            setShowScheduleModal(true);
-                                                                        }}
-                                                                        leftIcon={<Calendar size={13} />}
-                                                                        className="rounded-lg md:rounded-xl bg-purple-600 px-2 py-1 md:px-2.5 md:py-1 text-[11px] md:text-xs font-bold text-white shadow-sm hover:bg-purple-700"
-                                                                    >
-                                                                        Schedule
-                                                                    </Button>
-                                                                )}
-
-                                                                {/* Completion actions for scheduled / rescheduled */}
-                                                                {(req.status === COUNSELING_STATUS.STAFF_SCHEDULED ||
-                                                                    req.status === COUNSELING_STATUS.SCHEDULED ||
-                                                                    req.status === COUNSELING_STATUS.RESCHEDULED) && (
-                                                                    <Button
-                                                                        variant="primary"
-                                                                        size="sm"
-                                                                        onClick={() => {
-                                                                            setSelectedApp(req);
-                                                                            setCompletionForm({ id: req.id, student_id: req.student_id, publicNotes: '', privateNotes: '' });
-                                                                            setShowCompleteModal(true);
-                                                                        }}
-                                                                        leftIcon={<CheckCircle2 size={13} />}
-                                                                        className="rounded-lg md:rounded-xl bg-emerald-600 px-2 py-1 md:px-2.5 md:py-1 text-[11px] md:text-xs font-bold text-white shadow-sm hover:bg-emerald-700"
-                                                                    >
-                                                                        Complete
-                                                                    </Button>
-                                                                )}
-
-                                                                {/* Outcome / Actions Menu trigger */}
-                                                                {hasRowMenu && (
-                                                                    <button
-                                                                        type="button"
-                                                                        aria-label="Counseling action menu"
-                                                                        onClick={(e) => {
-                                                                            e.stopPropagation();
-                                                                            const rect = e.currentTarget.getBoundingClientRect();
-                                                                            openOutcomeMenu(req, {
-                                                                                x: Math.max(12, rect.right - 280),
-                                                                                y: rect.bottom + 4
-                                                                            });
-                                                                        }}
-                                                                        className="inline-flex items-center justify-center h-7 w-7 md:h-8 md:w-8 rounded-lg md:rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition"
-                                                                    >
-                                                                        <MoreVertical size={15} />
-                                                                    </button>
-                                                                )}
-                                                            </div>
-                                                        </td>
-                                                    </m.tr>
-                                                );
-                                            })}
-                                        </tbody>
-                                    </m.table>
-                                </div>
-                            )}
-
-                            {/* Sticky Pagination Footer (FAB-safe pr-14 on mobile, unchanged on desktop) */}
-                            <div className="sticky bottom-0 z-10 mt-auto bg-white/95 md:bg-gray-50/50 backdrop-blur-md border-t border-slate-100 md:border-gray-100 rounded-b-xl md:rounded-b-3xl px-3 py-2 pr-14 md:px-6 md:py-3 flex items-center justify-between text-[11px] md:text-xs text-slate-500 md:text-gray-500 shrink-0">
-                                <div>
-                                    Showing <span className="font-bold text-gray-900">{counselingTotal === 0 ? 0 : `${startItem}–${endItem}`}</span> of <span className="font-bold text-gray-900">{counselingTotal}</span>
-                                </div>
-                                <div className="flex items-center gap-1.5 md:gap-2">
-                                    <button
-                                        type="button"
-                                        onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-                                        disabled={loading || isRefreshingData || currentPage <= 1}
-                                        className="inline-flex h-6 w-6 md:h-7 md:w-7 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 disabled:cursor-not-allowed disabled:opacity-40 transition-colors shadow-2xs cursor-pointer"
-                                        aria-label="Previous page"
-                                    >
-                                        <ChevronLeft size={14} />
-                                    </button>
-                                    <span className="text-[11px] md:text-xs font-semibold text-gray-700 px-1">
-                                        {currentPage} / {totalPages}
-                                    </span>
-                                    <button
-                                        type="button"
-                                        onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-                                        disabled={loading || isRefreshingData || currentPage >= totalPages}
-                                        className="inline-flex h-6 w-6 md:h-7 md:w-7 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 disabled:cursor-not-allowed disabled:opacity-40 transition-colors shadow-2xs cursor-pointer"
-                                        aria-label="Next page"
-                                    >
-                                        <ChevronRight size={14} />
-                                    </button>
-                                </div>
-                            </div>
-                        </>
-                    )}
-                </div>
+                        )}
+                        pagination={{
+                            page: currentPage,
+                            pageSize: counselingPageSize ?? COUNSELING_REQUESTS_PAGE_SIZE,
+                            total: counselingTotal,
+                            itemLabel: 'requests',
+                            isLoading: loading,
+                            disabled: isRefreshingData,
+                            onPageChange: setCurrentPage
+                        }}
+                    >
+                        {filteredCounselingReqs.map((req) => {
+                            const isDone = isCounselingSessionDone(req.status);
+                            const hasRowMenu = isDone || isCounselingReschedulable(req.status);
+                            const scheduled = getCounselingScheduledDate(req);
+                            const parsedCourseYear = splitCourseAndYear(req.course_year);
+                            return (
+                                <CareUnifiedListRow
+                                    key={req.id}
+                                    onClick={() => openRequestDetail(req)}
+                                    onContextMenu={(e) => {
+                                        if (hasRowMenu) {
+                                            e.preventDefault();
+                                            openOutcomeMenu(req, { x: e.clientX, y: e.clientY });
+                                        }
+                                    }}
+                                    onTouchStart={(e) => {
+                                        if (hasRowMenu) startLongPress(req, e);
+                                    }}
+                                    onTouchEnd={cancelLongPress}
+                                    onTouchMove={cancelLongPress}
+                                    leading={getInitials(req.student_name)}
+                                    badges={
+                                        req.follow_up_of ? (
+                                            <span className="rounded-full bg-indigo-50 border border-indigo-200/70 px-2 py-0.5 text-[10px] font-bold text-indigo-700">
+                                                Follow-up
+                                            </span>
+                                        ) : undefined
+                                    }
+                                    cells={[
+                                        { content: toTitleCase(req.student_name, '—') },
+                                        { content: req.student_id || '—', mono: true, mobileLabel: 'ID', className: 'whitespace-nowrap' },
+                                        {
+                                            content: formatShortDepartment(req.department),
+                                            title: req.department || undefined,
+                                            mobileLabel: 'Dept',
+                                            className: 'whitespace-nowrap'
+                                        },
+                                        {
+                                            content: parsedCourseYear.course,
+                                            title: parsedCourseYear.rawCourse || undefined,
+                                            mobileLabel: 'Program',
+                                            className: 'whitespace-nowrap'
+                                        },
+                                        {
+                                            content: parsedCourseYear.year,
+                                            mobileLabel: 'Year',
+                                            className: 'whitespace-nowrap'
+                                        },
+                                        {
+                                            content: req.referred_by
+                                                ? `Referred (${req.referred_by})`
+                                                : (req.request_type || 'Self-Referral'),
+                                            mobileLabel: 'Type',
+                                            className: 'max-w-[13rem] truncate'
+                                        },
+                                        {
+                                            content: scheduled
+                                                ? `Session ${new Date(scheduled as string).toLocaleDateString()}`
+                                                : formatDate(req.created_at),
+                                            mobileLabel: 'Date',
+                                            className: 'whitespace-nowrap tabular-nums'
+                                        },
+                                        {
+                                            content: (
+                                                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${getCounselingStatusTone(req.status)}`}>
+                                                    {getCounselingStatusLabel(req.status)}
+                                                </span>
+                                            ),
+                                            isStatus: true,
+                                            align: 'right'
+                                        }
+                                    ]}
+                                />
+                            );
+                        })}
+                    </CareUnifiedList>
+                )}
             </div>
 
             {/* Evaluation Builder Modal */}
@@ -1239,28 +1121,30 @@ const CareStaffCounselingPage = ({ functions, refreshSignal = 0 }: CareStaffCoun
                 />
             )}
 
-            {/* Read-only Form Modal */}
-            {showCounselingFormModal && viewFormReq && (
+            {/* Anchored Request Detail & Action Modal */}
+            {activeDetailReq && (
                 <CounselingDetailModal
-                    request={viewFormReq}
+                    request={activeDetailReq}
                     view={formModalView}
                     setFormModalView={setFormModalView}
-                    onClose={() => { setShowCounselingFormModal(false); setViewFormReq(null); }}
+                    onClose={closeRequestDetail}
+                    onViewProfile={handleViewProfile}
+                    onApprove={handleApproveRequest}
                     onSchedule={(req: any) => {
-                        setShowCounselingFormModal(false);
+                        closeRequestDetail();
                         setSelectedApp(req);
                         setScheduleModalMode('schedule');
                         setScheduleData({ date: '', time: '', notes: '' });
                         setShowScheduleModal(true);
                     }}
                     onComplete={(req: any) => {
-                        setShowCounselingFormModal(false);
+                        closeRequestDetail();
                         setSelectedApp(req);
                         setCompletionForm({ id: req.id, student_id: req.student_id, publicNotes: '', privateNotes: '' });
                         setShowCompleteModal(true);
                     }}
                     onReschedule={(req: any) => {
-                        setShowCounselingFormModal(false);
+                        closeRequestDetail();
                         setSelectedApp(req);
                         setScheduleModalMode('reschedule');
                         const scheduled = getCounselingScheduledDate(req);
@@ -1272,6 +1156,13 @@ const CareStaffCounselingPage = ({ functions, refreshSignal = 0 }: CareStaffCoun
                         }
                         setScheduleData({ date: d, time: t, notes: req.resolution_notes || '' });
                         setShowScheduleModal(true);
+                    }}
+                    onOpenOutcomeMenu={(req: any, e: React.MouseEvent<HTMLButtonElement>) => {
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        openOutcomeMenu(req, {
+                            x: Math.max(12, rect.right - 280),
+                            y: Math.max(80, rect.top - 120)
+                        });
                     }}
                     onDownloadReferral={handleDownloadReferralForm}
                 />

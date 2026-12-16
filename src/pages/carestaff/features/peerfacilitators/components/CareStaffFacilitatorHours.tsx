@@ -1,12 +1,21 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Clock, Users } from 'lucide-react';
+import { Clock, Users } from '../../../../../components/icons/solarIcons';
 import { supabase } from '../../../../../lib/supabase';
-import { Card } from '../../../../../components/ui/Card';
 import Modal from '../../../../../components/ui/Modal';
+import {
+    CARE_TOOLBAR_CARD_CLASS,
+    CareUnifiedList,
+    CareUnifiedListRow,
+    useCareFitPageSize,
+    formatShortDepartment,
+    formatShortProgram,
+    getCareInitials
+} from '../../../components/CareUnifiedList';
 import { formatHours, isSessionRunning, sessionDate, sessionHours, splitAmPm, totalHours } from '../../../../../utils/volunteerHours';
 import { toTitleCase } from '../../../../../utils/formatters';
-import { abbreviateCourseName } from '../../population/utils';
+
+const HOURS_PAGE_SIZE = 10;
 
 const COLUMNS = `
     id, student_id, time_in, time_out,
@@ -18,14 +27,6 @@ const formatClock = (timestamp: string) =>
 
 const formatDayLabel = (day: string) =>
     new Date(`${day}T00:00:00`).toLocaleDateString(undefined, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
-
-/** A DTR cell: first time in to last time out for that half of the day. */
-const spanLabel = (sessions: any[]) => {
-    if (sessions.length === 0) return '—';
-    const last = sessions[sessions.length - 1];
-    const end = last.time_out ? formatClock(last.time_out) : 'ongoing';
-    return `${formatClock(sessions[0].time_in)} – ${end}${last.time_out && isSessionRunning(last) ? ' (on duty)' : ''}`;
-};
 
 const DtrColumn = ({ label, sessions }: { label: string; sessions: any[] }) => (
     <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
@@ -63,16 +64,16 @@ const FacilitatorDtrModal = ({ entry, day, onClose }: any) => {
             subtitle={`${entry.student_id} · ${formatDayLabel(day)}`}
             onClose={onClose}
         >
-                <div className="mx-auto w-full max-w-4xl space-y-4">
-                    <div className="grid gap-4 sm:grid-cols-2">
-                        <DtrColumn label="Morning" sessions={morning} />
-                        <DtrColumn label="Afternoon" sessions={afternoon} />
-                    </div>
-                    <div className="flex items-center justify-between rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3">
-                        <span className="text-xs font-black uppercase tracking-[0.12em] text-emerald-700">Total for the day</span>
-                        <span className="text-base font-black text-emerald-800">{formatHours(totalHours(entry.sessions))}</span>
-                    </div>
+            <div className="mx-auto w-full max-w-4xl space-y-4">
+                <div className="grid gap-4 sm:grid-cols-2">
+                    <DtrColumn label="Morning" sessions={morning} />
+                    <DtrColumn label="Afternoon" sessions={afternoon} />
                 </div>
+                <div className="flex items-center justify-between rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3">
+                    <span className="text-xs font-black uppercase tracking-[0.12em] text-emerald-700">Total for the day</span>
+                    <span className="text-base font-black text-emerald-800">{formatHours(totalHours(entry.sessions))}</span>
+                </div>
+            </div>
         </Modal>
     );
 };
@@ -84,6 +85,7 @@ interface CareStaffFacilitatorHoursProps {
 export default function CareStaffFacilitatorHours({ refreshSignal = 0 }: CareStaffFacilitatorHoursProps) {
     const [selectedDay, setSelectedDay] = useState<string | null>(null);
     const [openEntry, setOpenEntry] = useState<any>(null);
+    const [page, setPage] = useState(1);
 
     const { data: sessions = [], isLoading } = useQuery({
         queryKey: ['care-staff-facilitator-hours', refreshSignal],
@@ -108,8 +110,9 @@ export default function CareStaffFacilitatorHours({ refreshSignal = 0 }: CareSta
                 const entry = acc.get(session.student_id) ?? {
                     student_id: session.student_id,
                     name: toTitleCase([session.students?.first_name, session.students?.last_name].filter(Boolean).join(' ')) || session.student_id,
-                    course: [session.students?.course, session.students?.year_level].filter(Boolean).join(' - ') || session.students?.department || 'N/A',
-                    shortCourse: [session.students?.course ? abbreviateCourseName(session.students.course) : null, session.students?.year_level].filter(Boolean).join(' - ') || session.students?.department || 'N/A',
+                    department: session.students?.department || '',
+                    course: session.students?.course || '',
+                    year_level: session.students?.year_level || '',
                     sessions: []
                 };
                 entry.sessions.push(session);
@@ -117,99 +120,119 @@ export default function CareStaffFacilitatorHours({ refreshSignal = 0 }: CareSta
             }, new Map()).values()
     ).toSorted((a: any, b: any) => a.name.localeCompare(b.name));
 
-    if (isLoading) {
-        return <div className="py-12 text-center text-gray-500">Loading facilitator hours...</div>;
-    }
-
-    if (days.length === 0) {
-        return (
-            <Card className="p-12 text-center text-gray-500">
-                No volunteer hours logged yet. Approved peer facilitators tap Time In once per shift from the student portal; each shift closes automatically at 12:00 PM or 5:00 PM.
-            </Card>
-        );
-    }
+    const { pageSize: hoursPageSize, onFitPageSize: onFitHoursPageSize } = useCareFitPageSize(HOURS_PAGE_SIZE, page, setPage);
+    const totalPages = Math.max(1, Math.ceil(entries.length / hoursPageSize));
+    const safePage = Math.min(page, totalPages);
+    const pagedEntries = entries.slice((safePage - 1) * hoursPageSize, safePage * hoursPageSize);
 
     return (
-        <div className="space-y-1.5 md:space-y-6 flex-1 min-h-0 flex flex-col">
-            <div className="flex flex-row items-center justify-between gap-1.5 md:gap-4 rounded-xl border border-slate-200/80 md:border-slate-100 bg-white md:bg-slate-50 px-2.5 py-1.5 md:p-4 shadow-2xs md:shadow-none lg:flex-row lg:items-center lg:justify-between shrink-0">
-                <div className="flex items-center gap-1.5 md:gap-2 min-w-0">
-                    <label htmlFor="facilitator-hours-day" className="text-[11px] md:text-xs font-bold whitespace-nowrap text-gray-500">Date</label>
-                    <select
-                        id="facilitator-hours-day"
-                        value={activeDay}
-                        onChange={(e) => setSelectedDay(e.target.value)}
-                        className="rounded-lg border border-gray-300 bg-white px-2 md:px-3 py-1 md:py-2 text-[11px] md:text-sm font-semibold md:font-normal focus:border-blue-500 focus:ring-2 focus:ring-blue-500 max-w-[140px] sm:max-w-none truncate"
-                    >
-                        {days.map((day) => (
-                            <option key={day} value={day}>{formatDayLabel(day)}</option>
-                        ))}
-                    </select>
-                </div>
-                <div className="flex items-center gap-1.5 md:gap-6 shrink-0">
-                    <div className="flex items-center gap-1 md:gap-2 max-md:rounded-lg max-md:bg-blue-50/70 max-md:border max-md:border-blue-100 max-md:px-2 max-md:py-0.5">
-                        <Users className="h-3 w-3 md:h-4 md:w-4 text-blue-600 shrink-0" />
-                        <span className="text-[11px] md:text-sm font-bold text-gray-900">{entries.length}</span>
-                        <span className="hidden sm:inline text-xs text-gray-500">facilitator{entries.length === 1 ? '' : 's'}</span>
+        <div className="flex min-h-0 flex-1 flex-col gap-2.5 md:gap-4">
+            {days.length > 0 && (
+                <div className={`flex flex-row items-center justify-between gap-2 md:gap-4 ${CARE_TOOLBAR_CARD_CLASS}`}>
+                    <div className="flex items-center gap-1.5 md:gap-2.5 min-w-0">
+                        <label htmlFor="facilitator-hours-day" className="text-[11px] md:text-xs font-bold whitespace-nowrap text-slate-600">Date</label>
+                        <select
+                            id="facilitator-hours-day"
+                            value={activeDay}
+                            onChange={(e) => {
+                                setSelectedDay(e.target.value);
+                                setPage(1);
+                            }}
+                            className="rounded-lg md:rounded-full border border-slate-200 bg-white px-2.5 md:px-3.5 py-1 md:py-1.5 text-[11px] md:text-xs font-semibold text-slate-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/15 max-w-[140px] sm:max-w-none truncate"
+                        >
+                            {days.map((day) => (
+                                <option key={day} value={day}>{formatDayLabel(day)}</option>
+                            ))}
+                        </select>
                     </div>
-                    <div className="flex items-center gap-1 md:gap-2 max-md:rounded-lg max-md:bg-emerald-50/70 max-md:border max-md:border-emerald-100 max-md:px-2 max-md:py-0.5">
-                        <Clock className="h-3 w-3 md:h-4 md:w-4 text-emerald-600 shrink-0" />
-                        <span className="text-[11px] md:text-sm font-bold text-gray-900">
-                            {formatHours(entries.reduce((sum: number, entry: any) => sum + totalHours(entry.sessions), 0))}
-                        </span>
-                        <span className="hidden sm:inline text-xs text-gray-500">volunteered</span>
+                    <div className="flex items-center gap-1.5 md:gap-2.5 shrink-0">
+                        <div className="flex items-center gap-1 md:gap-1.5 rounded-lg md:rounded-full bg-blue-50/75 border border-blue-100 px-2 md:px-3 py-0.5 md:py-1">
+                            <Users className="h-3 w-3 md:h-3.5 md:w-3.5 text-blue-600 shrink-0" />
+                            <span className="text-[11px] md:text-xs font-bold text-slate-900 tabular-nums">{entries.length}</span>
+                            <span className="hidden sm:inline text-xs font-medium text-slate-600">facilitator{entries.length === 1 ? '' : 's'}</span>
+                        </div>
+                        <div className="flex items-center gap-1 md:gap-1.5 rounded-lg md:rounded-full bg-emerald-50/75 border border-emerald-100 px-2 md:px-3 py-0.5 md:py-1">
+                            <Clock className="h-3 w-3 md:h-3.5 md:w-3.5 text-emerald-600 shrink-0" />
+                            <span className="text-[11px] md:text-xs font-bold text-slate-900 tabular-nums">
+                                {formatHours(entries.reduce((sum: number, entry: any) => sum + totalHours(entry.sessions), 0))}
+                            </span>
+                            <span className="hidden sm:inline text-xs font-medium text-slate-600">volunteered</span>
+                        </div>
                     </div>
                 </div>
-            </div>
+            )}
 
-            <Card className="overflow-hidden flex-1 min-h-0 flex flex-col">
-                <div className="overflow-x-auto flex-1 min-h-0 overflow-y-auto">
-                    <table role="table" className="w-full text-left text-sm max-md:block">
-                        <thead className="max-md:hidden border-b bg-gray-50 text-xs uppercase text-gray-500">
-                            <tr>
-                                <th className="px-6 py-4 font-bold">Facilitator</th>
-                                <th className="px-6 py-4 font-bold">Course &amp; Year</th>
-                                <th className="px-6 py-4 font-bold">Morning</th>
-                                <th className="px-6 py-4 font-bold">Afternoon</th>
-                                <th className="px-6 py-4 text-right font-bold">Total</th>
-                            </tr>
-                        </thead>
-                        <tbody className="max-md:block max-md:p-2 max-md:space-y-2 md:divide-y md:divide-gray-100">
-                            {entries.map((entry: any) => {
-                                const { morning, afternoon } = splitAmPm(entry.sessions);
-                                return (
-                                    <tr
-                                        key={entry.student_id}
-                                        onClick={() => setOpenEntry(entry)}
-                                        className="max-md:block max-md:relative max-md:rounded-xl max-md:border max-md:border-slate-200/85 max-md:bg-white max-md:p-3 max-md:shadow-2xs cursor-pointer transition-colors hover:bg-blue-50/50"
-                                    >
-                                        <td className="max-md:block max-md:p-0 max-md:pr-20 px-6 py-4">
-                                            <button type="button" className="text-left font-bold text-gray-900 text-xs md:text-sm hover:text-blue-700 hover:underline">
-                                                {entry.name}
-                                            </button>
-                                            <div className="text-[11px] md:text-xs font-mono md:font-sans text-gray-500">{entry.student_id}</div>
-                                        </td>
-                                        <td className="max-md:block max-md:mt-1.5 max-md:rounded-lg max-md:bg-slate-50/90 max-md:border max-md:border-slate-100 max-md:px-2.5 max-md:py-1 max-md:text-[11px] max-md:leading-snug px-6 py-4 text-gray-600">
-                                            <span className="md:hidden">{entry.shortCourse}</span>
-                                            <span className="hidden md:inline">{entry.course}</span>
-                                        </td>
-                                        <td className="max-md:inline-block max-md:w-1/2 max-md:p-0 max-md:pr-1 max-md:mt-2 max-md:text-[11px] px-6 py-4 text-gray-600">
-                                            <span className="md:hidden block text-[9.5px] font-bold uppercase tracking-wider text-slate-400">Morning</span>
-                                            {spanLabel(morning)}
-                                        </td>
-                                        <td className="max-md:inline-block max-md:w-1/2 max-md:p-0 max-md:pl-1 max-md:mt-2 max-md:text-[11px] px-6 py-4 text-gray-600">
-                                            <span className="md:hidden block text-[9.5px] font-bold uppercase tracking-wider text-slate-400">Afternoon</span>
-                                            {spanLabel(afternoon)}
-                                        </td>
-                                        <td className="max-md:block max-md:p-0 max-md:absolute max-md:right-3 max-md:top-3 max-md:rounded-full max-md:bg-emerald-50 max-md:border max-md:border-emerald-200 max-md:px-2 max-md:py-0.5 max-md:text-[10.5px] max-md:text-emerald-700 px-6 py-4 text-right font-bold text-gray-900">
-                                            {formatHours(totalHours(entry.sessions))}
-                                        </td>
-                                    </tr>
-                                );
-                            })}
-                        </tbody>
-                    </table>
-                </div>
-            </Card>
+            <CareUnifiedList
+                ariaLabel="Facilitator volunteer hours list"
+                onFitPageSize={onFitHoursPageSize}
+                columns={[
+                    { key: 'facilitator', label: 'Facilitator' },
+                    { key: 'student_id', label: 'Student ID' },
+                    { key: 'department', label: 'Department' },
+                    { key: 'program', label: 'Program' },
+                    { key: 'year', label: 'Year' },
+                    { key: 'date', label: 'Date' },
+                    { key: 'hours', label: 'Total Hours', align: 'right' }
+                ]}
+                isLoading={isLoading}
+                loadingText="Loading facilitator hours..."
+                isEmpty={days.length === 0 || entries.length === 0}
+                emptyIcon={<Clock size={22} />}
+                emptyTitle="No volunteer hours logged yet."
+                emptyHint="Approved peer facilitators tap Time In once per shift from the student portal; each shift closes automatically at 12:00 PM or 5:00 PM."
+                pagination={{
+                    page: safePage,
+                    pageSize: hoursPageSize,
+                    total: entries.length,
+                    itemLabel: 'facilitators',
+                    isLoading,
+                    onPageChange: setPage
+                }}
+            >
+                {pagedEntries.map((entry: any) => (
+                    <CareUnifiedListRow
+                        key={entry.student_id}
+                        leading={getCareInitials(entry.name)}
+                        cells={[
+                            { content: entry.name },
+                            { content: entry.student_id || '—', mono: true, mobileLabel: 'ID', className: 'whitespace-nowrap' },
+                            {
+                                content: formatShortDepartment(entry.department),
+                                title: entry.department || undefined,
+                                mobileLabel: 'Dept',
+                                className: 'whitespace-nowrap'
+                            },
+                            {
+                                content: formatShortProgram(entry.course),
+                                title: entry.course || undefined,
+                                mobileLabel: 'Program',
+                                className: 'whitespace-nowrap'
+                            },
+                            {
+                                content: entry.year_level || '—',
+                                mobileLabel: 'Year',
+                                className: 'whitespace-nowrap'
+                            },
+                            {
+                                content: activeDay ? formatDayLabel(activeDay) : '—',
+                                mobileLabel: 'Date',
+                                className: 'whitespace-nowrap'
+                            },
+                            {
+                                content: (
+                                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-[10.5px] font-bold text-emerald-700 tabular-nums">
+                                        <Clock size={11} className="text-emerald-600 shrink-0" />
+                                        {formatHours(totalHours(entry.sessions))}
+                                    </span>
+                                ),
+                                isStatus: true,
+                                align: 'right'
+                            }
+                        ]}
+                        onClick={() => setOpenEntry(entry)}
+                    />
+                ))}
+            </CareUnifiedList>
 
             {openEntry && (
                 <FacilitatorDtrModal entry={openEntry} day={activeDay} onClose={() => setOpenEntry(null)} />

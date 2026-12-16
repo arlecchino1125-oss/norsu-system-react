@@ -1,4 +1,4 @@
-import { Edit, X } from 'lucide-react';
+import { Edit, X } from '../../../../../components/icons/solarIcons';
 import { useAsyncHandler } from '../../../../../components/ui/Button';
 import { YEAR_LEVEL_OPTIONS } from '../constants';
 
@@ -36,7 +36,7 @@ const StudentEditModal = ({
             {/* Modal Dialog with comfortable spacing from ceiling and bottom */}
             <div className="relative z-10 bg-white rounded-3xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.28)] w-full max-w-4xl max-h-[calc(100%-2.5rem)] overflow-hidden flex flex-col border border-slate-200/90 animate-scale-in">
                 {/* Dark Purple Gradient Header Banner */}
-                <div className="bg-gradient-to-r from-[#0a192f] via-[#112a5c] to-[#0a192f] p-5 px-6 flex justify-between items-center text-white border-b border-purple-900/40 shrink-0">
+                <div className="bg-gradient-to-r from-[#0a192f] via-[#112a5c] to-[#0a192f] p-5 px-6 flex justify-between items-center text-white border-b border-white/10 shrink-0">
                     <div>
                         <h3 className="font-extrabold text-lg sm:text-xl tracking-tight flex items-center gap-2.5 text-white">
                             <Edit size={18} className="text-purple-300" />
@@ -130,7 +130,7 @@ const StudentEditModal = ({
                             </div>
 
                             {/* Confirmation Window Settings */}
-                            <div className="rounded-2xl border border-purple-100 bg-purple-50/40 p-4 sm:p-5 space-y-3">
+                            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 sm:p-5 space-y-3">
                                 <label className="flex items-start gap-2.5 text-xs text-slate-700 cursor-pointer">
                                     <input
                                         type="checkbox"

@@ -1,5 +1,5 @@
 import React from 'react';
-import { CalendarDays, Plus, Trash2, XCircle } from 'lucide-react';
+import { CalendarDays, Plus, Trash2, XCircle } from '../../../../../components/icons/solarIcons';
 import { m, AnimatePresence } from 'framer-motion';
 import { Button } from '../../../../../components/ui/Button';
 

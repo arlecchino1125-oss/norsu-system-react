@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronDown, ChevronUp, Download, ListChecks, RefreshCw, Search, Trash2 } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { ChevronDown, ChevronUp, Download, ListChecks, RefreshCw, Search, Trash2, User, X } from '../../../../../components/icons/solarIcons';
 import { usePermissions } from '../../../../../hooks/usePermissions';
 import { createDeferredChannelCleanup } from '../../../../../lib/realtime';
 import { managedArchiveService } from '../../../../../services/managedArchiveService';
@@ -8,13 +8,21 @@ import { supabase } from '../../../../../lib/supabase';
 import { exportToExcel } from '../../../../../utils/dashboardUtils';
 import { formatDateTime, generateExportFilename, toTitleCase } from '../../../../../utils/formatters';
 import type { CareStaffDashboardFunctions } from '../../../types';
-import PaginationControls from '../../../../../components/PaginationControls';
 import { Button } from '../../../../../components/ui/Button';
-import { Card } from '../../../../../components/ui/Card';
 import Modal from '../../../../../components/ui/Modal';
+import {
+    CARE_PAGE_SHELL_CLASS,
+    CARE_TOOLBAR_CARD_CLASS,
+    CareDetailField,
+    CareDetailSection,
+    CareUnifiedList,
+    CareUnifiedListRow,
+    getCareInitials,
+    useCareFitPageSize
+} from '../../../components/CareUnifiedList';
 
 interface CareStaffLogbookPageProps {
-    functions: Pick<CareStaffDashboardFunctions, 'showToast'>;
+    functions: Pick<CareStaffDashboardFunctions, 'showToast'> & Partial<Pick<CareStaffDashboardFunctions, 'handleViewProfile'>>;
 }
 
 const OFFICE_VISITS_PAGE_SIZE = 25;
@@ -28,10 +36,11 @@ const CareStaffLogbookPage = ({ functions }: CareStaffLogbookPageProps) => {
     const { canPerformAction } = usePermissions();
     const canArchiveRecords = canPerformAction('archive_records');
 
-    const queryClient = useQueryClient();
     const [currentPage, setCurrentPage] = useState(1);
+    const { pageSize: visitsPageSize, onFitPageSize: onFitVisitsPageSize } = useCareFitPageSize(OFFICE_VISITS_PAGE_SIZE, currentPage, setCurrentPage);
     const [isRefreshingData, setIsRefreshingData] = useState(false);
     const [showManageModal, setShowManageModal] = useState(false);
+    const [selectedVisit, setSelectedVisit] = useState<any>(null);
     const [newReason, setNewReason] = useState('');
     const [showMobileActions, setShowMobileActions] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
@@ -58,14 +67,14 @@ const CareStaffLogbookPage = ({ functions }: CareStaffLogbookPageProps) => {
 
     // ponytail: cache office visits by page to avoid component amnesia on tab switches
     const { data: visitsResult = { rows: [], count: 0 }, isLoading: loading, refetch: fetchVisits } = useQuery({
-        queryKey: ['care-staff-office-visits', currentPage],
+        queryKey: ['care-staff-office-visits', currentPage, visitsPageSize],
         queryFn: async () => {
             // Close visits left "Ongoing" past the 12:30 PM / 5:30 PM cut-off before reading.
             // A failed sweep must not block the logbook, so it is only logged.
             const { error: sweepError } = await (supabase.rpc as any)('staff_run_auto_timeouts');
             if (sweepError) console.warn('Auto time-out sweep failed:', sweepError.message);
-            const from = (currentPage - 1) * OFFICE_VISITS_PAGE_SIZE;
-            const to = from + OFFICE_VISITS_PAGE_SIZE - 1;
+            const from = (currentPage - 1) * visitsPageSize;
+            const to = from + visitsPageSize - 1;
             const { data, count, error } = await supabase
                 .from('office_visits')
                 .select(OFFICE_VISIT_COLUMNS, { count: 'exact' })
@@ -149,139 +158,250 @@ const CareStaffLogbookPage = ({ functions }: CareStaffLogbookPageProps) => {
     }, [visits, searchQuery, statusFilter]);
 
     return (
-        <div className="space-y-2 md:space-y-6">
-            <div className="md:mb-6 flex flex-col md:flex-row md:justify-between md:items-center gap-2 max-md:bg-gradient-to-r max-md:from-[#0a192f] max-md:via-[#112a5c] max-md:to-[#0a192f] max-md:rounded-xl max-md:px-3 max-md:py-2.5 max-md:text-white max-md:shadow-sm max-md:border max-md:border-purple-900/40">
+        <div className={CARE_PAGE_SHELL_CLASS}>
+            {/* Sapphire Hero Banner */}
+            <div className="care-glass-sapphire bg-gradient-to-r from-[#0a192f] via-[#112a5c] to-[#0f2952] rounded-xl md:rounded-3xl px-3.5 py-2.5 sm:p-5 md:p-6 text-white shadow-sm border border-white/15 flex flex-col md:flex-row md:justify-between md:items-center gap-2 md:gap-4 shrink-0">
                 <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0">
-                        <h1 className="text-sm md:text-2xl font-extrabold md:font-bold text-white md:text-gray-900 tracking-tight leading-tight">Office Logbook</h1>
-                        <p className="text-[10px] md:text-sm text-purple-200/80 md:text-gray-500 mt-0.5 md:mt-1 truncate">Digital log of student visits and transactions.</p>
+                        <div className="flex items-center gap-2.5">
+                            <h1 className="text-sm sm:text-2xl md:text-3xl font-extrabold tracking-tight text-white leading-tight truncate">
+                                Office Logbook
+                            </h1>
+                            <span className="hidden md:inline-flex items-center rounded-full bg-white/12 border border-white/20 px-2.5 py-0.5 text-xs font-semibold text-blue-100 shrink-0 tabular-nums">
+                                {visitsTotal} Visits
+                            </span>
+                        </div>
+                        <p className="text-[10px] sm:text-xs md:text-sm text-blue-100/85 mt-0.5 md:mt-1 font-medium truncate">
+                            Digital log of student visits and transactions.
+                        </p>
                     </div>
                     <button
                         type="button"
                         onClick={() => setShowMobileActions((prev) => !prev)}
                         aria-expanded={showMobileActions}
-                        className="md:hidden inline-flex items-center gap-1 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 px-2.5 py-1 text-[10px] font-bold text-purple-100 shrink-0"
+                        className="md:hidden inline-flex items-center gap-1 rounded-full bg-white/12 hover:bg-white/20 border border-white/20 px-2.5 py-1 text-[10px] font-bold text-blue-100 shrink-0"
                     >
                         <span>{visitsTotal} visits</span>
                         {showMobileActions ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
                     </button>
                 </div>
-                <div className={`${showMobileActions ? 'max-md:grid max-md:grid-cols-3 max-md:gap-1.5 max-md:pt-1.5 max-md:border-t max-md:border-white/10' : 'max-md:hidden'} flex gap-3`}>
-                    <Button variant="secondary" onClick={handleRefreshData} isLoading={isRefreshingData} leftIcon={<RefreshCw size={14} className="md:w-4 md:h-4" />} className="max-md:!bg-white/10 max-md:hover:!bg-white/20 max-md:!text-white max-md:!border-white/20 max-md:!px-2 max-md:!py-1.5 max-md:!text-[10px] max-md:!rounded-lg">
-                        <span className="max-md:hidden">Refresh Data</span>
+
+                <div className={`${showMobileActions ? 'max-md:grid max-md:grid-cols-3 max-md:gap-1.5 max-md:pt-1.5 max-md:border-t max-md:border-white/10' : 'max-md:hidden'} flex items-center gap-2`}>
+                    <button
+                        type="button"
+                        onClick={handleRefreshData}
+                        disabled={isRefreshingData}
+                        className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 md:px-3.5 md:py-2 rounded-lg md:rounded-xl bg-white/12 hover:bg-white/20 border border-white/25 text-white text-[10px] md:text-xs font-semibold backdrop-blur-sm transition-all disabled:opacity-50 cursor-pointer"
+                    >
+                        <RefreshCw size={14} className={isRefreshingData ? 'animate-spin' : ''} />
+                        <span className="max-md:hidden">{isRefreshingData ? 'Refreshing...' : 'Refresh Data'}</span>
                         <span className="md:hidden">Refresh</span>
-                    </Button>
-                    <Button variant="secondary" onClick={() => {
-                        if (visits.length === 0) return;
-                        const headers = ['Student Name', 'Student ID', 'Reason', 'Time In', 'Time Out', 'Status'];
-                        const rows = visits.map(v => [v.student_name, v.student_id, v.reason, formatDateTime(v.time_in), v.time_out ? formatDateTime(v.time_out) : '-', v.status]);
-                        exportToExcel(headers, rows, generateExportFilename('office_logbook', 'xlsx').replace('.xlsx', ''));
-                    }} disabled={visits.length === 0} leftIcon={<Download size={14} className="md:w-4 md:h-4" />} className="max-md:!bg-white/10 max-md:hover:!bg-white/20 max-md:!text-white max-md:!border-white/20 max-md:!px-2 max-md:!py-1.5 max-md:!text-[10px] max-md:!rounded-lg">
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            if (visits.length === 0) return;
+                            const headers = ['Student Name', 'Student ID', 'Reason', 'Time In', 'Time Out', 'Status'];
+                            const rows = visits.map(v => [v.student_name, v.student_id, v.reason, formatDateTime(v.time_in), v.time_out ? formatDateTime(v.time_out) : '-', v.status]);
+                            exportToExcel(headers, rows, generateExportFilename('office_logbook', 'xlsx').replace('.xlsx', ''));
+                        }}
+                        disabled={visits.length === 0}
+                        className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 md:px-3.5 md:py-2 rounded-lg md:rounded-xl bg-white/12 hover:bg-white/20 border border-white/25 text-white text-[10px] md:text-xs font-semibold backdrop-blur-sm transition-all disabled:opacity-50 cursor-pointer"
+                    >
+                        <Download size={14} />
                         <span className="max-md:hidden">Export Excel</span>
                         <span className="md:hidden">Export</span>
-                    </Button>
-                    <Button variant="secondary" onClick={() => setShowManageModal(true)} leftIcon={<ListChecks size={14} className="md:w-4 md:h-4" />} className="max-md:!bg-purple-600 max-md:hover:!bg-purple-500 max-md:!text-white max-md:!border-purple-500 max-md:!px-2 max-md:!py-1.5 max-md:!text-[10px] max-md:!rounded-lg">
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setShowManageModal(true)}
+                        className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 md:px-4 md:py-2 rounded-lg md:rounded-xl bg-white text-[#0c2348] hover:bg-blue-50 border border-white/90 text-[10px] md:text-xs font-bold shadow-sm transition-all cursor-pointer"
+                    >
+                        <ListChecks size={14} />
                         <span className="max-md:hidden">Manage Reasons</span>
                         <span className="md:hidden">Reasons</span>
-                    </Button>
+                    </button>
                 </div>
             </div>
 
-            <div className="md:hidden flex flex-col gap-1.5 rounded-xl border border-slate-200/85 bg-white p-2 shadow-2xs">
-                <div className="flex items-center gap-1.5">
+            {/* Unified Toolbar Card */}
+            <div className={`flex flex-col md:flex-row md:items-center md:justify-between gap-1.5 md:gap-3 ${CARE_TOOLBAR_CARD_CLASS}`}>
+                <div className="flex items-center gap-1.5 md:w-80 lg:w-96">
                     <div className="relative flex-1 min-w-0">
-                        <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+                        <Search className="pointer-events-none absolute left-2.5 md:left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
                         <input
                             type="text"
                             aria-label="Search office visits"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder="Search student name, ID, or reason..."
-                            className="w-full rounded-lg border border-slate-200 bg-slate-50/70 py-1 pl-7 pr-2.5 text-[11px] font-medium text-slate-700 focus:bg-white focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/10"
+                            className="w-full rounded-lg md:rounded-full border border-slate-200 bg-slate-50/70 md:bg-white py-1 md:py-2 pl-7 md:pl-9 pr-7 text-[11px] md:text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-blue-500 focus:outline-none"
                         />
+                        {searchQuery && (
+                            <button
+                                type="button"
+                                onClick={() => setSearchQuery('')}
+                                aria-label="Clear visit search"
+                                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                            >
+                                <X size={13} />
+                            </button>
+                        )}
                     </div>
                     <button
                         type="button"
                         onClick={() => setShowManageModal(true)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-purple-200 bg-purple-50 px-2.5 py-1 text-[10.5px] font-bold text-purple-700 shrink-0"
+                        className="md:hidden inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[10.5px] font-bold text-[#0c2348] shrink-0"
                     >
                         <ListChecks size={12} />
                         <span>Reasons</span>
                     </button>
                 </div>
-                <div className="flex items-center justify-between gap-1.5">
-                    <div className="flex items-center gap-1">
+
+                <div className="flex items-center justify-between md:justify-end gap-1.5 md:gap-3">
+                    <div className="flex items-center gap-1 md:gap-1.5">
                         {(['All', 'Ongoing', 'Completed'] as const).map((status) => (
                             <button
                                 key={status}
                                 type="button"
                                 onClick={() => setStatusFilter(status)}
-                                className={`rounded-lg border px-2.5 py-0.5 text-[10px] font-bold transition-all ${
+                                className={`rounded-full border px-2.5 md:px-3.5 py-0.5 md:py-1.5 text-[10px] md:text-xs font-bold transition-all cursor-pointer ${
                                     statusFilter === status
-                                        ? 'border-purple-600 bg-purple-600 text-white shadow-2xs'
-                                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                                        ? 'border-[#0c2348] bg-[#0c2348] text-white shadow-xs'
+                                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                                 }`}
                             >
                                 {status}
                             </button>
                         ))}
                     </div>
-                    <span className="text-[10px] font-bold text-slate-500 tabular-nums shrink-0">
+                    <span className="rounded-full bg-slate-100/90 border border-slate-200/80 px-2.5 py-0.5 md:px-3 md:py-1 text-[10px] md:text-xs font-bold text-[#0c2348] tabular-nums shrink-0">
                         {filteredVisits.length} shown
                     </span>
                 </div>
             </div>
 
-            <Card className="overflow-hidden max-md:!p-0 max-md:!rounded-xl">
-                <table className="w-full text-left text-sm max-md:block">
-                    <thead className="max-md:hidden bg-gray-50 border-b border-gray-100 text-xs uppercase text-gray-500">
-                        <tr>
-                            <th className="px-6 py-3">Student</th>
-                            <th className="px-6 py-3">Reason</th>
-                            <th className="px-6 py-3">Time In</th>
-                            <th className="px-6 py-3">Time Out</th>
-                            <th className="px-6 py-3">Status</th>
-                        </tr>
-                    </thead>
-                    <tbody className="max-md:block max-md:p-2 max-md:space-y-2 max-md:divide-y-0 divide-y divide-gray-100 max-md:bg-slate-50/40">
-                        {loading ? <tr className="max-md:block"><td colSpan={5} className="max-md:block p-6 text-center">Loading...</td></tr> :
-                            filteredVisits.length === 0 ? <tr className="max-md:block"><td colSpan={5} className="max-md:block p-6 text-center text-gray-500">No visits recorded.</td></tr> :
-                                filteredVisits.map(v => (
-                                    <tr key={v.id} className="max-md:block max-md:relative max-md:rounded-xl max-md:border max-md:border-slate-200/85 max-md:bg-white max-md:p-3 max-md:shadow-2xs hover:bg-gray-50">
-                                        <td className="max-md:block max-md:p-0 max-md:pr-20 px-6 py-3 font-bold text-gray-900 text-xs md:text-sm">
-                                            {toTitleCase(v.student_name, '—')}
-                                            <div className="text-[11px] md:text-xs font-mono md:font-sans text-gray-400 font-normal">{v.student_id}</div>
-                                        </td>
-                                        <td className="max-md:block max-md:p-0 max-md:mt-1.5 px-6 py-3 text-gray-600">
-                                            <span className="max-md:inline-block max-md:rounded-md max-md:bg-purple-50 max-md:border max-md:border-purple-100/80 max-md:px-2 max-md:py-0.5 max-md:text-[10.5px] max-md:font-bold max-md:text-purple-700">
-                                                {v.reason}
-                                            </span>
-                                        </td>
-                                        <td className="max-md:inline-block max-md:w-1/2 max-md:p-0 max-md:pr-1 max-md:mt-2 max-md:pt-1.5 max-md:border-t max-md:border-slate-100 max-md:text-[10.5px] px-6 py-3 text-gray-500">
-                                            <span className="md:hidden block text-[9px] font-bold uppercase tracking-wider text-slate-400">Time In</span>
-                                            {formatDateTime(v.time_in)}
-                                        </td>
-                                        <td className="max-md:inline-block max-md:w-1/2 max-md:p-0 max-md:pl-1 max-md:mt-2 max-md:pt-1.5 max-md:border-t max-md:border-slate-100 max-md:text-[10.5px] px-6 py-3 text-gray-500">
-                                            <span className="md:hidden block text-[9px] font-bold uppercase tracking-wider text-slate-400">Time Out</span>
-                                            {v.time_out ? formatDateTime(v.time_out) : '-'}
-                                        </td>
-                                        <td className="max-md:block max-md:p-0 max-md:absolute max-md:right-3 max-md:top-3 px-6 py-3">
-                                            <span className={`px-2 py-0.5 md:py-1 rounded-full md:rounded text-[10px] md:text-xs font-bold ${v.status === 'Ongoing' ? 'bg-green-100 text-green-700 animate-pulse' : 'bg-gray-100 text-gray-600'}`}>{v.status}</span>
-                                        </td>
-                                    </tr>
-                                ))}
-                    </tbody>
-                </table>
-                <div className="max-md:pr-14">
-                    <PaginationControls
-                        page={currentPage}
-                        pageSize={OFFICE_VISITS_PAGE_SIZE}
-                        total={visitsTotal}
-                        isLoading={loading || isRefreshingData}
-                        onPageChange={setCurrentPage}
-                    />
-                </div>
-            </Card>
+            <CareUnifiedList
+                ariaLabel="Office visits logbook list"
+                onFitPageSize={onFitVisitsPageSize}
+                columns={[
+                    { key: 'student', label: 'Student' },
+                    { key: 'student_id', label: 'Student ID' },
+                    { key: 'reason', label: 'Purpose / Reason' },
+                    { key: 'time_in', label: 'Time In' },
+                    { key: 'time_out', label: 'Time Out' },
+                    { key: 'status', label: 'Status', align: 'right' }
+                ]}
+                isLoading={loading}
+                loadingText="Loading office visits..."
+                isEmpty={filteredVisits.length === 0}
+                emptyIcon={<ListChecks size={22} />}
+                emptyTitle="No visits recorded."
+                pagination={{
+                    page: currentPage,
+                    pageSize: visitsPageSize,
+                    total: searchQuery.trim() || statusFilter !== 'All' ? filteredVisits.length : visitsTotal,
+                    itemLabel: 'visits',
+                    isLoading: loading || isRefreshingData,
+                    onPageChange: setCurrentPage
+                }}
+            >
+                {filteredVisits.map((v: any) => {
+                    const displayName = toTitleCase(v.student_name, '—');
+                    return (
+                        <CareUnifiedListRow
+                            key={v.id}
+                            leading={getCareInitials(displayName)}
+                            cells={[
+                                { content: displayName },
+                                { content: v.student_id || '—', mono: true, mobileLabel: 'ID', className: 'whitespace-nowrap' },
+                                { content: v.reason || '—', mobileLabel: 'Reason' },
+                                { content: formatDateTime(v.time_in), mobileLabel: 'In', className: 'whitespace-nowrap tabular-nums' },
+                                { content: v.time_out ? formatDateTime(v.time_out) : '—', mobileLabel: 'Out', className: 'whitespace-nowrap tabular-nums' },
+                                {
+                                    content: (
+                                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                                            v.status === 'Ongoing'
+                                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80'
+                                                : 'bg-slate-100 text-slate-600 border-slate-200/80'
+                                        }`}>
+                                            {v.status === 'Ongoing' && <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />}
+                                            {v.status}
+                                        </span>
+                                    ),
+                                    isStatus: true,
+                                    align: 'right'
+                                }
+                            ]}
+                            onClick={() => setSelectedVisit(v)}
+                        />
+                    );
+                })}
+            </CareUnifiedList>
+
+            {/* Office Visit Detail Modal */}
+            <Modal
+                open={Boolean(selectedVisit)}
+                onClose={() => setSelectedVisit(null)}
+                anchorId="staff-content-region"
+                title="Office Visit Details"
+                size="lg"
+                headerMeta={
+                    selectedVisit ? (
+                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                            selectedVisit.status === 'Ongoing'
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80'
+                                : 'bg-slate-100 text-slate-600 border-slate-200/80'
+                        }`}>
+                            {selectedVisit.status === 'Ongoing' && <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />}
+                            {selectedVisit.status}
+                        </span>
+                    ) : undefined
+                }
+                footer={
+                    <div className="flex w-full items-center justify-between gap-2">
+                        <div>
+                            {selectedVisit?.student_id && functions.handleViewProfile && (
+                                <Button
+                                    variant="primary"
+                                    size="sm"
+                                    className="!rounded-xl !bg-[#0c2348] hover:!bg-[#143263]"
+                                    leftIcon={<User size={14} />}
+                                    onClick={() => {
+                                        const studentId = selectedVisit.student_id;
+                                        setSelectedVisit(null);
+                                        functions.handleViewProfile?.(studentId);
+                                    }}
+                                >
+                                    View Student Profile
+                                </Button>
+                            )}
+                        </div>
+                        <Button variant="secondary" size="sm" onClick={() => setSelectedVisit(null)}>
+                            Close
+                        </Button>
+                    </div>
+                }
+            >
+                {selectedVisit && (
+                    <div className="space-y-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <CareDetailField label="Student Name" value={toTitleCase(selectedVisit.student_name, '—')} />
+                            <CareDetailField label="Student ID" value={selectedVisit.student_id || '—'} mono />
+                            <CareDetailField label="Time In" value={formatDateTime(selectedVisit.time_in)} />
+                            <CareDetailField
+                                label="Time Out"
+                                value={selectedVisit.time_out ? formatDateTime(selectedVisit.time_out) : 'Still in office (Ongoing)'}
+                            />
+                        </div>
+                        <CareDetailSection title="Visit Purpose / Reason">
+                            <p className="text-xs md:text-sm font-semibold text-slate-800">
+                                {selectedVisit.reason || 'Unspecified visit'}
+                            </p>
+                        </CareDetailSection>
+                    </div>
+                )}
+            </Modal>
 
             {/* Manage Reasons Modal */}
             <Modal open={showManageModal} onClose={() => setShowManageModal(false)} title="Manage Visit Reasons" size="md">

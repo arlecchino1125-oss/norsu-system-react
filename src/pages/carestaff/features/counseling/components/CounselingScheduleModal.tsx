@@ -1,5 +1,5 @@
 import React from 'react';
-import { Calendar, Clock, FileText, XCircle } from 'lucide-react';
+import { Calendar, Clock, FileText, XCircle } from '../../../../../components/icons/solarIcons';
 import { toTitleCase } from '../../../../../utils/formatters';
 
 export interface CounselingScheduleModalProps {

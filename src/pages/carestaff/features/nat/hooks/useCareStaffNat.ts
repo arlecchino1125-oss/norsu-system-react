@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef, useState, useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowRightLeft, CheckCircle2, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Download, FileText, Pencil, Plus, RefreshCw, Trash2, Upload, XCircle } from 'lucide-react';
+import { useCareFitPageSize } from '../../../components/CareUnifiedList';
+import { ArrowRightLeft, CheckCircle2, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Download, FileText, Pencil, Plus, RefreshCw, Trash2, Upload, XCircle } from '../../../../../components/icons/solarIcons';
 import { supabase } from '../../../../../lib/supabase';
 import { loadJsPdfAutoTable, loadXlsx } from '../../../../../lib/exportVendors';
 import { usePermissions } from '../../../../../hooks/usePermissions';
@@ -113,6 +114,12 @@ export function useCareStaffNat({ showToast }: any) {
     const [requirementsPage, setRequirementsPage] = useState(1);
     const [limitsPage, setLimitsPage] = useState(1);
 
+    const { pageSize: applicationsPageSize, onFitPageSize: onFitApplicationsPageSize } = useCareFitPageSize(NAT_PAGE_SIZE, applicationsPage, setApplicationsPage);
+    const { pageSize: completedPageSize, onFitPageSize: onFitCompletedPageSize } = useCareFitPageSize(NAT_PAGE_SIZE, completedPage, setCompletedPage);
+    const { pageSize: testTakersPageSize, onFitPageSize: onFitTestTakersPageSize } = useCareFitPageSize(NAT_PAGE_SIZE, testTakersPage, setTestTakersPage);
+    const { pageSize: statusBoardPageSize, onFitPageSize: onFitStatusBoardPageSize } = useCareFitPageSize(NAT_PAGE_SIZE, statusBoardPage, setStatusBoardPage);
+    const { pageSize: requirementsPageSize, onFitPageSize: onFitRequirementsPageSize } = useCareFitPageSize(NAT_PAGE_SIZE, requirementsPage, setRequirementsPage);
+
     // Modals
     const [showModal, setShowModal] = useState(false);
     const [selectedApp, setSelectedApp] = useState(null);
@@ -131,26 +138,26 @@ export function useCareStaffNat({ showToast }: any) {
 
     // React Query hooks for fetching data
     const { data: qApplicationsData, isLoading: qApplicationsLoading } = useQuery({
-        queryKey: ['care_staff_nat_applications', searchTerm, applicationsPage],
+        queryKey: ['care_staff_nat_applications', searchTerm, applicationsPage, applicationsPageSize],
         queryFn: () => getApplicationsPage(
             { mode: 'applications', search: searchTerm },
-            { page: applicationsPage, pageSize: NAT_PAGE_SIZE }
+            { page: applicationsPage, pageSize: applicationsPageSize }
         )
     });
 
     const { data: qCompletedData, isLoading: qCompletedLoading } = useQuery({
-        queryKey: ['care_staff_nat_completed', completedFilter, completedPage],
+        queryKey: ['care_staff_nat_completed', completedFilter, completedPage, completedPageSize],
         queryFn: () => getCompletedApplicationsPage(
             { mode: 'completed', status: completedFilter },
-            { page: completedPage, pageSize: NAT_PAGE_SIZE }
+            { page: completedPage, pageSize: completedPageSize }
         )
     });
 
     const { data: qTestTakersData, isLoading: qTestTakersLoading } = useQuery({
-        queryKey: ['care_staff_nat_test_takers', testTakersCourseFilter, testTakersPage],
+        queryKey: ['care_staff_nat_test_takers', testTakersCourseFilter, testTakersPage, testTakersPageSize],
         queryFn: () => getApplicationsPage(
             { mode: 'test_takers', course: testTakersCourseFilter },
-            { page: testTakersPage, pageSize: NAT_PAGE_SIZE }
+            { page: testTakersPage, pageSize: testTakersPageSize }
         )
     });
 
@@ -903,20 +910,20 @@ export function useCareStaffNat({ showToast }: any) {
     const activeStatusSection = statusSections.find((section) => section.id === statusBoardFilter) || statusSections[0];
     const activeStatusRows = useMemo(() => activeStatusSection?.rows || [], [activeStatusSection]);
     const paginatedStatusRows = useMemo(
-        () => paginateLocalRows(activeStatusRows, statusBoardPage),
-        [activeStatusRows, statusBoardPage]
+        () => paginateLocalRows(activeStatusRows, statusBoardPage, statusBoardPageSize),
+        [activeStatusRows, statusBoardPage, statusBoardPageSize]
     );
     const paginatedRequirements = useMemo(
-        () => paginateLocalRows(natRequirements, requirementsPage),
-        [natRequirements, requirementsPage]
+        () => paginateLocalRows(natRequirements, requirementsPage, requirementsPageSize),
+        [natRequirements, requirementsPage, requirementsPageSize]
     );
     useEffect(() => {
-        setStatusBoardPage((prev) => Math.min(prev, getTotalPages(activeStatusRows.length)));
-    }, [activeStatusRows.length]);
+        setStatusBoardPage((prev) => Math.min(prev, getTotalPages(activeStatusRows.length, statusBoardPageSize)));
+    }, [activeStatusRows.length, statusBoardPageSize]);
 
     useEffect(() => {
-        setRequirementsPage((prev) => Math.min(prev, getTotalPages(natRequirements.length)));
-    }, [natRequirements.length]);
+        setRequirementsPage((prev) => Math.min(prev, getTotalPages(natRequirements.length, requirementsPageSize)));
+    }, [natRequirements.length, requirementsPageSize]);
 
     useEffect(() => {
         setLimitsPage((prev) => Math.min(prev, getTotalPages(courseLimits.length)));
@@ -963,14 +970,24 @@ export function useCareStaffNat({ showToast }: any) {
         setCompletedFilter,
         applicationsPage,
         setApplicationsPage,
+        applicationsPageSize,
+        onFitApplicationsPageSize,
         completedPage,
         setCompletedPage,
+        completedPageSize,
+        onFitCompletedPageSize,
         testTakersPage,
         setTestTakersPage,
+        testTakersPageSize,
+        onFitTestTakersPageSize,
         statusBoardPage,
         setStatusBoardPage,
+        statusBoardPageSize,
+        onFitStatusBoardPageSize,
         requirementsPage,
         setRequirementsPage,
+        requirementsPageSize,
+        onFitRequirementsPageSize,
         limitsPage,
         setLimitsPage,
         applicationsTotal,

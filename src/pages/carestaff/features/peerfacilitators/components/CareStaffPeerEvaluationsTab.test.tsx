@@ -142,35 +142,41 @@ describe('CareStaffPeerEvaluationsTab', () => {
         vi.clearAllMocks();
     });
 
-    it('renders peer event cards with title, attendance, and evaluation count', async () => {
+    it('renders peer event rows with column headers, title, attendance, and evaluation count', async () => {
         renderComponent({ functions: { showToast } });
 
         expect(await screen.findByText('Peer Facilitator Leadership Training')).toBeInTheDocument();
+        expect(screen.getByRole('columnheader', { name: 'Event Title' })).toBeInTheDocument();
+        expect(screen.getByRole('columnheader', { name: 'Venue' })).toBeInTheDocument();
+        expect(screen.getByRole('columnheader', { name: 'Attendance' })).toBeInTheDocument();
         expect(screen.getByText('CARE Training Hall')).toBeInTheDocument();
-        expect(screen.getByText('View details')).toBeInTheDocument();
+        expect(screen.getByText('15 attended')).toBeInTheDocument();
+        expect(screen.getByText('2 evals')).toBeInTheDocument();
         expect(screen.getByText('Active')).toBeInTheDocument();
     });
 
-    it('navigates to event details and displays respondents table', async () => {
+    it('navigates to event details and displays respondents list with aligned department and abbreviated program columns', async () => {
         renderComponent({ functions: { showToast } });
 
-        const viewDetailsBtn = await screen.findByText('View details');
-        fireEvent.click(viewDetailsBtn);
+        fireEvent.click(await screen.findByText('Peer Facilitator Leadership Training'));
 
         expect(await screen.findByText('Back to Peer Events')).toBeInTheDocument();
         expect(await screen.findByText('Reynel Repaso')).toBeInTheDocument();
+        expect(screen.getByRole('columnheader', { name: 'Student ID' })).toBeInTheDocument();
+        expect(screen.getByRole('columnheader', { name: 'Department' })).toBeInTheDocument();
+        expect(screen.getByRole('columnheader', { name: 'Program' })).toBeInTheDocument();
+        expect(screen.getByRole('columnheader', { name: 'Year' })).toBeInTheDocument();
         expect(screen.getByText('420135501')).toBeInTheDocument();
-        expect(screen.getByText('Bachelor of Science in Agribusiness')).toBeInTheDocument();
-        expect(screen.getByText(/View answers/)).toBeInTheDocument();
+        expect(screen.getByText('CAFF')).toBeInTheDocument();
+        expect(screen.getByText('BS Agribusiness')).toBeInTheDocument();
     });
 
-    it('opens student answers view and navigates back to the respondents table', async () => {
+    it('opens student answers modal on respondent row click and closes back to respondents list', async () => {
         renderComponent({ functions: { showToast } });
 
-        fireEvent.click(await screen.findByText('View details'));
+        fireEvent.click(await screen.findByText('Peer Facilitator Leadership Training'));
 
-        const viewAnswersBtn = await screen.findByText(/View answers/);
-        fireEvent.click(viewAnswersBtn);
+        fireEvent.click(await screen.findByText('Reynel Repaso'));
 
         expect(await screen.findByText('Back to respondents')).toBeInTheDocument();
         expect(screen.getByText(/The training objectives were clearly explained/)).toBeInTheDocument();
@@ -187,7 +193,7 @@ describe('CareStaffPeerEvaluationsTab', () => {
 
         renderComponent({ functions: { showToast } });
 
-        fireEvent.click(await screen.findByText('View details'));
+        fireEvent.click(await screen.findByText('Peer Facilitator Leadership Training'));
         expect(await screen.findByText('Reynel Repaso')).toBeInTheDocument();
 
         const excelBtn = await screen.findByText('Export Excel');

@@ -9,13 +9,15 @@ import {
 } from './constants';
 import { getDepartmentNameFromCourseRecords } from '../../../../utils/courseDepartment';
 
-export const getTotalPages = (totalItems: number) => Math.max(1, Math.ceil(Math.max(0, totalItems) / NAT_PAGE_SIZE));
+export const getTotalPages = (totalItems: number, pageSize: number = NAT_PAGE_SIZE) =>
+    Math.max(1, Math.ceil(Math.max(0, totalItems) / Math.max(1, pageSize)));
 
-export const paginateLocalRows = <T,>(rows: T[], page: number) => {
+export const paginateLocalRows = <T,>(rows: T[], page: number, pageSize: number = NAT_PAGE_SIZE) => {
     const safeRows = Array.isArray(rows) ? rows : [];
+    const safeSize = Math.max(1, pageSize);
     const safePage = Math.max(1, page);
-    const start = (safePage - 1) * NAT_PAGE_SIZE;
-    return safeRows.slice(start, start + NAT_PAGE_SIZE);
+    const start = (safePage - 1) * safeSize;
+    return safeRows.slice(start, start + safeSize);
 };
 
 export const getNatCourseDepartment = (course: any) =>

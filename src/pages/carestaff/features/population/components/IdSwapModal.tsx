@@ -1,4 +1,4 @@
-import { RefreshCw, User, X } from 'lucide-react';
+import { RefreshCw, User, X } from '../../../../../components/icons/solarIcons';
 import { ResolvedProfileImage } from '../../../../../components/ResolvedProfileImage';
 import { toTitleCase } from '../../../../../utils/formatters';
 
@@ -56,7 +56,7 @@ const IdSwapModal = ({
             {/* Modal Dialog with comfortable spacing from ceiling and bottom */}
             <div className="relative z-10 bg-white rounded-3xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.28)] w-full max-w-4xl max-h-[calc(100%-2.5rem)] overflow-hidden flex flex-col border border-slate-200/90 animate-scale-in">
                 {/* Dark Purple Gradient Header Banner */}
-                <div className="bg-gradient-to-r from-[#0a192f] via-[#112a5c] to-[#0a192f] p-5 px-6 flex justify-between items-center text-white border-b border-purple-900/40 shrink-0">
+                <div className="bg-gradient-to-r from-[#0a192f] via-[#112a5c] to-[#0a192f] p-5 px-6 flex justify-between items-center text-white border-b border-white/10 shrink-0">
                     <div>
                         <h3 className="font-extrabold text-lg sm:text-xl tracking-tight flex items-center gap-2.5 text-white">
                             <RefreshCw size={18} className="text-purple-300" />
@@ -86,7 +86,7 @@ const IdSwapModal = ({
                 <form onSubmit={handleSwapIds} className="flex-1 min-h-0 flex flex-col overflow-hidden">
                     <div className="flex-1 overflow-y-auto p-6 md:p-8 space-y-5 custom-scrollbar">
                         <div className="max-w-2xl mx-auto space-y-5">
-                            <p className="text-xs text-slate-500 leading-relaxed bg-purple-50/50 border border-purple-100 rounded-2xl p-4 text-purple-900">
+                            <p className="text-xs leading-relaxed bg-slate-50 border border-slate-200/80 rounded-2xl p-4 text-slate-700">
                                 <strong>How this works:</strong> If the Target ID is occupied by an active student, both students will safely swap their Student IDs. If the Target ID is vacant, the source student's ID will be updated. All referencing tables and records will automatically cascade and update.
                             </p>
 
@@ -119,7 +119,7 @@ const IdSwapModal = ({
 
                             {/* Review Preview Comparison */}
                             {(sourceId || targetId) && (
-                                <div className="border border-purple-100 rounded-2xl p-4.5 bg-purple-50/30 space-y-3.5">
+                                <div className="border border-slate-200/80 rounded-2xl p-4.5 bg-slate-50/60 space-y-3.5">
                                     <div className="flex items-center justify-between text-xs font-bold text-slate-500 uppercase tracking-wider">
                                         <span>Operation Preview</span>
                                         {sourceStudent && targetStudent ? (
@@ -142,7 +142,7 @@ const IdSwapModal = ({
                                                     Loading student details...
                                                 </div>
                                             ) : sourceStudent ? (
-                                                <div className="p-3.5 rounded-xl border border-purple-100 bg-white flex items-start gap-3 min-h-[90px] shadow-2xs">
+                                                <div className="p-3.5 rounded-xl border border-slate-200/80 bg-white flex items-start gap-3 min-h-[90px] shadow-2xs">
                                                     {sourceStudent.profile_picture_url ? (
                                                         <ResolvedProfileImage
                                                             storedValue={sourceStudent.profile_picture_url}
@@ -188,7 +188,7 @@ const IdSwapModal = ({
                                                     Loading student details...
                                                 </div>
                                             ) : targetStudent ? (
-                                                <div className="p-3.5 rounded-xl border border-amber-100 bg-white flex items-start gap-3 min-h-[90px] shadow-2xs">
+                                                <div className="p-3.5 rounded-xl border border-slate-200/80 bg-white flex items-start gap-3 min-h-[90px] shadow-2xs">
                                                     {targetStudent.profile_picture_url ? (
                                                         <ResolvedProfileImage
                                                             storedValue={targetStudent.profile_picture_url}

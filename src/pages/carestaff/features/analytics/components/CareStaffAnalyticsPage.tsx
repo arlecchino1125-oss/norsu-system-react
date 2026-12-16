@@ -2,13 +2,24 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-    Users, Clock, Filter, ArrowUpDown, ArrowLeft, ChevronRight, ChevronLeft, Search,
+    Users, Clock, Filter, ArrowUpDown, ArrowLeft, Search,
     BarChart2, RefreshCw, ChevronDown, ChevronUp, Sparkles, Activity, FileBarChart,
     Download, FileSpreadsheet, FileText, Loader2, HelpCircle, X, CheckCircle2
-} from 'lucide-react';
+} from '../../../../../components/icons/solarIcons';
 import { supabase } from '../../../../../lib/supabase';
 import LoadingSkeleton from '../../../../../components/ui/LoadingSkeleton';
-import PaginationControls from '../../../../../components/PaginationControls';
+import { Button } from '../../../../../components/ui/Button';
+import Modal from '../../../../../components/ui/Modal';
+import {
+    CARE_TOOLBAR_CARD_CLASS,
+    CareDetailField,
+    CareUnifiedList,
+    CareUnifiedListRow,
+    useCareFitPageSize,
+    formatShortDepartment as formatShortCollegeDept,
+    formatShortProgram,
+    getCareInitials
+} from '../../../components/CareUnifiedList';
 import {
     computeGenderDemographics,
     exportNeedsAssessmentExcel,
@@ -123,11 +134,12 @@ export const buildQuestionStats = (questions: any[], statRows: any[]) => {
     });
 };
 
-/** Drill-down detail inside Respondents tab */
-const RespondentDetail = ({ student, questions, onBack }: any) => {
+/** Anchored Modal Detail inside Respondents tab */
+const RespondentDetailModal = ({ student, questions, onClose }: any) => {
     const { data: answers, isLoading } = useQuery({
-        queryKey: ['analytics_submission_answers', student.id],
-        queryFn: () => fetchSubmissionAnswers(student.id)
+        queryKey: ['analytics_submission_answers', student?.id],
+        queryFn: () => fetchSubmissionAnswers(student?.id),
+        enabled: Boolean(student?.id)
     });
 
     const answersByQuestion = useMemo(() => {
@@ -136,83 +148,80 @@ const RespondentDetail = ({ student, questions, onBack }: any) => {
         return map;
     }, [answers]);
 
+    const fullName = student
+        ? `${student.students?.last_name || ''}, ${student.students?.first_name || ''}`.replace(/^,\s*|,\s*$/g, '') || 'Respondent'
+        : 'Respondent';
+
     return (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-xs flex-1 flex flex-col min-h-0 overflow-hidden">
-            <div className="px-3 py-2.5 md:px-6 md:py-4 border-b border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2 md:gap-3 shrink-0">
-                <div>
-                    <h3 className="font-bold text-xs md:text-base text-slate-900">
-                        {student.students?.last_name}, {student.students?.first_name}
-                    </h3>
-                    <p className="text-[10px] md:text-xs text-slate-500 font-medium mt-0.5">
-                        Submitted {new Date(student.submitted_at).toLocaleString()}
-                    </p>
+        <Modal
+            open={Boolean(student)}
+            onClose={onClose}
+            anchorId="staff-content-region"
+            size="xl"
+            title={fullName}
+            subtitle={student?.submitted_at ? `Submitted ${new Date(student.submitted_at).toLocaleString()}` : undefined}
+            headerMeta={
+                <span className="inline-flex items-center rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                    Submitted
+                </span>
+            }
+            footer={
+                <div className="flex w-full items-center justify-between">
+                    <Button variant="secondary" size="sm" leftIcon={<ArrowLeft size={13} />} onClick={onClose}>
+                        Back to list
+                    </Button>
                 </div>
-                <button
-                    type="button"
-                    onClick={onBack}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 md:px-3.5 md:py-1.5 bg-white border border-slate-200 rounded-lg md:rounded-xl text-[10.5px] md:text-xs font-bold text-slate-700 hover:border-purple-300 hover:text-purple-700 shadow-2xs transition-colors cursor-pointer"
-                >
-                    <ArrowLeft size={12} /> Back to list
-                </button>
-            </div>
+            }
+        >
+            {student && (
+                <div className="space-y-4">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                        <CareDetailField label="Student ID" value={student.students?.student_id || '—'} mono />
+                        <CareDetailField label="College" value={student.students?.department || '—'} />
+                        <CareDetailField
+                            label="Course"
+                            value={
+                                <>
+                                    <span className="md:hidden">{student.students?.course ? abbreviateCourseName(student.students.course) : '—'}</span>
+                                    <span className="hidden md:inline">{student.students?.course || '—'}</span>
+                                </>
+                            }
+                        />
+                        <CareDetailField label="Year Level" value={student.students?.year_level || '—'} />
+                        <CareDetailField label="Sex Assigned" value={student.students?.sex || '—'} />
+                        <CareDetailField label="Gender Identity" value={student.students?.gender_identity || '—'} />
+                    </div>
 
-            <dl className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 md:gap-4 px-3 py-2.5 md:px-6 md:py-3.5 border-b border-slate-100 text-[10.5px] md:text-xs shrink-0 bg-white">
-                <div>
-                    <dt className="font-bold text-slate-400 uppercase tracking-wider text-[9px] md:text-[10px]">Student ID</dt>
-                    <dd className="font-mono font-bold text-slate-900 mt-0.5">{student.students?.student_id || '—'}</dd>
-                </div>
-                <div>
-                    <dt className="font-bold text-slate-400 uppercase tracking-wider text-[9px] md:text-[10px]">College</dt>
-                    <dd className="font-bold text-slate-900 mt-0.5 truncate">{student.students?.department || '—'}</dd>
-                </div>
-                <div>
-                    <dt className="font-bold text-slate-400 uppercase tracking-wider text-[9px] md:text-[10px]">Course</dt>
-                    <dd className="font-bold text-slate-900 mt-0.5 truncate" title={student.students?.course}>{student.students?.course || '—'}</dd>
-                </div>
-                <div>
-                    <dt className="font-bold text-slate-400 uppercase tracking-wider text-[9px] md:text-[10px]">Year Level</dt>
-                    <dd className="font-bold text-purple-700 uppercase mt-0.5">{student.students?.year_level || '—'}</dd>
-                </div>
-                <div>
-                    <dt className="font-bold text-slate-400 uppercase tracking-wider text-[9px] md:text-[10px]">Sex Assigned</dt>
-                    <dd className="font-bold text-slate-900 mt-0.5">{student.students?.sex || '—'}</dd>
-                </div>
-                <div>
-                    <dt className="font-bold text-slate-400 uppercase tracking-wider text-[9px] md:text-[10px]">Gender Identity</dt>
-                    <dd className="font-bold text-purple-700 mt-0.5 truncate">{student.students?.gender_identity || '—'}</dd>
-                </div>
-            </dl>
-
-            <div className="flex-1 min-h-0 overflow-y-auto p-2.5 md:p-6 space-y-2 md:space-y-3 custom-scrollbar">
-                {isLoading && <p className="py-12 text-center text-xs text-slate-400 font-medium">Loading answers…</p>}
-                {!isLoading && questions.map((q: any, idx: number) => {
-                    const answer = displayAnswer(answersByQuestion.get(q.id));
-                    const isScale = q.question_type !== 'text' && q.question_type !== 'open_ended';
-                    return (
-                        <div key={q.id} className="rounded-xl border border-slate-200/80 p-2.5 md:p-4 bg-white hover:border-purple-200 transition-colors">
-                            <p className="font-bold text-slate-800 text-[11px] md:text-xs leading-relaxed">
-                                <span className="mr-1.5 text-slate-400 font-semibold">{idx + 1}.</span>{q.question_text}
-                            </p>
-                            {answer === '' ? (
-                                <p className="mt-1 text-[11px] md:text-xs italic text-slate-400">Not answered</p>
-                            ) : isScale ? (
-                                <div className="mt-1.5 flex items-center gap-1.5">
-                                    <span className="px-2 py-0.5 rounded-md bg-purple-50 border border-purple-100 text-purple-700 font-bold text-[10.5px] md:text-xs">
-                                        Score: {answer} / {q.scale_max ?? 5}
-                                    </span>
+                    <div className="space-y-2.5">
+                        {isLoading && <p className="py-12 text-center text-xs text-slate-400 font-medium">Loading answers…</p>}
+                        {!isLoading && questions.map((q: any, idx: number) => {
+                            const answer = displayAnswer(answersByQuestion.get(q.id));
+                            const isScale = q.question_type !== 'text' && q.question_type !== 'open_ended';
+                            return (
+                                <div key={q.id} className="rounded-2xl border border-slate-200/80 p-3.5 md:p-4 bg-white">
+                                    <p className="font-bold text-slate-800 text-[11px] md:text-xs leading-relaxed">
+                                        <span className="mr-1.5 text-slate-400 font-semibold">{idx + 1}.</span>{q.question_text}
+                                    </p>
+                                    {answer === '' ? (
+                                        <p className="mt-1 text-[11px] md:text-xs italic text-slate-400">Not answered</p>
+                                    ) : isScale ? (
+                                        <div className="mt-1.5 flex items-center gap-1.5">
+                                            <span className="px-2.5 py-0.5 rounded-lg bg-blue-50 border border-blue-200/70 text-[#0c2348] font-bold text-[10.5px] md:text-xs">
+                                                Score: {answer} / {q.scale_max ?? 5}
+                                            </span>
+                                        </div>
+                                    ) : (
+                                        <p className="mt-1 whitespace-pre-wrap text-[11px] md:text-xs text-slate-700 leading-relaxed bg-slate-50 p-2.5 rounded-xl border border-slate-100">{answer}</p>
+                                    )}
                                 </div>
-                            ) : (
-                                <p className="mt-1 whitespace-pre-wrap text-[11px] md:text-xs text-slate-700 leading-relaxed bg-slate-50 p-2 rounded-lg border border-slate-100">{answer}</p>
-                            )}
-                        </div>
-                    );
-                })}
-            </div>
-        </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            )}
+        </Modal>
     );
 };
-
-const sortHeaderClass = 'w-full cursor-pointer px-6 py-3.5 text-left hover:bg-slate-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-purple-500 font-bold text-[11px] text-slate-500 uppercase tracking-wider flex items-center justify-between';
 
 /** Respondents Tab */
 const RespondentsTab = ({
@@ -220,7 +229,6 @@ const RespondentsTab = ({
     onViewStudent, search, setSearch, page, setPage, onExportExcel, isExporting
 }: any) => {
     const tableRef = useRef<HTMLDivElement>(null);
-    const mobileListRef = useRef<HTMLDivElement>(null);
 
     const filtered = useMemo(() => {
         const term = search.trim().toLowerCase();
@@ -231,317 +239,167 @@ const RespondentsTab = ({
         );
     }, [respondents, search]);
 
-    const totalPages = Math.max(1, Math.ceil(filtered.length / RESPONDENTS_PER_PAGE));
+    const { pageSize: respondentsPageSize, onFitPageSize: onFitRespondentsPageSize } = useCareFitPageSize(RESPONDENTS_PER_PAGE, page, setPage);
+    const totalPages = Math.max(1, Math.ceil(filtered.length / respondentsPageSize));
     const currentPage = Math.min(page, totalPages);
-    const pageStart = (currentPage - 1) * RESPONDENTS_PER_PAGE;
-    const visible = filtered.slice(pageStart, pageStart + RESPONDENTS_PER_PAGE);
+    const pageStart = (currentPage - 1) * respondentsPageSize;
+    const visible = filtered.slice(pageStart, pageStart + respondentsPageSize);
 
     return (
-        <div className="flex-1 flex flex-col min-h-0 space-y-3">
-            {/* Mobile Toolbar (< md) */}
-            <div className="flex md:hidden flex-col gap-1.5 shrink-0">
-                {/* Full-width Search Input */}
-                <div className="relative w-full">
-                    <Search size={12} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                    <input
-                        value={search}
-                        onChange={e => { setSearch(e.target.value); setPage(1); }}
-                        placeholder="Search name or ID"
-                        aria-label="Search respondents by name or student ID"
-                        className="w-full rounded-lg border border-slate-200 bg-white py-1 pl-7 pr-2.5 text-[10px] font-medium text-slate-700 shadow-2xs focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/10 transition-all placeholder:text-slate-400"
-                    />
-                </div>
-
-                {/* Course Filter + Respondent Count Row */}
-                <div className="flex items-center justify-between gap-1.5 w-full">
-                    <div className="relative flex-1 min-w-0 flex items-center bg-white border border-slate-200 rounded-lg px-2 py-1 shadow-2xs">
-                        <Filter size={11} className="text-purple-600 mr-1 shrink-0" />
-                        <select
-                            aria-label="Filter respondents by course"
-                            value={courseFilter}
-                            onChange={e => { setCourseFilter(e.target.value); setPage(1); }}
-                            className="appearance-none pr-4 text-[10px] font-bold text-slate-700 bg-transparent focus:outline-none cursor-pointer w-full truncate"
-                        >
-                            <option value="All">All Courses</option>
-                            {courseOptions.map(([course, count]: [string, number]) => (
-                                <option key={course} value={course}>{course} ({count})</option>
-                            ))}
-                        </select>
-                        <ChevronDown size={10} className="absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
-                    </div>
-
-                    <div className="flex items-center gap-1 text-[9.5px] text-slate-600 shrink-0 px-0.5">
-                        <Users size={11} className="text-purple-600 shrink-0" />
-                        <span>
-                            <strong className="font-extrabold text-slate-900 tabular-nums">{filtered.length}</strong>{' '}
-                            <span className="font-medium text-slate-500">students</span>
-                        </span>
-                    </div>
-                </div>
-            </div>
-
-            {/* Desktop Toolbar (md and up) */}
-            <div className="hidden md:flex flex-row items-center justify-between gap-3 shrink-0">
-                <div className="flex flex-wrap items-center gap-2.5 w-auto">
-                    {/* Search Input */}
-                    <div className="relative w-64">
-                        <Search size={14} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+        <div className="flex-1 flex flex-col min-h-0 gap-2.5 md:gap-4">
+            {/* Unified Responsive Toolbar Card */}
+            <div className={`flex flex-col md:flex-row md:items-center md:justify-between gap-2 ${CARE_TOOLBAR_CARD_CLASS}`}>
+                <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+                    <div className="relative flex-1 sm:flex-none sm:w-64">
+                        <Search size={13} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                         <input
                             value={search}
                             onChange={e => { setSearch(e.target.value); setPage(1); }}
-                            placeholder="Search name or ID"
+                            placeholder="Search name or ID..."
                             aria-label="Search respondents by name or student ID"
-                            className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3.5 text-xs font-semibold text-slate-700 shadow-2xs focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/10 transition-all placeholder:text-slate-400"
+                            className="w-full rounded-lg md:rounded-full border border-slate-200 bg-slate-50/70 md:bg-white py-1 md:py-1.5 pl-8 pr-3 text-[11px] md:text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none"
                         />
                     </div>
 
-                    {/* Course Filter Dropdown with Funnel Icon */}
-                    <div className="relative flex items-center bg-white border border-slate-200 rounded-xl px-3 py-2 shadow-2xs">
-                        <Filter size={13} className="text-purple-600 mr-2 shrink-0" />
+                    <div className="relative flex-1 sm:flex-none flex items-center bg-white border border-slate-200 rounded-lg md:rounded-full px-3 py-1 md:py-1.5">
+                        <Filter size={12} className="text-[#0c2348] mr-1.5 shrink-0" />
                         <select
                             aria-label="Filter respondents by course"
                             value={courseFilter}
                             onChange={e => { setCourseFilter(e.target.value); setPage(1); }}
-                            className="appearance-none pr-6 text-xs font-bold text-slate-700 bg-transparent focus:outline-none cursor-pointer max-w-[15rem] truncate"
+                            className="appearance-none pr-5 text-[11px] md:text-xs font-bold text-slate-700 bg-transparent focus:outline-none cursor-pointer w-full sm:max-w-[15rem] truncate"
                         >
                             <option value="All">All Courses</option>
                             {courseOptions.map(([course, count]: [string, number]) => (
                                 <option key={course} value={course}>{course} ({count})</option>
                             ))}
                         </select>
-                        <ChevronDown size={12} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                        <ChevronDown size={11} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                     </div>
+
+                    <button
+                        type="button"
+                        onClick={() => onSort(sortConfig.key === 'date' ? 'name' : 'date')}
+                        className="inline-flex items-center gap-1.5 rounded-lg md:rounded-full border border-slate-200 bg-white px-2.5 md:px-3 py-1 md:py-1.5 text-[11px] md:text-xs font-bold text-slate-600 hover:bg-slate-50 hover:text-[#0c2348] transition-colors cursor-pointer shrink-0"
+                    >
+                        <ArrowUpDown size={12} />
+                        <span>Sort: {sortConfig.key === 'name' ? 'Name' : 'Recent'}</span>
+                    </button>
                 </div>
 
-                {/* Actions & Student Count on Right */}
-                <div className="flex items-center gap-3 shrink-0">
+                <div className="flex items-center justify-between md:justify-end gap-2 shrink-0">
                     {onExportExcel && (
                         <button
                             type="button"
                             onClick={onExportExcel}
                             disabled={isExporting || respondents.length === 0}
                             title="Export Student Responses as Excel Spreadsheet"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 shadow-2xs hover:border-purple-300 hover:text-purple-700 disabled:opacity-50 transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg md:rounded-full border border-slate-200 bg-white text-[11px] md:text-xs font-bold text-slate-700 shadow-2xs hover:border-emerald-300 hover:text-emerald-700 disabled:opacity-50 transition-colors cursor-pointer"
                         >
                             <FileSpreadsheet size={13} className="text-emerald-600" />
                             <span>Export Responses</span>
                         </button>
                     )}
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-slate-600">
-                        <Users size={14} className="text-purple-600" />
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100/90 border border-slate-200/80 px-3 py-1 text-[11px] md:text-xs font-bold text-[#0c2348] tabular-nums">
+                        <Users size={13} className="text-blue-600 shrink-0" />
                         <span>
-                            {filtered.length === respondents.length ? `${filtered.length} students` : `${filtered.length} of ${respondents.length} students`}
+                            {filtered.length === respondents.length
+                                ? `${filtered.length} students`
+                                : `${filtered.length} of ${respondents.length} students`}
                         </span>
-                    </div>
+                    </span>
                 </div>
             </div>
 
-            {/* Mobile Respondent Cards (< md) */}
-            <div ref={mobileListRef} className="flex md:hidden flex-col flex-1 min-h-0 space-y-1.5">
-                <div className="flex-1 overflow-y-auto custom-scrollbar space-y-1.5 pr-0.5">
-                    {visible.map((sub: any) => {
-                        const courseAbbr = sub.students?.course
-                            ? abbreviateCourseName(sub.students.course)
-                            : 'N/A';
-                        const submittedDate = sub.submitted_at ? new Date(sub.submitted_at) : null;
-                        return (
-                            <div
-                                key={sub.id}
-                                onClick={() => onViewStudent(sub)}
-                                className="bg-white rounded-xl border border-slate-200/90 shadow-2xs px-2.5 py-1.5 cursor-pointer active:scale-[0.99] transition-all"
-                            >
-                                {/* Top Row: Name + ID on Left, View Answers Pill on Right */}
-                                <div className="flex items-start justify-between gap-2">
-                                    <div className="min-w-0">
-                                        <p className="font-bold text-[10.5px] text-slate-900 leading-tight break-words">
-                                            {sub.students?.last_name}, {sub.students?.first_name}
-                                        </p>
-                                        <p className="font-mono text-[8.5px] text-slate-400 font-medium mt-0.5">
-                                            {sub.students?.student_id || 'ID Unknown'}
-                                        </p>
-                                    </div>
-                                    <button
-                                        type="button"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            onViewStudent(sub);
-                                        }}
-                                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold text-[8.5px] shrink-0 transition-colors cursor-pointer"
-                                    >
-                                        <span>View answers</span>
-                                        <span aria-hidden="true">&rarr;</span>
-                                    </button>
-                                </div>
-
-                                {/* Bottom Row: Abbreviated Course + Year Level on Left, Submission Date & Time on Right */}
-                                <div className="flex items-center justify-between gap-2 border-t border-slate-100/80 mt-1 pt-1">
-                                    <div className="flex items-center gap-1 min-w-0">
-                                        <span
-                                            className="px-1 py-0.25 rounded bg-purple-50 border border-purple-100/80 text-purple-700 font-extrabold text-[8.5px] tracking-tight shrink-0"
-                                            title={sub.students?.course || undefined}
-                                        >
-                                            {courseAbbr}
+            <CareUnifiedList
+                containerRef={tableRef}
+                ariaLabel="Assessment respondents list"
+                onFitPageSize={onFitRespondentsPageSize}
+                columns={[
+                    {
+                        key: 'student',
+                        label: 'Student',
+                        onSort: () => onSort('name'),
+                        sortActive: sortConfig.key === 'name'
+                    },
+                    { key: 'student_id', label: 'Student ID' },
+                    { key: 'department', label: 'Department' },
+                    {
+                        key: 'program',
+                        label: 'Program',
+                        onSort: () => onSort('course'),
+                        sortActive: sortConfig.key === 'course'
+                    },
+                    { key: 'year', label: 'Year' },
+                    {
+                        key: 'submitted',
+                        label: 'Submitted',
+                        onSort: () => onSort('date'),
+                        sortActive: sortConfig.key === 'date'
+                    },
+                    { key: 'status', label: 'Status', align: 'right' }
+                ]}
+                isEmpty={filtered.length === 0}
+                emptyIcon={<Users size={22} />}
+                emptyTitle="No responses found matching your search or filters."
+                pagination={{
+                    page: currentPage,
+                    pageSize: respondentsPageSize,
+                    total: filtered.length,
+                    itemLabel: 'students',
+                    onPageChange: (next) => {
+                        setPage(next);
+                        tableRef.current?.scrollIntoView({ block: 'start' });
+                    }
+                }}
+            >
+                {visible.map((sub: any) => {
+                    const displayName = `${sub.students?.last_name || ''}, ${sub.students?.first_name || ''}`.replace(/^,\s*|,\s*$/g, '') || 'Student';
+                    const initialsName = `${sub.students?.first_name || ''} ${sub.students?.last_name || ''}`.trim();
+                    return (
+                        <CareUnifiedListRow
+                            key={sub.id}
+                            leading={getCareInitials(initialsName)}
+                            cells={[
+                                { content: displayName },
+                                { content: sub.students?.student_id || 'ID Unknown', mono: true, mobileLabel: 'ID', className: 'whitespace-nowrap' },
+                                {
+                                    content: formatShortCollegeDept(sub.students?.department),
+                                    title: sub.students?.department || undefined,
+                                    mobileLabel: 'Dept',
+                                    className: 'whitespace-nowrap'
+                                },
+                                {
+                                    content: formatShortProgram(sub.students?.course),
+                                    title: sub.students?.course || undefined,
+                                    mobileLabel: 'Program',
+                                    className: 'whitespace-nowrap'
+                                },
+                                {
+                                    content: sub.students?.year_level || '—',
+                                    mobileLabel: 'Year',
+                                    className: 'whitespace-nowrap'
+                                },
+                                {
+                                    content: sub.submitted_at ? new Date(sub.submitted_at).toLocaleDateString() : '—',
+                                    mobileLabel: 'Submitted',
+                                    className: 'whitespace-nowrap tabular-nums'
+                                },
+                                {
+                                    content: (
+                                        <span className="inline-flex items-center rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                                            Submitted
                                         </span>
-                                        <span className="text-[8.5px] font-bold text-slate-500 uppercase tracking-wide truncate">
-                                            {sub.students?.year_level || 'YEAR NOT SET'}
-                                        </span>
-                                    </div>
-                                    <div className="text-right shrink-0">
-                                        <p className="text-[9px] font-bold text-slate-700 leading-tight tabular-nums">
-                                            {submittedDate ? submittedDate.toLocaleDateString() : '—'}
-                                        </p>
-                                        <p className="text-[8px] font-medium text-slate-400 leading-tight mt-0.5 tabular-nums">
-                                            {submittedDate ? submittedDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                        );
-                    })}
-                    {filtered.length === 0 && (
-                        <div className="bg-white rounded-xl border border-slate-200 px-4 py-8 text-center text-[10.5px] text-slate-400 font-medium">
-                            No responses found matching your search or filters.
-                        </div>
-                    )}
-                </div>
-
-                {filtered.length > 0 && (
-                    <div className="flex items-center justify-between gap-2 border border-slate-200/90 bg-white/95 backdrop-blur-md px-2.5 py-1.5 rounded-xl shrink-0 shadow-2xs pr-14">
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setPage((p: number) => Math.max(1, p - 1));
-                                mobileListRef.current?.scrollIntoView({ block: 'start' });
-                            }}
-                            disabled={currentPage <= 1}
-                            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-2xs transition hover:border-purple-200 hover:text-purple-700 disabled:cursor-not-allowed disabled:opacity-30 cursor-pointer"
-                            aria-label="Previous page"
-                        >
-                            <ChevronLeft size={13} />
-                        </button>
-
-                        <div className="min-w-0 text-center">
-                            <p className="text-[10px] font-extrabold text-slate-900 leading-tight">
-                                Page {currentPage} of {totalPages}
-                            </p>
-                            <p className="text-[8.5px] font-medium text-slate-400 tabular-nums">
-                                {pageStart + 1}–{Math.min(pageStart + RESPONDENTS_PER_PAGE, filtered.length)} of {filtered.length.toLocaleString()} students
-                            </p>
-                        </div>
-
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setPage((p: number) => Math.min(totalPages, p + 1));
-                                mobileListRef.current?.scrollIntoView({ block: 'start' });
-                            }}
-                            disabled={currentPage >= totalPages}
-                            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-2xs transition hover:border-purple-200 hover:text-purple-700 disabled:cursor-not-allowed disabled:opacity-30 cursor-pointer"
-                            aria-label="Next page"
-                        >
-                            <ChevronRight size={13} />
-                        </button>
-                    </div>
-                )}
-            </div>
-
-            {/* Desktop Table in White Bordered Card with Sticky Header (md and up) */}
-            <div ref={tableRef} className="hidden md:flex bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex-1 flex-col min-h-0">
-                <div className="flex-1 overflow-y-auto custom-scrollbar min-h-0">
-                    <table className="w-full text-left text-xs border-collapse">
-                        <thead className="bg-slate-50 border-b border-slate-200 sticky top-0 z-10">
-                            <tr>
-                                <th scope="col" aria-sort={sortConfig.key === 'name' ? (sortConfig.direction === 'asc' ? 'ascending' : 'descending') : 'none'} className="p-0">
-                                    <button type="button" className={sortHeaderClass} onClick={() => onSort('name')}>
-                                        <span>Student Name</span>
-                                        <ArrowUpDown size={11} className={`ml-1 ${sortConfig.key === 'name' ? 'text-purple-600 font-bold' : 'text-slate-400'}`} />
-                                    </button>
-                                </th>
-                                <th scope="col" className="px-6 py-3.5 font-bold text-[11px] text-slate-500 uppercase tracking-wider">
-                                    Course &amp; Year
-                                </th>
-                                <th scope="col" aria-sort={sortConfig.key === 'date' ? (sortConfig.direction === 'asc' ? 'ascending' : 'descending') : 'none'} className="p-0">
-                                    <button type="button" className={sortHeaderClass} onClick={() => onSort('date')}>
-                                        <span>Date Submitted</span>
-                                        <ArrowUpDown size={11} className={`ml-1 ${sortConfig.key === 'date' ? 'text-purple-600 font-bold' : 'text-slate-400'}`} />
-                                    </button>
-                                </th>
-                                <th scope="col" className="px-6 py-3.5 text-right font-bold text-[11px] text-slate-500 uppercase tracking-wider">
-                                    Action
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100">
-                            {visible.map((sub: any) => (
-                                <tr
-                                    key={sub.id}
-                                    onClick={() => onViewStudent(sub)}
-                                    className="cursor-pointer group transition-colors hover:bg-purple-50/40"
-                                >
-                                    <td className="px-6 py-4">
-                                        <div className="font-bold text-slate-900 group-hover:text-purple-700 transition-colors">
-                                            {sub.students?.last_name}, {sub.students?.first_name}
-                                        </div>
-                                        <div className="font-mono text-[11px] text-slate-400 mt-0.5 font-medium">
-                                            {sub.students?.student_id || 'ID Unknown'}
-                                        </div>
-                                        <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                                            <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-semibold text-slate-600">
-                                                {sub.students?.sex || 'Sex —'}
-                                            </span>
-                                            {sub.students?.gender_identity && (
-                                                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-purple-50 text-[10px] font-semibold text-purple-700 border border-purple-100/60">
-                                                    {sub.students?.gender_identity}
-                                                </span>
-                                            )}
-                                        </div>
-                                    </td>
-                                    <td className="max-w-[20rem] px-6 py-4">
-                                        <div className="font-medium text-slate-800 truncate" title={sub.students?.course || undefined}>
-                                            {sub.students?.course || 'Unknown Course'}
-                                        </div>
-                                        <div className="text-[10.5px] font-bold text-purple-700 mt-0.5 uppercase tracking-wider">
-                                            {sub.students?.year_level || 'YEAR NOT SET'}
-                                        </div>
-                                    </td>
-                                    <td className="whitespace-nowrap px-6 py-4">
-                                        <div className="font-semibold text-slate-800">{new Date(sub.submitted_at).toLocaleDateString()}</div>
-                                        <div className="text-[11px] text-slate-400 mt-0.5 font-medium">
-                                            {new Date(sub.submitted_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                                        </div>
-                                    </td>
-                                    <td className="px-6 py-4 text-right">
-                                        <span className="inline-flex items-center gap-1 text-purple-600 font-bold text-xs group-hover:underline">
-                                            View answers <span aria-hidden="true">&rarr;</span>
-                                        </span>
-                                    </td>
-                                </tr>
-                            ))}
-                            {filtered.length === 0 && (
-                                <tr>
-                                    <td colSpan={4} className="px-6 py-16 text-center text-slate-400 font-medium">
-                                        No responses found matching your search or filters.
-                                    </td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </table>
-                </div>
-
-                {filtered.length > 0 && (
-                    <div className="border-t border-slate-100 p-2 shrink-0 bg-white">
-                        <PaginationControls
-                            page={currentPage}
-                            pageSize={RESPONDENTS_PER_PAGE}
-                            total={filtered.length}
-                            onPageChange={next => {
-                                setPage(next);
-                                tableRef.current?.scrollIntoView({ block: 'start' });
-                            }}
+                                    ),
+                                    isStatus: true,
+                                    align: 'right'
+                                }
+                            ]}
+                            onClick={() => onViewStudent(sub)}
                         />
-                    </div>
-                )}
-            </div>
+                    );
+                })}
+            </CareUnifiedList>
         </div>
     );
 };
@@ -602,16 +460,15 @@ const OverviewTab = ({
     return (
         <div className="flex flex-col lg:grid lg:grid-cols-2 gap-2.5 md:gap-5 flex-1 min-h-0">
             {/* Card 1: Respondents by Year Level */}
-            <div className={`bg-white rounded-2xl transition-all duration-200 overflow-hidden ${
-                isYearLevelOpen
-                    ? 'border-2 border-purple-300/90 shadow-sm md:border md:border-slate-200 md:shadow-xs p-3 md:p-6 flex flex-col justify-between'
+            <div className={`bg-white rounded-2xl transition-all duration-200 overflow-hidden ${isYearLevelOpen
+                    ? 'border border-slate-300 shadow-sm md:border md:border-slate-200 md:shadow-xs p-3 md:p-6 flex flex-col justify-between'
                     : 'border border-slate-200/90 shadow-2xs md:border md:border-slate-200 md:shadow-xs md:p-6 md:flex md:flex-col md:justify-between'
-            }`}>
+                }`}>
                 {/* Mobile Minimized Bar (< md) when Top Questions is active */}
                 {!isYearLevelOpen && (
                     <div
                         onClick={() => setActiveMobileCard('year_level')}
-                        className="md:hidden p-2.5 flex items-center justify-between cursor-pointer active:scale-[0.99] transition-all bg-slate-50/50 hover:bg-purple-50/30"
+                        className="md:hidden p-2.5 flex items-center justify-between cursor-pointer active:scale-[0.99] transition-all bg-slate-50/50 hover:bg-slate-100/70"
                     >
                         <div className="flex items-center gap-2 min-w-0">
                             <span className="w-2 h-2 rounded-full bg-slate-300 shrink-0" />
@@ -622,7 +479,7 @@ const OverviewTab = ({
                                 ({submissions.length})
                             </span>
                         </div>
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-lg border border-purple-100 shrink-0">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-700 bg-white px-2 py-0.5 rounded-lg border border-slate-200 shrink-0">
                             <span>Highlight</span>
                             <ChevronDown size={11} />
                         </span>
@@ -636,17 +493,17 @@ const OverviewTab = ({
                         className="flex items-center justify-between mb-2 md:mb-4 cursor-pointer md:cursor-default"
                     >
                         <div className="flex items-center gap-1.5">
-                            <span className="w-2 h-2 rounded-full bg-purple-600 md:hidden shrink-0" />
+                            <span className="w-2 h-2 rounded-full bg-[#0c2348] md:hidden shrink-0" />
                             <h3 className="font-extrabold md:font-bold text-xs md:text-base text-slate-900 tracking-tight">
                                 Respondents by Year Level
                             </h3>
                         </div>
                         {/* Mobile active indicator button */}
                         <div className="flex items-center gap-1 md:hidden">
-                            <span className="text-[9px] font-extrabold text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded-md border border-purple-100">
+                            <span className="text-[9px] font-extrabold text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded-md border border-slate-200">
                                 Active
                             </span>
-                            <ChevronUp size={12} className="text-purple-600" />
+                            <ChevronUp size={12} className="text-slate-600" />
                         </div>
                     </div>
 
@@ -680,16 +537,15 @@ const OverviewTab = ({
             </div>
 
             {/* Card 2: Top Questions with Score Filter */}
-            <div className={`bg-white rounded-2xl transition-all duration-200 overflow-hidden ${
-                isTopQuestionsOpen
-                    ? 'border-2 border-purple-300/90 shadow-sm md:border md:border-slate-200 md:shadow-xs p-3 md:p-6 flex flex-col max-h-[300px] md:max-h-none'
+            <div className={`bg-white rounded-2xl transition-all duration-200 overflow-hidden ${isTopQuestionsOpen
+                    ? 'border border-slate-300 shadow-sm md:border md:border-slate-200 md:shadow-xs p-3 md:p-6 flex flex-col max-h-[300px] md:max-h-none'
                     : 'border border-slate-200/90 shadow-2xs md:border md:border-slate-200 md:shadow-xs md:p-6 md:flex md:flex-col md:max-h-none'
-            }`}>
+                }`}>
                 {/* Mobile Minimized Bar (< md) when Year Level is active (default) */}
                 {!isTopQuestionsOpen && (
                     <div
                         onClick={() => setActiveMobileCard('top_questions')}
-                        className="md:hidden p-2.5 flex items-center justify-between cursor-pointer active:scale-[0.99] transition-all bg-slate-50/50 hover:bg-purple-50/30"
+                        className="md:hidden p-2.5 flex items-center justify-between cursor-pointer active:scale-[0.99] transition-all bg-slate-50/50 hover:bg-slate-100/70"
                     >
                         <div className="flex items-center gap-2 min-w-0">
                             <span className="w-2 h-2 rounded-full bg-slate-300 shrink-0" />
@@ -697,7 +553,7 @@ const OverviewTab = ({
                                 Top Questions with Score "{topQuestionScoreFilter}"
                             </h3>
                         </div>
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-lg border border-purple-100 shrink-0">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-700 bg-white px-2 py-0.5 rounded-lg border border-slate-200 shrink-0">
                             <span>Highlight</span>
                             <ChevronDown size={11} />
                         </span>
@@ -711,7 +567,7 @@ const OverviewTab = ({
                             onClick={() => setActiveMobileCard('year_level')}
                             className="flex items-center gap-1.5 cursor-pointer md:cursor-default min-w-0"
                         >
-                            <span className="w-2 h-2 rounded-full bg-purple-600 md:hidden shrink-0" />
+                            <span className="w-2 h-2 rounded-full bg-[#0c2348] md:hidden shrink-0" />
                             <h3 className="font-extrabold md:font-bold text-xs md:text-base text-slate-900 tracking-tight truncate">
                                 Top Questions ({topQuestionScoreFilter}★)
                             </h3>
@@ -991,26 +847,26 @@ const QuestionsTab = ({
                     <div className="space-y-1.5">
                         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Sex Assigned at Birth</p>
                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                            <div className="bg-rose-50/60 border border-rose-100/80 rounded-xl p-2.5 flex items-center justify-between">
+                            <div className="bg-slate-50/80 border border-slate-200/80 rounded-xl p-2.5 flex items-center justify-between">
                                 <div>
                                     <p className="text-[11px] font-semibold text-slate-600">Female</p>
-                                    <p className="text-sm font-black text-rose-700 tabular-nums leading-tight mt-0.5">
+                                    <p className="text-sm font-black text-slate-900 tabular-nums leading-tight mt-0.5">
                                         {demographics.sexCounts.female.toLocaleString()}
                                     </p>
                                 </div>
-                                <span className="text-[10px] font-bold text-rose-600/80 bg-white/80 px-1.5 py-0.5 rounded-md border border-rose-100">
+                                <span className="text-[10px] font-bold text-slate-600 bg-white px-1.5 py-0.5 rounded-md border border-slate-200">
                                     {demographics.total > 0 ? ((demographics.sexCounts.female / demographics.total) * 100).toFixed(1) : 0}%
                                 </span>
                             </div>
 
-                            <div className="bg-sky-50/60 border border-sky-100/80 rounded-xl p-2.5 flex items-center justify-between">
+                            <div className="bg-slate-50/80 border border-slate-200/80 rounded-xl p-2.5 flex items-center justify-between">
                                 <div>
                                     <p className="text-[11px] font-semibold text-slate-600">Male</p>
-                                    <p className="text-sm font-black text-sky-700 tabular-nums leading-tight mt-0.5">
+                                    <p className="text-sm font-black text-slate-900 tabular-nums leading-tight mt-0.5">
                                         {demographics.sexCounts.male.toLocaleString()}
                                     </p>
                                 </div>
-                                <span className="text-[10px] font-bold text-sky-600/80 bg-white/80 px-1.5 py-0.5 rounded-md border border-sky-100">
+                                <span className="text-[10px] font-bold text-slate-600 bg-white px-1.5 py-0.5 rounded-md border border-slate-200">
                                     {demographics.total > 0 ? ((demographics.sexCounts.male / demographics.total) * 100).toFixed(1) : 0}%
                                 </span>
                             </div>
@@ -1035,38 +891,38 @@ const QuestionsTab = ({
                     <div className="space-y-1.5">
                         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Gender Identity</p>
                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                            <div className="bg-purple-50/60 border border-purple-100/80 rounded-xl p-2.5 flex items-center justify-between">
+                            <div className="bg-slate-50/80 border border-slate-200/80 rounded-xl p-2.5 flex items-center justify-between">
                                 <div className="min-w-0">
                                     <p className="text-[11px] font-semibold text-slate-600 truncate" title="CIS Gender">CIS Gender</p>
-                                    <p className="text-sm font-black text-purple-700 tabular-nums leading-tight mt-0.5">
+                                    <p className="text-sm font-black text-slate-900 tabular-nums leading-tight mt-0.5">
                                         {demographics.genderCounts.cisgender.toLocaleString()}
                                     </p>
                                 </div>
-                                <span className="text-[10px] font-bold text-purple-600/80 bg-white/80 px-1.5 py-0.5 rounded-md border border-purple-100 shrink-0 ml-1">
+                                <span className="text-[10px] font-bold text-slate-600 bg-white px-1.5 py-0.5 rounded-md border border-slate-200 shrink-0 ml-1">
                                     {demographics.total > 0 ? ((demographics.genderCounts.cisgender / demographics.total) * 100).toFixed(1) : 0}%
                                 </span>
                             </div>
 
-                            <div className="bg-indigo-50/60 border border-indigo-100/80 rounded-xl p-2.5 flex items-center justify-between">
+                            <div className="bg-slate-50/80 border border-slate-200/80 rounded-xl p-2.5 flex items-center justify-between">
                                 <div className="min-w-0">
                                     <p className="text-[11px] font-semibold text-slate-600 truncate" title="Transgender">Transgender</p>
-                                    <p className="text-sm font-black text-indigo-700 tabular-nums leading-tight mt-0.5">
+                                    <p className="text-sm font-black text-slate-900 tabular-nums leading-tight mt-0.5">
                                         {demographics.genderCounts.transgender.toLocaleString()}
                                     </p>
                                 </div>
-                                <span className="text-[10px] font-bold text-indigo-600/80 bg-white/80 px-1.5 py-0.5 rounded-md border border-indigo-100 shrink-0 ml-1">
+                                <span className="text-[10px] font-bold text-slate-600 bg-white px-1.5 py-0.5 rounded-md border border-slate-200 shrink-0 ml-1">
                                     {demographics.total > 0 ? ((demographics.genderCounts.transgender / demographics.total) * 100).toFixed(1) : 0}%
                                 </span>
                             </div>
 
-                            <div className="bg-amber-50/60 border border-amber-100/80 rounded-xl p-2.5 flex items-center justify-between">
+                            <div className="bg-slate-50/80 border border-slate-200/80 rounded-xl p-2.5 flex items-center justify-between">
                                 <div className="min-w-0">
                                     <p className="text-[11px] font-semibold text-slate-600 truncate" title="Non-binary gender">Non-binary</p>
-                                    <p className="text-sm font-black text-amber-700 tabular-nums leading-tight mt-0.5">
+                                    <p className="text-sm font-black text-slate-900 tabular-nums leading-tight mt-0.5">
                                         {demographics.genderCounts.nonBinary.toLocaleString()}
                                     </p>
                                 </div>
-                                <span className="text-[10px] font-bold text-amber-600/80 bg-white/80 px-1.5 py-0.5 rounded-md border border-amber-100 shrink-0 ml-1">
+                                <span className="text-[10px] font-bold text-slate-600 bg-white px-1.5 py-0.5 rounded-md border border-slate-200 shrink-0 ml-1">
                                     {demographics.total > 0 ? ((demographics.genderCounts.nonBinary / demographics.total) * 100).toFixed(1) : 0}%
                                 </span>
                             </div>
@@ -1104,7 +960,7 @@ const QuestionsTab = ({
             </div>
 
             {/* Questions in a Bordered White Card, Internally Scrollable */}
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex-1 flex flex-col min-h-0">
+            <div className="bg-white rounded-xl md:rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden flex-1 flex flex-col min-h-0">
                 <div className="flex-1 overflow-y-auto custom-scrollbar min-h-0 divide-y divide-slate-100">
                     {questionStats.length === 0 ? (
                         <p className="py-16 text-center text-xs text-slate-400 font-medium">No questions available for this form.</p>
@@ -1137,87 +993,87 @@ const AnalyticsStatsBar = ({
             {/* Mobile Summary Layout (< md) — Only rendered when expanded, since the minimized trigger is moved inside the 3 tabs container */}
             {isMobileStatsExpanded && (
                 <div className="flex md:hidden flex-col gap-2.5 bg-white rounded-xl border border-slate-200 shadow-xs p-2.5 shrink-0 animate-fade-in">
-                        <div className="flex items-center justify-between pb-1 border-b border-slate-100">
-                            <span className="text-[9.5px] font-extrabold text-slate-400 uppercase tracking-wider">Analytics Filters &amp; Stats</span>
-                            <button
-                                type="button"
-                                onClick={() => setIsMobileStatsExpanded(false)}
-                                aria-label="Hide stats and filters"
-                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-600 text-[9.5px] font-bold transition-colors cursor-pointer"
+                    <div className="flex items-center justify-between pb-1 border-b border-slate-100">
+                        <span className="text-[9.5px] font-extrabold text-slate-400 uppercase tracking-wider">Analytics Filters &amp; Stats</span>
+                        <button
+                            type="button"
+                            onClick={() => setIsMobileStatsExpanded(false)}
+                            aria-label="Hide stats and filters"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-600 text-[9.5px] font-bold transition-colors cursor-pointer"
+                        >
+                            <span>Hide</span>
+                            <ChevronUp size={11} />
+                        </button>
+                    </div>
+
+                    {/* COMPARE TO Full-Width */}
+                    <div className="flex flex-col gap-0.5 w-full">
+                        <label htmlFor="care-analytics-compare-mobile" className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">
+                            COMPARE TO
+                        </label>
+                        <div className="relative">
+                            <select
+                                id="care-analytics-compare-mobile"
+                                value={compareFormId ?? ''}
+                                onChange={e => setCompareFormId(e.target.value ? Number(e.target.value) : null)}
+                                disabled={compareOptions.length === 0}
+                                className="appearance-none pl-2.5 pr-7 py-1.5 rounded-lg text-[10.5px] font-semibold border border-slate-200 bg-white text-slate-700 shadow-2xs focus:ring-2 focus:ring-purple-400 focus:border-purple-400 w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
                             >
-                                <span>Hide</span>
-                                <ChevronUp size={11} />
-                            </button>
+                                <option value="">{compareOptions.length === 0 ? 'No other runs yet' : 'No comparison'}</option>
+                                {compareOptions.map((f: any) => (
+                                    <option key={f.id} value={f.id}>{f.title}</option>
+                                ))}
+                            </select>
+                            <ChevronDown size={11} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                         </div>
+                    </div>
 
-                        {/* COMPARE TO Full-Width */}
-                        <div className="flex flex-col gap-0.5 w-full">
-                            <label htmlFor="care-analytics-compare-mobile" className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">
-                                COMPARE TO
-                            </label>
-                            <div className="relative">
-                                <select
-                                    id="care-analytics-compare-mobile"
-                                    value={compareFormId ?? ''}
-                                    onChange={e => setCompareFormId(e.target.value ? Number(e.target.value) : null)}
-                                    disabled={compareOptions.length === 0}
-                                    className="appearance-none pl-2.5 pr-7 py-1.5 rounded-lg text-[10.5px] font-semibold border border-slate-200 bg-white text-slate-700 shadow-2xs focus:ring-2 focus:ring-purple-400 focus:border-purple-400 w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
-                                >
-                                    <option value="">{compareOptions.length === 0 ? 'No other runs yet' : 'No comparison'}</option>
-                                    {compareOptions.map((f: any) => (
-                                        <option key={f.id} value={f.id}>{f.title}</option>
-                                    ))}
-                                </select>
-                                <ChevronDown size={11} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                    {/* 2-Column Counters: Total Respondents & Avg. Completion */}
+                    <div className="grid grid-cols-2 gap-2">
+                        <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-2 flex items-center gap-2 min-w-0">
+                            <div className="w-7 h-7 rounded-lg bg-white border border-slate-200/80 flex items-center justify-center text-[#0c2348] shrink-0">
+                                <Users size={14} />
+                            </div>
+                            <div className="min-w-0">
+                                <p className="text-[8.5px] font-bold text-slate-400 uppercase tracking-wider leading-tight truncate">TOTAL RESPONDENTS</p>
+                                <p className="text-base font-black text-slate-900 leading-tight mt-0.5 tabular-nums">{stats.total}</p>
                             </div>
                         </div>
 
-                        {/* 2-Column Counters: Total Respondents & Avg. Completion */}
-                        <div className="grid grid-cols-2 gap-2">
-                            <div className="bg-sky-50/70 border border-sky-100/80 rounded-xl p-2 flex items-center gap-2 min-w-0">
-                                <div className="w-7 h-7 rounded-lg bg-sky-100/80 flex items-center justify-center text-blue-600 shrink-0">
-                                    <Users size={14} />
-                                </div>
-                                <div className="min-w-0">
-                                    <p className="text-[8.5px] font-bold text-slate-400 uppercase tracking-wider leading-tight truncate">TOTAL RESPONDENTS</p>
-                                    <p className="text-base font-black text-blue-600 leading-tight mt-0.5 tabular-nums">{stats.total}</p>
-                                </div>
+                        <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-2 flex items-center gap-2 min-w-0">
+                            <div className="w-7 h-7 rounded-lg bg-white border border-slate-200/80 flex items-center justify-center text-[#0c2348] shrink-0">
+                                <Clock size={14} />
                             </div>
-
-                            <div className="bg-purple-50/60 border border-purple-100/80 rounded-xl p-2 flex items-center gap-2 min-w-0">
-                                <div className="w-7 h-7 rounded-lg bg-purple-100/80 flex items-center justify-center text-purple-600 shrink-0">
-                                    <Clock size={14} />
-                                </div>
-                                <div className="min-w-0">
-                                    <p className="text-[8.5px] font-bold text-slate-400 uppercase tracking-wider leading-tight truncate">AVG. COMPLETION</p>
-                                    <p className="text-sm font-black text-slate-400 leading-tight mt-0.5">--</p>
-                                    <p className="text-[8.5px] text-slate-400 font-medium leading-none mt-0.5">Not tracked</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* COLLEGE FILTER Full-Width */}
-                        <div className="flex flex-col gap-0.5 w-full">
-                            <label htmlFor="care-analytics-department-mobile" className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">
-                                COLLEGE FILTER
-                            </label>
-                            <div className="relative">
-                                <select
-                                    id="care-analytics-department-mobile"
-                                    value={departmentFilter}
-                                    onChange={e => setDepartmentFilter(e.target.value)}
-                                    className="appearance-none pl-2.5 pr-7 py-1.5 border border-slate-200 rounded-lg text-[10.5px] font-semibold text-slate-700 bg-white shadow-2xs focus:ring-2 focus:ring-purple-400 focus:border-purple-400 w-full cursor-pointer"
-                                >
-                                    <option value="All">All Colleges</option>
-                                    {allDepartments.map((d: any) => (
-                                        <option key={d.name} value={d.name}>{d.name}</option>
-                                    ))}
-                                </select>
-                                <ChevronDown size={11} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                            <div className="min-w-0">
+                                <p className="text-[8.5px] font-bold text-slate-400 uppercase tracking-wider leading-tight truncate">AVG. COMPLETION</p>
+                                <p className="text-sm font-black text-slate-400 leading-tight mt-0.5">--</p>
+                                <p className="text-[8.5px] text-slate-400 font-medium leading-none mt-0.5">Not tracked</p>
                             </div>
                         </div>
                     </div>
-                )}
+
+                    {/* COLLEGE FILTER Full-Width */}
+                    <div className="flex flex-col gap-0.5 w-full">
+                        <label htmlFor="care-analytics-department-mobile" className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">
+                            COLLEGE FILTER
+                        </label>
+                        <div className="relative">
+                            <select
+                                id="care-analytics-department-mobile"
+                                value={departmentFilter}
+                                onChange={e => setDepartmentFilter(e.target.value)}
+                                className="appearance-none pl-2.5 pr-7 py-1.5 border border-slate-200 rounded-lg text-[10.5px] font-semibold text-slate-700 bg-white shadow-2xs focus:ring-2 focus:ring-purple-400 focus:border-purple-400 w-full cursor-pointer"
+                            >
+                                <option value="All">All Colleges</option>
+                                {allDepartments.map((d: any) => (
+                                    <option key={d.name} value={d.name}>{d.name}</option>
+                                ))}
+                            </select>
+                            <ChevronDown size={11} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {/* Desktop Summary Layout (md and up) */}
             <div className="hidden md:flex bg-white rounded-2xl border border-slate-200 shadow-xs p-3.5 sm:p-4 flex-wrap items-center justify-between gap-4 shrink-0">
@@ -1559,7 +1415,7 @@ const ExportFilterModal = ({
     );
 
     return createPortal(modalContent, document.body);
-        };
+};
 
 /** Main Page Header styled like Student Population banner */
 const AnalyticsHeader = ({
@@ -1581,7 +1437,7 @@ const AnalyticsHeader = ({
     }, []);
 
     return (
-        <div className="bg-gradient-to-r from-[#0a192f] via-[#112a5c] to-[#0a192f] rounded-xl md:rounded-3xl p-2 sm:p-5 md:p-6 text-white shadow-md border border-purple-900/40 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-1.5 sm:gap-3.5 md:gap-4 shrink-0">
+        <div className="bg-gradient-to-r from-[#0a192f] via-[#112a5c] to-[#0a192f] rounded-xl md:rounded-3xl p-2 sm:p-5 md:p-6 text-white shadow-md border border-white/10 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-1.5 sm:gap-3.5 md:gap-4 shrink-0">
             {/* Title & Subtitle + Mobile Hide Button */}
             <div className="flex items-start justify-between gap-2">
                 <div>
@@ -1685,7 +1541,7 @@ const AnalyticsHeader = ({
                                 aria-label="Analytics form"
                                 value={selectedFormId || ''}
                                 onChange={e => onFormSelect(Number(e.target.value))}
-                                className="appearance-none pl-3 pr-7 py-1.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] border border-purple-400/80 text-white text-[10.5px] font-bold shadow-sm transition-all duration-200 hover:shadow-md hover:shadow-purple-500/20 cursor-pointer w-full truncate uppercase text-center"
+                                className="appearance-none pl-3 pr-7 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[10.5px] font-bold shadow-sm transition-all duration-200 cursor-pointer w-full truncate uppercase text-center"
                             >
                                 {forms.map((f: any) => (
                                     <option key={f.id} value={f.id} className="bg-slate-900 text-white">{f.title}</option>
@@ -1758,7 +1614,7 @@ const AnalyticsHeader = ({
                         aria-label="Analytics form"
                         value={selectedFormId || ''}
                         onChange={e => onFormSelect(Number(e.target.value))}
-                        className="appearance-none pl-4 pr-9 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] border border-purple-400/80 text-white text-xs font-bold shadow-sm transition-all duration-200 hover:shadow-md hover:shadow-purple-500/20 cursor-pointer w-full truncate uppercase"
+                        className="appearance-none pl-4 pr-9 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold shadow-sm transition-all duration-200 cursor-pointer w-full truncate uppercase"
                     >
                         {forms.map((f: any) => (
                             <option key={f.id} value={f.id} className="bg-slate-900 text-white">{f.title}</option>
@@ -2320,7 +2176,7 @@ const CareStaffAnalyticsPage = ({ functions }: CareStaffAnalyticsPageProps) => {
     };
 
     return (
-        <div className="relative flex-1 flex flex-col min-h-0 md:h-full overflow-x-hidden md:overflow-hidden gap-2 md:gap-3.5 pb-2 md:pb-0">
+        <div className="relative flex-1 flex flex-col min-h-0 md:h-full overflow-x-hidden md:overflow-hidden gap-2.5 md:gap-4 pb-2 md:pb-0">
             {/* 1. Header Row */}
             <AnalyticsHeader
                 forms={forms}
@@ -2349,7 +2205,7 @@ const CareStaffAnalyticsPage = ({ functions }: CareStaffAnalyticsPageProps) => {
 
             {/* 3. Navigation Tabs */}
             {/* Mobile Highlighted Segmented Tabs (< md) with Stats Pill on the right side */}
-            <div className="flex items-center gap-1 p-0.5 bg-purple-50/80 border border-purple-200/80 rounded-xl shadow-xs md:hidden shrink-0">
+            <div className="flex items-center gap-1 p-0.5 bg-slate-100/90 border border-slate-200 rounded-xl shadow-xs md:hidden shrink-0">
                 {/* Left Side: 3 Navigation Tabs with shortened words */}
                 <div className="grid grid-cols-3 gap-0.5 flex-1 min-w-0">
                     {ANALYTICS_TABS.map(({ name, mobileLabel, icon: Icon }) => {
@@ -2448,13 +2304,7 @@ const CareStaffAnalyticsPage = ({ functions }: CareStaffAnalyticsPageProps) => {
 
                     {/* RESPONDENTS TAB */}
                     {currentTab === 'Respondents' && (
-                        viewingStudent ? (
-                            <RespondentDetail
-                                student={viewingStudent}
-                                questions={questions}
-                                onBack={() => setViewingStudent(null)}
-                            />
-                        ) : (
+                        <>
                             <RespondentsTab
                                 courseFilter={courseFilter}
                                 setCourseFilter={setCourseFilter}
@@ -2470,7 +2320,12 @@ const CareStaffAnalyticsPage = ({ functions }: CareStaffAnalyticsPageProps) => {
                                 onExportExcel={handleOpenExportExcel}
                                 isExporting={isExporting}
                             />
-                        )
+                            <RespondentDetailModal
+                                student={viewingStudent}
+                                questions={questions}
+                                onClose={() => setViewingStudent(null)}
+                            />
+                        </>
                     )}
                 </div>
             )}

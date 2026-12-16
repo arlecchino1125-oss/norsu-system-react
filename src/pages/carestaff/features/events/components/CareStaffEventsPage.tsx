@@ -2,8 +2,8 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom';
 import { AnimatePresence, m } from 'framer-motion';
 import {
-    Plus, Calendar, Clock, MapPin, Users, UserX, Star, XCircle, Download, CheckCircle, Archive, RefreshCw, ClipboardList, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Search, X
-} from 'lucide-react';
+    Plus, Bell, Calendar, Clock, MapPin, Users, UserX, Star, XCircle, Download, CheckCircle, Edit, Archive, RefreshCw, ClipboardList, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Search, X
+} from '../../../../../components/icons/solarIcons';
 import { usePermissions } from '../../../../../hooks/usePermissions';
 import { managedArchiveService } from '../../../../../services/managedArchiveService';
 import { supabase } from '../../../../../lib/supabase';
@@ -37,6 +37,7 @@ import EventEvaluationPreviewModal from './EventEvaluationPreviewModal';
 import { getEvaluationsForEvents, listTemplates, type EvaluationForm } from '../eventEvaluationService';
 import { getEventWindows } from '../../../../../utils/eventWindows';
 import { useCareStaffEvents, getEventScheduleProblem, suggestExtendDate, nowCloseDate, getEventTypeBadgeClass, getArchivedEventTypeBadgeClass, isVisibleForStaffFilter, getAudienceModeLabel, getAudienceBulletItems, isRegistrationEvent, formatRegistrationDeadline, getRegistrationStatusClass } from '../hooks/useCareStaffEvents';
+import { CareUnifiedList, CareUnifiedListRow, useCareFitPageSize } from '../../../components/CareUnifiedList';
 import type { CareStaffEventsPageProps } from '../hooks/useCareStaffEvents';
 
 const REGISTRANT_STATUS_OPTIONS = ['All', 'Registered', 'Attended', 'Absent', 'Cancelled'];
@@ -100,434 +101,434 @@ const EventFormModal = ({
 
     return (
         <>
-        {createPortal(
-            // Anchored to #staff-content-region like the other staff modals: fills the page area
-            // below the header and right of the sidebar, so it never slides under either.
-            <div className="absolute inset-x-0 bottom-0 top-[4.25rem] z-20 flex items-center justify-center bg-slate-900/50 p-3 backdrop-blur-xs animate-fade-in sm:p-6">
-                <div role="dialog" aria-modal="true" aria-labelledby="event-form-title" inert={Boolean(previewTemplate)} aria-hidden={previewTemplate ? true : undefined} className={`flex max-h-full w-full ${isActivity ? 'max-w-5xl' : 'max-w-xl'} flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xl animate-scale-in`}>
-                    {/* Header */}
-                    <div className="flex shrink-0 items-center justify-between gap-4 border-b border-slate-100 px-6 py-4">
-                        <div className="flex min-w-0 items-center gap-3">
-                            <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
-                                <Calendar size={20} />
-                            </span>
-                            <div className="min-w-0">
-                                <h3 id="event-form-title" className="text-lg font-bold text-slate-900">{formTitle}</h3>
-                                <p className="text-sm text-slate-600">
-                                    {isActivity ? 'Fill in event schedule, audience, and attendance settings.' : 'Configure details for this campus announcement.'}
-                                </p>
+            {createPortal(
+                // Anchored to #staff-content-region like the other staff modals: fills the page area
+                // below the header and right of the sidebar, so it never slides under either.
+                <div className="absolute inset-x-0 bottom-0 top-[4.25rem] z-20 flex items-center justify-center bg-slate-900/50 p-3 backdrop-blur-xs animate-fade-in sm:p-6">
+                    <div role="dialog" aria-modal="true" aria-labelledby="event-form-title" inert={Boolean(previewTemplate)} aria-hidden={previewTemplate ? true : undefined} className={`flex max-h-full w-full ${isActivity ? 'max-w-5xl' : 'max-w-xl'} flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xl animate-scale-in`}>
+                        {/* Header */}
+                        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-slate-100 px-6 py-4">
+                            <div className="flex min-w-0 items-center gap-3">
+                                <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
+                                    <Calendar size={20} />
+                                </span>
+                                <div className="min-w-0">
+                                    <h3 id="event-form-title" className="text-lg font-bold text-slate-900">{formTitle}</h3>
+                                    <p className="text-sm text-slate-600">
+                                        {isActivity ? 'Fill in event schedule, audience, and attendance settings.' : 'Configure details for this campus announcement.'}
+                                    </p>
+                                </div>
                             </div>
-                        </div>
-                        <button
-                            type="button"
-                            aria-label="Close event form"
-                            disabled={isSavingEvent}
-                            onClick={closeModal}
-                            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                            <X size={18} />
-                        </button>
-                    </div>
-
-                    {/* Body - scrollable; two columns on desktop for events */}
-                    <form id="event-form" onSubmit={e => {
-                        if (isSavingEvent || (isActivity && !editingEventId && (templates === null || templateError))) {
-                            e.preventDefault();
-                            return;
-                        }
-                        const problem = getEventScheduleProblem(newEvent);
-                        setShowScheduleErrors(true);
-                        if (problem) {
-                            e.preventDefault();
-                            const fieldIds = { event_date: 'event-date', event_time: 'event-start-time', end_time: 'event-end-time', attendance_closes_at: 'event-attendance-closes' };
-                            document.getElementById(fieldIds[problem.field])?.focus();
-                            return;
-                        }
-                        void createEvent(e, isActivity && !editingEventId ? selectedTemplate : undefined);
-                    }} className="custom-scrollbar flex-1 overflow-y-auto">
-                        <div className={isActivity ? 'grid lg:grid-cols-2 lg:divide-x lg:divide-slate-100' : ''}>
-                            {/* Left column: details */}
-                            <section aria-labelledby="event-details-heading" className="space-y-4 p-6">
-                                <h4 id="event-details-heading" className={sectionTitleClass}>Details</h4>
-                                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                                    <div>
-                                        <label htmlFor="event-category" className={labelClass}>Category</label>
-                                        <select
-                                            id="event-category"
-                                            className={`${inputClass} cursor-pointer`}
-                                            value={newEvent.type}
-                                            onChange={e => {
-                                                const nextType = e.target.value as SystemEvent['type'];
-                                                const nextIsActivity = isAttendanceActivityType(nextType);
-                                                setNewEvent({
-                                                    ...newEvent,
-                                                    type: nextType,
-                                                    participation_mode: nextIsActivity ? (newEvent.participation_mode || 'general_attendance') : 'general_attendance',
-                                                    audience_type: nextIsActivity ? (newEvent.audience_type || 'all_students') : 'all_students',
-                                                    attendance_required: nextIsActivity ? Boolean(newEvent.attendance_required) : false,
-                                                    capacity: nextIsActivity ? (newEvent.capacity || null) : null,
-                                                    registration_deadline: nextIsActivity ? (newEvent.registration_deadline || '') : ''
-                                                });
-                                            }}
-                                        >
-                                            {EVENT_ACTIVITY_TYPES.map((type) => (
-                                                <option key={type} value={type}>{type}</option>
-                                            ))}
-                                        </select>
-                                    </div>
-                                    <div className="sm:col-span-2">
-                                        <label htmlFor="event-title" className={labelClass}>
-                                            Title <span className="text-rose-500">*</span>
-                                        </label>
-                                        <input
-                                            id="event-title"
-                                            required
-                                            className={inputClass}
-                                            value={newEvent.title}
-                                            onChange={e => setNewEvent({ ...newEvent, title: e.target.value })}
-                                            placeholder="e.g., Campus Fair 2026"
-                                        />
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label htmlFor="event-description" className={labelClass}>
-                                        Description <span className="text-rose-500">*</span>
-                                    </label>
-                                    <textarea
-                                        id="event-description"
-                                        required
-                                        rows={4}
-                                        className={`${inputClass} resize-y leading-relaxed`}
-                                        value={newEvent.description}
-                                        onChange={e => setNewEvent({ ...newEvent, description: e.target.value })}
-                                        placeholder="Briefly describe the purpose, agenda, or highlights..."
-                                    />
-                                </div>
-
-                                {isActivity ? (
-                                    <>
-                                        <div>
-                                            <label htmlFor="event-location" className={labelClass}>Location / venue</label>
-                                            <input
-                                                id="event-location"
-                                                className={inputClass}
-                                                value={newEvent.location}
-                                                onChange={e => setNewEvent({ ...newEvent, location: e.target.value })}
-                                                placeholder="e.g., Main Gym, Audio-Visual Room"
-                                            />
-                                        </div>
-
-                                        {!editingEventId && (
-                                            <div>
-                                                <div className="mb-1.5 flex items-center justify-between gap-3">
-                                                    <label htmlFor="event-evaluation-template" className="text-sm font-semibold text-slate-700">Evaluation form</label>
-                                                    {selectedTemplate && !templateError && (
-                                                        <button type="button" onClick={() => setPreviewTemplate(selectedTemplate)} className="-my-1.5 rounded-lg px-2 py-1.5 text-sm font-semibold text-purple-700 hover:bg-purple-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500">Preview form</button>
-                                                    )}
-                                                </div>
-                                                {templateError ? (
-                                                    <p role="alert" className="text-sm text-rose-700">Could not load saved templates. Close and reopen this form to retry.</p>
-                                                ) : templates === null ? (
-                                                    <p role="status" className="text-sm text-slate-600">Loading saved templates…</p>
-                                                ) : templates.length === 0 ? (
-                                                    <p className="text-sm text-slate-600">No saved evaluation templates. Add one in Evaluation Templates to include it with new events.</p>
-                                                ) : (
-                                                    <select id="event-evaluation-template" value={String(selectedTemplate?.id ?? '')} onChange={e => setTemplateId(e.target.value)} disabled={isSavingEvent} className={`${inputClass} cursor-pointer`}>
-                                                        {templates.map(template => <option key={template.id} value={template.id}>{template.title}</option>)}
-                                                    </select>
-                                                )}
-                                                <p className={helpClass}>
-                                                    {templates?.length ? 'This saved form is included when you create the event. ' : ''}Students can evaluate after the event ends, until the attendance &amp; evaluation deadline.
-                                                </p>
-                                            </div>
-                                        )}
-
-                                        {/* Advanced Verification Accordion */}
-                                        <details className="group rounded-xl border border-slate-200/80 bg-slate-50/60">
-                                            <summary className="flex cursor-pointer select-none items-center justify-between rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100/60">
-                                                <span>Advanced</span>
-                                                <span className="flex items-center gap-1 text-xs font-medium text-slate-600">
-                                                    Photo &amp; location checks
-                                                    <ChevronDown size={14} className="transition-transform group-open:rotate-180" />
-                                                </span>
-                                            </summary>
-                                            <div className="space-y-3 border-t border-slate-200/80 p-4">
-                                                <p className="text-sm leading-5 text-slate-600">
-                                                    Proof-of-presence checks apply only while the event is running.
-                                                </p>
-                                                <label htmlFor="event-require-photo" className={checkboxRowClass}>
-                                                    <input
-                                                        id="event-require-photo"
-                                                        type="checkbox"
-                                                        checked={Boolean(newEvent.require_photo)}
-                                                        onChange={e => setNewEvent({ ...newEvent, require_photo: e.target.checked })}
-                                                        className="h-4 w-4 cursor-pointer rounded border-slate-300 text-purple-600 focus:ring-purple-500"
-                                                    />
-                                                    <span>Require photo on time in</span>
-                                                </label>
-                                                <div className="space-y-2.5 rounded-xl border border-blue-100 bg-blue-50/70 p-3.5">
-                                                    <div className="flex flex-wrap items-center justify-between gap-2">
-                                                        <label htmlFor="event-require-geolocation" className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-blue-900">
-                                                            <input
-                                                                id="event-require-geolocation"
-                                                                type="checkbox"
-                                                                checked={Boolean(newEvent.require_geolocation)}
-                                                                onChange={e => setNewEvent({ ...newEvent, require_geolocation: e.target.checked })}
-                                                                className="h-4 w-4 cursor-pointer rounded border-blue-300 text-blue-600 focus:ring-blue-500"
-                                                            />
-                                                            <span>Require geolocation (within 200m of venue)</span>
-                                                        </label>
-                                                        {newEvent.require_geolocation && <div className="flex flex-wrap gap-2">
-                                                            <button type="button" onClick={getCurrentLocation} className="flex cursor-pointer items-center gap-1 py-2 text-sm font-semibold text-blue-700 hover:text-blue-900 hover:underline"><MapPin size={14} /> My location</button>
-                                                            <span className="text-slate-300">·</span>
-                                                            <button type="button" onClick={() => setNewEvent({ ...newEvent, latitude: '9.306', longitude: '123.306' })} className="flex cursor-pointer items-center gap-1 py-2 text-sm text-slate-600 hover:text-slate-800 hover:underline"><MapPin size={14} /> Reset campus</button>
-                                                        </div>}
-                                                    </div>
-                                                    {newEvent.require_geolocation && <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                                                        <input type="number" step="any" aria-label="Latitude" placeholder="Latitude (e.g. 9.306)" className="w-full rounded-lg border border-blue-200 bg-white px-2.5 py-1.5 font-mono text-base text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-400 sm:text-sm" value={newEvent.latitude} onChange={e => setNewEvent({ ...newEvent, latitude: e.target.value })} />
-                                                        <input type="number" step="any" aria-label="Longitude" placeholder="Longitude (e.g. 123.306)" className="w-full rounded-lg border border-blue-200 bg-white px-2.5 py-1.5 font-mono text-base text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-400 sm:text-sm" value={newEvent.longitude} onChange={e => setNewEvent({ ...newEvent, longitude: e.target.value })} />
-                                                    </div>}
-                                                </div>
-                                            </div>
-                                        </details>
-                                    </>
-                                ) : (
-                                    /* Simple Announcement Date */
-                                    <div className="sm:w-1/2">
-                                        <label htmlFor="event-date" className={labelClass}>
-                                            Date <span className="text-rose-500">*</span>
-                                        </label>
-                                        <input
-                                            id="event-date"
-                                            type="date"
-                                            required
-                                            className={inputClass}
-                                            value={newEvent.event_date}
-                                            onChange={e => applyScheduleField('event_date', e.target.value)}
-                                        />
-                                    </div>
-                                )}
-
-                                {!editingEventId && (
-                                    <label htmlFor="event-send-push-notification" className={checkboxRowClass}>
-                                        <input
-                                            id="event-send-push-notification"
-                                            type="checkbox"
-                                            checked={newEvent.send_push_notification !== false}
-                                            onChange={e => setNewEvent({ ...newEvent, send_push_notification: e.target.checked })}
-                                            className="h-4 w-4 cursor-pointer rounded border-slate-300 text-purple-600 focus:ring-purple-500"
-                                        />
-                                        <span>Send push notification to Public Hub subscribers</span>
-                                    </label>
-                                )}
-                            </section>
-
-                            {/* Right column: schedule & attendance */}
-                            {isActivity && (
-                                <div className="space-y-6 border-t border-slate-100 bg-slate-50/60 p-6 lg:border-t-0">
-                                    <section aria-labelledby="event-schedule-heading" className="space-y-4">
-                                        <h4 id="event-schedule-heading" className={sectionTitleClass}>Schedule</h4>
-                                        <div>
-                                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                                                <div>
-                                                    <label htmlFor="event-date" className={labelClass}>
-                                                        Date <span className="text-rose-500">*</span>
-                                                    </label>
-                                                    <input
-                                                        id="event-date"
-                                                        type="date"
-                                                        required
-                                                        aria-invalid={scheduleProblem?.field === 'event_date' || undefined}
-                                                        aria-describedby={scheduleProblem?.field === 'event_date' ? 'event-schedule-error' : undefined}
-                                                        className={inputClass}
-                                                        value={newEvent.event_date}
-                                                        onChange={e => applyScheduleField('event_date', e.target.value)}
-                                                    />
-                                                </div>
-                                                <div>
-                                                    <label htmlFor="event-start-time" className={labelClass}>
-                                                        Start time <span className="text-rose-500">*</span>
-                                                    </label>
-                                                    <input
-                                                        id="event-start-time"
-                                                        type="time"
-                                                        required
-                                                        aria-invalid={scheduleProblem?.field === 'event_time' || undefined}
-                                                        aria-describedby={scheduleProblem?.field === 'event_time' ? 'event-schedule-error' : undefined}
-                                                        className={inputClass}
-                                                        value={newEvent.event_time}
-                                                        onChange={e => applyScheduleField('event_time', e.target.value)}
-                                                    />
-                                                </div>
-                                                <div>
-                                                    <label htmlFor="event-end-time" className={labelClass}>End time</label>
-                                                    <input
-                                                        id="event-end-time"
-                                                        type="time"
-                                                        aria-invalid={scheduleProblem?.field === 'end_time' || undefined}
-                                                        aria-describedby={scheduleProblem?.field === 'end_time' ? 'event-schedule-error' : 'event-end-help'}
-                                                        className={inputClass}
-                                                        value={newEvent.end_time}
-                                                        onChange={e => applyScheduleField('end_time', e.target.value)}
-                                                    />
-                                                </div>
-                                            </div>
-                                            <p id="event-end-help" className={helpClass}>Leave end time blank for 3 hours after the start.</p>
-                                        </div>
-                                        <div>
-                                            <label htmlFor="event-attendance-closes" className={labelClass}>
-                                                Attendance &amp; evaluation deadline
-                                            </label>
-                                            <input
-                                                id="event-attendance-closes"
-                                                type="datetime-local"
-                                                aria-invalid={scheduleProblem?.field === 'attendance_closes_at' || undefined}
-                                                aria-describedby={scheduleProblem?.field === 'attendance_closes_at' ? 'event-schedule-error' : 'event-deadline-help'}
-                                                className={inputClass}
-                                                value={newEvent.attendance_closes_at}
-                                                onChange={e => setNewEvent({ ...newEvent, attendance_closes_at: e.target.value })}
-                                            />
-                                            <p id="event-deadline-help" className={helpClass}>
-                                                {newEvent.attendance_closes_at ? 'Attendance and evaluation close, and the event archives, at this deadline.' : deadlineLabel ? `Default: ${deadlineLabel} (3 days after the event ends). Attendance and evaluation close, and the event archives, then.` : 'Leave blank for 3 days after the event ends. Set a date and start time to see the default deadline.'}
-                                            </p>
-                                        </div>
-                                        {scheduleProblem && <p id="event-schedule-error" role="alert" className="text-sm text-rose-700">{scheduleProblem.message}</p>}
-                                    </section>
-
-                                    <section aria-labelledby="event-attendance-heading" className="space-y-4 border-t border-slate-200/70 pt-6">
-                                        <h4 id="event-attendance-heading" className={sectionTitleClass}>Attendance &amp; audience</h4>
-                                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                                            <div>
-                                                <label htmlFor="event-mode" className={labelClass}>Mode</label>
-                                                <select
-                                                    id="event-mode"
-                                                    className={`${inputClass} cursor-pointer`}
-                                                    value={newEvent.participation_mode || 'general_attendance'}
-                                                    onChange={e => {
-                                                        const nextMode = e.target.value as SystemEvent['participation_mode'];
-                                                        setNewEvent({
-                                                            ...newEvent,
-                                                            participation_mode: nextMode,
-                                                            attendance_required: nextMode === 'registration_required' ? true : Boolean(newEvent.attendance_required),
-                                                            allow_walk_ins: nextMode === 'registration_required' ? Boolean(newEvent.allow_walk_ins) : true
-                                                        });
-                                                    }}
-                                                >
-                                                    <option value="general_attendance">General attendance</option>
-                                                    <option value="registration_required">Student registration</option>
-                                                </select>
-                                            </div>
-                                            <div>
-                                                <label htmlFor="event-audience" className={labelClass}>Audience</label>
-                                                <select
-                                                    id="event-audience"
-                                                    className={`${inputClass} cursor-pointer`}
-                                                    value={newEvent.audience_type || 'all_students'}
-                                                    onChange={e => setNewEvent({
-                                                        ...newEvent,
-                                                        audience_type: e.target.value as SystemEvent['audience_type']
-                                                    })}
-                                                >
-                                                    <option value="all_students">All students</option>
-                                                    <option value="filtered_students">Selected students</option>
-                                                    <option value="graduating_students">Graduating students</option>
-                                                    <option value="peer_facilitators">Peer Facilitators</option>
-                                                </select>
-                                            </div>
-                                        </div>
-                                        <label className={checkboxRowClass}>
-                                            <input
-                                                type="checkbox"
-                                                checked={Boolean(newEvent.attendance_required)}
-                                                onChange={e => setNewEvent({ ...newEvent, attendance_required: e.target.checked })}
-                                                className="h-4 w-4 cursor-pointer rounded border-slate-300 text-purple-600 focus:ring-purple-500"
-                                            />
-                                            <span>Required attendance</span>
-                                        </label>
-
-                                        {/* Registration Details Subpanel */}
-                                        {isRegistration && (
-                                            <div className="grid grid-cols-1 gap-3 rounded-xl border border-emerald-200/80 bg-emerald-50/60 p-3.5 animate-fade-in sm:grid-cols-2">
-                                                <div>
-                                                    <label htmlFor="event-capacity" className="mb-1.5 block text-sm font-semibold text-emerald-800">Capacity</label>
-                                                    <input
-                                                        id="event-capacity"
-                                                        type="number"
-                                                        min="1"
-                                                        className={regInputClass}
-                                                        value={newEvent.capacity ?? ''}
-                                                        onChange={e => {
-                                                            const nextValue = e.target.value;
-                                                            setNewEvent({ ...newEvent, capacity: nextValue ? Number(nextValue) : null });
-                                                        }}
-                                                        placeholder="Unlimited"
-                                                    />
-                                                </div>
-                                                <div>
-                                                    <label htmlFor="event-registration-deadline" className="mb-1.5 block text-sm font-semibold text-emerald-800">Registration deadline</label>
-                                                    <input
-                                                        id="event-registration-deadline"
-                                                        type="datetime-local"
-                                                        className={regInputClass}
-                                                        value={newEvent.registration_deadline || ''}
-                                                        onChange={e => setNewEvent({ ...newEvent, registration_deadline: e.target.value })}
-                                                    />
-                                                </div>
-                                                <label className={`${checkboxRowClass} border-emerald-200 hover:border-emerald-300 sm:col-span-2`}>
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={Boolean(newEvent.allow_walk_ins)}
-                                                        onChange={e => setNewEvent({ ...newEvent, allow_walk_ins: e.target.checked })}
-                                                        className="h-4 w-4 cursor-pointer rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
-                                                    />
-                                                    <span>Allow walk-ins</span>
-                                                </label>
-                                            </div>
-                                        )}
-
-                                        {/* Selected Cohort Filter Checkboxes */}
-                                        {hasFilteredAudience && (
-                                            <div className="space-y-3 animate-fade-in">
-                                                {renderAudienceCheckboxGroup('Colleges', 'audience_departments', departmentOptions)}
-                                                {renderAudienceCheckboxGroup('Courses', 'audience_courses', courseOptions)}
-                                                {renderAudienceCheckboxGroup('Year levels', 'audience_year_levels', YEAR_LEVEL_OPTIONS)}
-                                                {renderAudienceCheckboxGroup('Sections', 'audience_sections', SECTION_OPTIONS, value => `Section ${value}`)}
-                                            </div>
-                                        )}
-                                    </section>
-                                </div>
-                            )}
-                        </div>
-                    </form>
-
-                    {/* Footer */}
-                    <div className="flex shrink-0 items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 px-6 py-3.5">
-                        <p className="hidden text-xs text-slate-600 sm:block"><span className="text-rose-500">*</span> Required field</p>
-                        <div className="ml-auto flex items-center gap-2.5">
                             <button
                                 type="button"
+                                aria-label="Close event form"
                                 disabled={isSavingEvent}
                                 onClick={closeModal}
-                                className="cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2 text-base font-medium text-slate-600 shadow-2xs transition-colors hover:bg-slate-50 hover:text-slate-800 sm:text-sm"
+                                className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
                             >
-                                Cancel
-                            </button>
-                            <button
-                                type="submit"
-                                form="event-form"
-                                disabled={isSavingEvent || (isActivity && !editingEventId && (templates === null || templateError))}
-                                className="cursor-pointer rounded-xl bg-purple-600 px-5 py-2 text-sm font-semibold text-white shadow-xs transition-all hover:bg-purple-700 hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
-                            >
-                                {isSavingEvent ? 'Saving…' : editingEventId ? 'Save changes' : isActivity ? 'Create Event' : 'Create Announcement'}
+                                <X size={18} />
                             </button>
                         </div>
+
+                        {/* Body - scrollable; two columns on desktop for events */}
+                        <form id="event-form" onSubmit={e => {
+                            if (isSavingEvent || (isActivity && !editingEventId && (templates === null || templateError))) {
+                                e.preventDefault();
+                                return;
+                            }
+                            const problem = getEventScheduleProblem(newEvent);
+                            setShowScheduleErrors(true);
+                            if (problem) {
+                                e.preventDefault();
+                                const fieldIds = { event_date: 'event-date', event_time: 'event-start-time', end_time: 'event-end-time', attendance_closes_at: 'event-attendance-closes' };
+                                document.getElementById(fieldIds[problem.field])?.focus();
+                                return;
+                            }
+                            void createEvent(e, isActivity && !editingEventId ? selectedTemplate : undefined);
+                        }} className="custom-scrollbar flex-1 overflow-y-auto">
+                            <div className={isActivity ? 'grid lg:grid-cols-2 lg:divide-x lg:divide-slate-100' : ''}>
+                                {/* Left column: details */}
+                                <section aria-labelledby="event-details-heading" className="space-y-4 p-6">
+                                    <h4 id="event-details-heading" className={sectionTitleClass}>Details</h4>
+                                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                                        <div>
+                                            <label htmlFor="event-category" className={labelClass}>Category</label>
+                                            <select
+                                                id="event-category"
+                                                className={`${inputClass} cursor-pointer`}
+                                                value={newEvent.type}
+                                                onChange={e => {
+                                                    const nextType = e.target.value as SystemEvent['type'];
+                                                    const nextIsActivity = isAttendanceActivityType(nextType);
+                                                    setNewEvent({
+                                                        ...newEvent,
+                                                        type: nextType,
+                                                        participation_mode: nextIsActivity ? (newEvent.participation_mode || 'general_attendance') : 'general_attendance',
+                                                        audience_type: nextIsActivity ? (newEvent.audience_type || 'all_students') : 'all_students',
+                                                        attendance_required: nextIsActivity ? Boolean(newEvent.attendance_required) : false,
+                                                        capacity: nextIsActivity ? (newEvent.capacity || null) : null,
+                                                        registration_deadline: nextIsActivity ? (newEvent.registration_deadline || '') : ''
+                                                    });
+                                                }}
+                                            >
+                                                {EVENT_ACTIVITY_TYPES.map((type) => (
+                                                    <option key={type} value={type}>{type}</option>
+                                                ))}
+                                            </select>
+                                        </div>
+                                        <div className="sm:col-span-2">
+                                            <label htmlFor="event-title" className={labelClass}>
+                                                Title <span className="text-rose-500">*</span>
+                                            </label>
+                                            <input
+                                                id="event-title"
+                                                required
+                                                className={inputClass}
+                                                value={newEvent.title}
+                                                onChange={e => setNewEvent({ ...newEvent, title: e.target.value })}
+                                                placeholder="e.g., Campus Fair 2026"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label htmlFor="event-description" className={labelClass}>
+                                            Description <span className="text-rose-500">*</span>
+                                        </label>
+                                        <textarea
+                                            id="event-description"
+                                            required
+                                            rows={4}
+                                            className={`${inputClass} resize-y leading-relaxed`}
+                                            value={newEvent.description}
+                                            onChange={e => setNewEvent({ ...newEvent, description: e.target.value })}
+                                            placeholder="Briefly describe the purpose, agenda, or highlights..."
+                                        />
+                                    </div>
+
+                                    {isActivity ? (
+                                        <>
+                                            <div>
+                                                <label htmlFor="event-location" className={labelClass}>Location / venue</label>
+                                                <input
+                                                    id="event-location"
+                                                    className={inputClass}
+                                                    value={newEvent.location}
+                                                    onChange={e => setNewEvent({ ...newEvent, location: e.target.value })}
+                                                    placeholder="e.g., Main Gym, Audio-Visual Room"
+                                                />
+                                            </div>
+
+                                            {!editingEventId && (
+                                                <div>
+                                                    <div className="mb-1.5 flex items-center justify-between gap-3">
+                                                        <label htmlFor="event-evaluation-template" className="text-sm font-semibold text-slate-700">Evaluation form</label>
+                                                        {selectedTemplate && !templateError && (
+                                                            <button type="button" onClick={() => setPreviewTemplate(selectedTemplate)} className="-my-1.5 rounded-lg px-2 py-1.5 text-sm font-semibold text-purple-700 hover:bg-purple-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500">Preview form</button>
+                                                        )}
+                                                    </div>
+                                                    {templateError ? (
+                                                        <p role="alert" className="text-sm text-rose-700">Could not load saved templates. Close and reopen this form to retry.</p>
+                                                    ) : templates === null ? (
+                                                        <p role="status" className="text-sm text-slate-600">Loading saved templates…</p>
+                                                    ) : templates.length === 0 ? (
+                                                        <p className="text-sm text-slate-600">No saved evaluation templates. Add one in Evaluation Templates to include it with new events.</p>
+                                                    ) : (
+                                                        <select id="event-evaluation-template" value={String(selectedTemplate?.id ?? '')} onChange={e => setTemplateId(e.target.value)} disabled={isSavingEvent} className={`${inputClass} cursor-pointer`}>
+                                                            {templates.map(template => <option key={template.id} value={template.id}>{template.title}</option>)}
+                                                        </select>
+                                                    )}
+                                                    <p className={helpClass}>
+                                                        {templates?.length ? 'This saved form is included when you create the event. ' : ''}Students can evaluate after the event ends, until the attendance &amp; evaluation deadline.
+                                                    </p>
+                                                </div>
+                                            )}
+
+                                            {/* Advanced Verification Accordion */}
+                                            <details className="group rounded-xl border border-slate-200/80 bg-slate-50/60">
+                                                <summary className="flex cursor-pointer select-none items-center justify-between rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100/60">
+                                                    <span>Advanced</span>
+                                                    <span className="flex items-center gap-1 text-xs font-medium text-slate-600">
+                                                        Photo &amp; location checks
+                                                        <ChevronDown size={14} className="transition-transform group-open:rotate-180" />
+                                                    </span>
+                                                </summary>
+                                                <div className="space-y-3 border-t border-slate-200/80 p-4">
+                                                    <p className="text-sm leading-5 text-slate-600">
+                                                        Proof-of-presence checks apply only while the event is running.
+                                                    </p>
+                                                    <label htmlFor="event-require-photo" className={checkboxRowClass}>
+                                                        <input
+                                                            id="event-require-photo"
+                                                            type="checkbox"
+                                                            checked={Boolean(newEvent.require_photo)}
+                                                            onChange={e => setNewEvent({ ...newEvent, require_photo: e.target.checked })}
+                                                            className="h-4 w-4 cursor-pointer rounded border-slate-300 text-purple-600 focus:ring-purple-500"
+                                                        />
+                                                        <span>Require photo on time in</span>
+                                                    </label>
+                                                    <div className="space-y-2.5 rounded-xl border border-blue-100 bg-blue-50/70 p-3.5">
+                                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                                            <label htmlFor="event-require-geolocation" className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-blue-900">
+                                                                <input
+                                                                    id="event-require-geolocation"
+                                                                    type="checkbox"
+                                                                    checked={Boolean(newEvent.require_geolocation)}
+                                                                    onChange={e => setNewEvent({ ...newEvent, require_geolocation: e.target.checked })}
+                                                                    className="h-4 w-4 cursor-pointer rounded border-blue-300 text-blue-600 focus:ring-blue-500"
+                                                                />
+                                                                <span>Require geolocation (within 200m of venue)</span>
+                                                            </label>
+                                                            {newEvent.require_geolocation && <div className="flex flex-wrap gap-2">
+                                                                <button type="button" onClick={getCurrentLocation} className="flex cursor-pointer items-center gap-1 py-2 text-sm font-semibold text-blue-700 hover:text-blue-900 hover:underline"><MapPin size={14} /> My location</button>
+                                                                <span className="text-slate-300">·</span>
+                                                                <button type="button" onClick={() => setNewEvent({ ...newEvent, latitude: '9.306', longitude: '123.306' })} className="flex cursor-pointer items-center gap-1 py-2 text-sm text-slate-600 hover:text-slate-800 hover:underline"><MapPin size={14} /> Reset campus</button>
+                                                            </div>}
+                                                        </div>
+                                                        {newEvent.require_geolocation && <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                                            <input type="number" step="any" aria-label="Latitude" placeholder="Latitude (e.g. 9.306)" className="w-full rounded-lg border border-blue-200 bg-white px-2.5 py-1.5 font-mono text-base text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-400 sm:text-sm" value={newEvent.latitude} onChange={e => setNewEvent({ ...newEvent, latitude: e.target.value })} />
+                                                            <input type="number" step="any" aria-label="Longitude" placeholder="Longitude (e.g. 123.306)" className="w-full rounded-lg border border-blue-200 bg-white px-2.5 py-1.5 font-mono text-base text-slate-700 focus:outline-none focus:ring-1 focus:ring-blue-400 sm:text-sm" value={newEvent.longitude} onChange={e => setNewEvent({ ...newEvent, longitude: e.target.value })} />
+                                                        </div>}
+                                                    </div>
+                                                </div>
+                                            </details>
+                                        </>
+                                    ) : (
+                                        /* Simple Announcement Date */
+                                        <div className="sm:w-1/2">
+                                            <label htmlFor="event-date" className={labelClass}>
+                                                Date <span className="text-rose-500">*</span>
+                                            </label>
+                                            <input
+                                                id="event-date"
+                                                type="date"
+                                                required
+                                                className={inputClass}
+                                                value={newEvent.event_date}
+                                                onChange={e => applyScheduleField('event_date', e.target.value)}
+                                            />
+                                        </div>
+                                    )}
+
+                                    {!editingEventId && (
+                                        <label htmlFor="event-send-push-notification" className={checkboxRowClass}>
+                                            <input
+                                                id="event-send-push-notification"
+                                                type="checkbox"
+                                                checked={newEvent.send_push_notification !== false}
+                                                onChange={e => setNewEvent({ ...newEvent, send_push_notification: e.target.checked })}
+                                                className="h-4 w-4 cursor-pointer rounded border-slate-300 text-purple-600 focus:ring-purple-500"
+                                            />
+                                            <span>Send push notification to Public Hub subscribers</span>
+                                        </label>
+                                    )}
+                                </section>
+
+                                {/* Right column: schedule & attendance */}
+                                {isActivity && (
+                                    <div className="space-y-6 border-t border-slate-100 bg-slate-50/60 p-6 lg:border-t-0">
+                                        <section aria-labelledby="event-schedule-heading" className="space-y-4">
+                                            <h4 id="event-schedule-heading" className={sectionTitleClass}>Schedule</h4>
+                                            <div>
+                                                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                                                    <div>
+                                                        <label htmlFor="event-date" className={labelClass}>
+                                                            Date <span className="text-rose-500">*</span>
+                                                        </label>
+                                                        <input
+                                                            id="event-date"
+                                                            type="date"
+                                                            required
+                                                            aria-invalid={scheduleProblem?.field === 'event_date' || undefined}
+                                                            aria-describedby={scheduleProblem?.field === 'event_date' ? 'event-schedule-error' : undefined}
+                                                            className={inputClass}
+                                                            value={newEvent.event_date}
+                                                            onChange={e => applyScheduleField('event_date', e.target.value)}
+                                                        />
+                                                    </div>
+                                                    <div>
+                                                        <label htmlFor="event-start-time" className={labelClass}>
+                                                            Start time <span className="text-rose-500">*</span>
+                                                        </label>
+                                                        <input
+                                                            id="event-start-time"
+                                                            type="time"
+                                                            required
+                                                            aria-invalid={scheduleProblem?.field === 'event_time' || undefined}
+                                                            aria-describedby={scheduleProblem?.field === 'event_time' ? 'event-schedule-error' : undefined}
+                                                            className={inputClass}
+                                                            value={newEvent.event_time}
+                                                            onChange={e => applyScheduleField('event_time', e.target.value)}
+                                                        />
+                                                    </div>
+                                                    <div>
+                                                        <label htmlFor="event-end-time" className={labelClass}>End time</label>
+                                                        <input
+                                                            id="event-end-time"
+                                                            type="time"
+                                                            aria-invalid={scheduleProblem?.field === 'end_time' || undefined}
+                                                            aria-describedby={scheduleProblem?.field === 'end_time' ? 'event-schedule-error' : 'event-end-help'}
+                                                            className={inputClass}
+                                                            value={newEvent.end_time}
+                                                            onChange={e => applyScheduleField('end_time', e.target.value)}
+                                                        />
+                                                    </div>
+                                                </div>
+                                                <p id="event-end-help" className={helpClass}>Leave end time blank for 3 hours after the start.</p>
+                                            </div>
+                                            <div>
+                                                <label htmlFor="event-attendance-closes" className={labelClass}>
+                                                    Attendance &amp; evaluation deadline
+                                                </label>
+                                                <input
+                                                    id="event-attendance-closes"
+                                                    type="datetime-local"
+                                                    aria-invalid={scheduleProblem?.field === 'attendance_closes_at' || undefined}
+                                                    aria-describedby={scheduleProblem?.field === 'attendance_closes_at' ? 'event-schedule-error' : 'event-deadline-help'}
+                                                    className={inputClass}
+                                                    value={newEvent.attendance_closes_at}
+                                                    onChange={e => setNewEvent({ ...newEvent, attendance_closes_at: e.target.value })}
+                                                />
+                                                <p id="event-deadline-help" className={helpClass}>
+                                                    {newEvent.attendance_closes_at ? 'Attendance and evaluation close, and the event archives, at this deadline.' : deadlineLabel ? `Default: ${deadlineLabel} (3 days after the event ends). Attendance and evaluation close, and the event archives, then.` : 'Leave blank for 3 days after the event ends. Set a date and start time to see the default deadline.'}
+                                                </p>
+                                            </div>
+                                            {scheduleProblem && <p id="event-schedule-error" role="alert" className="text-sm text-rose-700">{scheduleProblem.message}</p>}
+                                        </section>
+
+                                        <section aria-labelledby="event-attendance-heading" className="space-y-4 border-t border-slate-200/70 pt-6">
+                                            <h4 id="event-attendance-heading" className={sectionTitleClass}>Attendance &amp; audience</h4>
+                                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                                <div>
+                                                    <label htmlFor="event-mode" className={labelClass}>Mode</label>
+                                                    <select
+                                                        id="event-mode"
+                                                        className={`${inputClass} cursor-pointer`}
+                                                        value={newEvent.participation_mode || 'general_attendance'}
+                                                        onChange={e => {
+                                                            const nextMode = e.target.value as SystemEvent['participation_mode'];
+                                                            setNewEvent({
+                                                                ...newEvent,
+                                                                participation_mode: nextMode,
+                                                                attendance_required: nextMode === 'registration_required' ? true : Boolean(newEvent.attendance_required),
+                                                                allow_walk_ins: nextMode === 'registration_required' ? Boolean(newEvent.allow_walk_ins) : true
+                                                            });
+                                                        }}
+                                                    >
+                                                        <option value="general_attendance">General attendance</option>
+                                                        <option value="registration_required">Student registration</option>
+                                                    </select>
+                                                </div>
+                                                <div>
+                                                    <label htmlFor="event-audience" className={labelClass}>Audience</label>
+                                                    <select
+                                                        id="event-audience"
+                                                        className={`${inputClass} cursor-pointer`}
+                                                        value={newEvent.audience_type || 'all_students'}
+                                                        onChange={e => setNewEvent({
+                                                            ...newEvent,
+                                                            audience_type: e.target.value as SystemEvent['audience_type']
+                                                        })}
+                                                    >
+                                                        <option value="all_students">All students</option>
+                                                        <option value="filtered_students">Selected students</option>
+                                                        <option value="graduating_students">Graduating students</option>
+                                                        <option value="peer_facilitators">Peer Facilitators</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <label className={checkboxRowClass}>
+                                                <input
+                                                    type="checkbox"
+                                                    checked={Boolean(newEvent.attendance_required)}
+                                                    onChange={e => setNewEvent({ ...newEvent, attendance_required: e.target.checked })}
+                                                    className="h-4 w-4 cursor-pointer rounded border-slate-300 text-purple-600 focus:ring-purple-500"
+                                                />
+                                                <span>Required attendance</span>
+                                            </label>
+
+                                            {/* Registration Details Subpanel */}
+                                            {isRegistration && (
+                                                <div className="grid grid-cols-1 gap-3 rounded-xl border border-emerald-200/80 bg-emerald-50/60 p-3.5 animate-fade-in sm:grid-cols-2">
+                                                    <div>
+                                                        <label htmlFor="event-capacity" className="mb-1.5 block text-sm font-semibold text-emerald-800">Capacity</label>
+                                                        <input
+                                                            id="event-capacity"
+                                                            type="number"
+                                                            min="1"
+                                                            className={regInputClass}
+                                                            value={newEvent.capacity ?? ''}
+                                                            onChange={e => {
+                                                                const nextValue = e.target.value;
+                                                                setNewEvent({ ...newEvent, capacity: nextValue ? Number(nextValue) : null });
+                                                            }}
+                                                            placeholder="Unlimited"
+                                                        />
+                                                    </div>
+                                                    <div>
+                                                        <label htmlFor="event-registration-deadline" className="mb-1.5 block text-sm font-semibold text-emerald-800">Registration deadline</label>
+                                                        <input
+                                                            id="event-registration-deadline"
+                                                            type="datetime-local"
+                                                            className={regInputClass}
+                                                            value={newEvent.registration_deadline || ''}
+                                                            onChange={e => setNewEvent({ ...newEvent, registration_deadline: e.target.value })}
+                                                        />
+                                                    </div>
+                                                    <label className={`${checkboxRowClass} border-emerald-200 hover:border-emerald-300 sm:col-span-2`}>
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={Boolean(newEvent.allow_walk_ins)}
+                                                            onChange={e => setNewEvent({ ...newEvent, allow_walk_ins: e.target.checked })}
+                                                            className="h-4 w-4 cursor-pointer rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                                                        />
+                                                        <span>Allow walk-ins</span>
+                                                    </label>
+                                                </div>
+                                            )}
+
+                                            {/* Selected Cohort Filter Checkboxes */}
+                                            {hasFilteredAudience && (
+                                                <div className="space-y-3 animate-fade-in">
+                                                    {renderAudienceCheckboxGroup('Colleges', 'audience_departments', departmentOptions)}
+                                                    {renderAudienceCheckboxGroup('Courses', 'audience_courses', courseOptions)}
+                                                    {renderAudienceCheckboxGroup('Year levels', 'audience_year_levels', YEAR_LEVEL_OPTIONS)}
+                                                    {renderAudienceCheckboxGroup('Sections', 'audience_sections', SECTION_OPTIONS, value => `Section ${value}`)}
+                                                </div>
+                                            )}
+                                        </section>
+                                    </div>
+                                )}
+                            </div>
+                        </form>
+
+                        {/* Footer */}
+                        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 px-6 py-3.5">
+                            <p className="hidden text-xs text-slate-600 sm:block"><span className="text-rose-500">*</span> Required field</p>
+                            <div className="ml-auto flex items-center gap-2.5">
+                                <button
+                                    type="button"
+                                    disabled={isSavingEvent}
+                                    onClick={closeModal}
+                                    className="cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2 text-base font-medium text-slate-600 shadow-2xs transition-colors hover:bg-slate-50 hover:text-slate-800 sm:text-sm"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    form="event-form"
+                                    disabled={isSavingEvent || (isActivity && !editingEventId && (templates === null || templateError))}
+                                    className="cursor-pointer rounded-xl bg-purple-600 px-5 py-2 text-sm font-semibold text-white shadow-xs transition-all hover:bg-purple-700 hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                    {isSavingEvent ? 'Saving…' : editingEventId ? 'Save changes' : isActivity ? 'Create Event' : 'Create Announcement'}
+                                </button>
+                            </div>
+                        </div>
                     </div>
-                </div>
-            </div>,
-            document.getElementById('staff-content-region') || document.body
-        )}
-        {previewTemplate && <EventEvaluationPreviewModal template={previewTemplate} onClose={() => setPreviewTemplate(null)} />}
+                </div>,
+                document.getElementById('staff-content-region') || document.body
+            )}
+            {previewTemplate && <EventEvaluationPreviewModal template={previewTemplate} onClose={() => setPreviewTemplate(null)} />}
         </>
     );
 };
@@ -689,25 +690,25 @@ const AttendeesModal = ({
                                     <div className="space-y-1.5">
                                         <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Sex Assigned at Birth</p>
                                         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                                            <div className="flex items-center justify-between rounded-xl border border-rose-100/80 bg-rose-50/60 p-2.5">
+                                            <div className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/80 p-2.5">
                                                 <div>
                                                     <p className="text-[11px] font-semibold text-slate-600">Female</p>
-                                                    <p className="mt-0.5 text-sm font-black tabular-nums leading-tight text-rose-700">
+                                                    <p className="mt-0.5 text-sm font-black tabular-nums leading-tight text-slate-900">
                                                         {demographics.sexCounts.female.toLocaleString()}
                                                     </p>
                                                 </div>
-                                                <span className="rounded-md border border-rose-100 bg-white/80 px-1.5 py-0.5 text-[10px] font-bold text-rose-600/80">
+                                                <span className="rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-bold text-slate-600">
                                                     {demographics.total > 0 ? ((demographics.sexCounts.female / demographics.total) * 100).toFixed(1) : 0}%
                                                 </span>
                                             </div>
-                                            <div className="flex items-center justify-between rounded-xl border border-sky-100/80 bg-sky-50/60 p-2.5">
+                                            <div className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/80 p-2.5">
                                                 <div>
                                                     <p className="text-[11px] font-semibold text-slate-600">Male</p>
-                                                    <p className="mt-0.5 text-sm font-black tabular-nums leading-tight text-sky-700">
+                                                    <p className="mt-0.5 text-sm font-black tabular-nums leading-tight text-slate-900">
                                                         {demographics.sexCounts.male.toLocaleString()}
                                                     </p>
                                                 </div>
-                                                <span className="rounded-md border border-sky-100 bg-white/80 px-1.5 py-0.5 text-[10px] font-bold text-sky-600/80">
+                                                <span className="rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-bold text-slate-600">
                                                     {demographics.total > 0 ? ((demographics.sexCounts.male / demographics.total) * 100).toFixed(1) : 0}%
                                                 </span>
                                             </div>
@@ -731,36 +732,36 @@ const AttendeesModal = ({
                                     <div className="space-y-1.5">
                                         <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Gender Identity</p>
                                         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                                            <div className="flex items-center justify-between rounded-xl border border-purple-100/80 bg-purple-50/60 p-2.5">
+                                            <div className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/80 p-2.5">
                                                 <div className="min-w-0">
                                                     <p className="truncate text-[11px] font-semibold text-slate-600" title="CIS Gender">CIS Gender</p>
-                                                    <p className="mt-0.5 text-sm font-black tabular-nums leading-tight text-purple-700">
+                                                    <p className="mt-0.5 text-sm font-black tabular-nums leading-tight text-slate-900">
                                                         {demographics.genderCounts.cisgender.toLocaleString()}
                                                     </p>
                                                 </div>
-                                                <span className="ml-1 shrink-0 rounded-md border border-purple-100 bg-white/80 px-1.5 py-0.5 text-[10px] font-bold text-purple-600/80">
+                                                <span className="ml-1 shrink-0 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-bold text-slate-600">
                                                     {demographics.total > 0 ? ((demographics.genderCounts.cisgender / demographics.total) * 100).toFixed(1) : 0}%
                                                 </span>
                                             </div>
-                                            <div className="flex items-center justify-between rounded-xl border border-indigo-100/80 bg-indigo-50/60 p-2.5">
+                                            <div className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/80 p-2.5">
                                                 <div className="min-w-0">
                                                     <p className="truncate text-[11px] font-semibold text-slate-600" title="Transgender">Transgender</p>
-                                                    <p className="mt-0.5 text-sm font-black tabular-nums leading-tight text-indigo-700">
+                                                    <p className="mt-0.5 text-sm font-black tabular-nums leading-tight text-slate-900">
                                                         {demographics.genderCounts.transgender.toLocaleString()}
                                                     </p>
                                                 </div>
-                                                <span className="ml-1 shrink-0 rounded-md border border-indigo-100 bg-white/80 px-1.5 py-0.5 text-[10px] font-bold text-indigo-600/80">
+                                                <span className="ml-1 shrink-0 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-bold text-slate-600">
                                                     {demographics.total > 0 ? ((demographics.genderCounts.transgender / demographics.total) * 100).toFixed(1) : 0}%
                                                 </span>
                                             </div>
-                                            <div className="flex items-center justify-between rounded-xl border border-amber-100/80 bg-amber-50/60 p-2.5">
+                                            <div className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/80 p-2.5">
                                                 <div className="min-w-0">
                                                     <p className="truncate text-[11px] font-semibold text-slate-600" title="Non-binary gender">Non-binary</p>
-                                                    <p className="mt-0.5 text-sm font-black tabular-nums leading-tight text-amber-700">
+                                                    <p className="mt-0.5 text-sm font-black tabular-nums leading-tight text-slate-900">
                                                         {demographics.genderCounts.nonBinary.toLocaleString()}
                                                     </p>
                                                 </div>
-                                                <span className="ml-1 shrink-0 rounded-md border border-amber-100 bg-white/80 px-1.5 py-0.5 text-[10px] font-bold text-amber-600/80">
+                                                <span className="ml-1 shrink-0 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-bold text-slate-600">
                                                     {demographics.total > 0 ? ((demographics.genderCounts.nonBinary / demographics.total) * 100).toFixed(1) : 0}%
                                                 </span>
                                             </div>
@@ -889,13 +890,12 @@ const AttendeesModal = ({
                                                 </td>
                                                 <td className="whitespace-nowrap px-6 py-4">
                                                     <div className="flex flex-wrap items-center gap-1.5">
-                                                        <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold border ${
-                                                            att.sex?.toLowerCase() === 'female'
-                                                                ? 'bg-rose-50 text-rose-700 border-rose-100/60'
-                                                                : att.sex?.toLowerCase() === 'male'
+                                                        <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold border ${att.sex?.toLowerCase() === 'female'
+                                                            ? 'bg-rose-50 text-rose-700 border-rose-100/60'
+                                                            : att.sex?.toLowerCase() === 'male'
                                                                 ? 'bg-sky-50 text-sky-700 border-sky-100/60'
                                                                 : 'bg-slate-100 text-slate-600 border-slate-200'
-                                                        }`}>
+                                                            }`}>
                                                             {att.sex || 'Sex —'}
                                                         </span>
                                                         {att.gender_identity && (
@@ -1311,61 +1311,6 @@ const FeedbackModal = ({
     );
 };
 
-const EventDetailModal = ({ detailEvent, setDetailEvent }: any) => createPortal((
-    <div className="absolute inset-x-0 bottom-0 top-[4.25rem] z-20 flex bg-black/30 p-2 backdrop-blur-sm sm:p-3" onClick={() => setDetailEvent(null)}>
-        <div className="flex w-full flex-col overflow-hidden rounded-2xl bg-white shadow-2xl" onClick={(event) => event.stopPropagation()}>
-            <div className="px-6 py-5 sm:px-8 border-b bg-gray-50 rounded-t-2xl flex items-start justify-between gap-4">
-                <div className="min-w-0">
-                    <span className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ${getEventTypeBadgeClass(detailEvent.type)}`}>
-                        {detailEvent.type}
-                    </span>
-                    {isAttendanceActivityType(detailEvent.type) && detailEvent.attendance_required && (
-                        <span className="ml-2 inline-flex rounded-full bg-red-50 px-3 py-1 text-xs font-bold text-red-600">Required</span>
-                    )}
-                    {isRegistrationEvent(detailEvent) && (
-                        <span className="ml-2 inline-flex rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">Student registration</span>
-                    )}
-                    <h3 className="mt-3 break-words text-2xl font-bold text-gray-900">{detailEvent.title}</h3>
-                </div>
-                <button type="button" aria-label="Close event details" onClick={() => setDetailEvent(null)}><XCircle className="text-gray-400 hover:text-gray-600" /></button>
-            </div>
-            <div className="flex-1 p-6 sm:p-8 space-y-5 overflow-y-auto">
-                <section className="rounded-2xl border border-slate-100 bg-slate-50/70 p-5">
-                    <h4 className="text-xs font-bold uppercase tracking-wide text-gray-400 mb-2">Description</h4>
-                    <div className="max-h-72 overflow-y-auto pr-1">
-                        <p className="whitespace-pre-wrap break-words text-sm leading-7 text-gray-700">{detailEvent.description || 'No description provided.'}</p>
-                    </div>
-                </section>
-                <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
-                    {detailEvent.location && <div className="rounded-xl border border-gray-100 bg-gray-50 p-3"><p className="text-xs font-bold text-gray-400 uppercase mb-1">Location</p><p className="text-gray-700">{detailEvent.location}</p></div>}
-                    {detailEvent.event_date && <div className="rounded-xl border border-gray-100 bg-gray-50 p-3"><p className="text-xs font-bold text-gray-400 uppercase mb-1">Date</p><p className="text-gray-700">{detailEvent.event_date}</p></div>}
-                    {detailEvent.event_time && <div className="rounded-xl border border-gray-100 bg-gray-50 p-3"><p className="text-xs font-bold text-gray-400 uppercase mb-1">Time</p><p className="text-gray-700">{detailEvent.event_time}{detailEvent.end_time ? ` - ${detailEvent.end_time}` : ''}</p></div>}
-                    {isAttendanceActivityType(detailEvent.type) && <div className="rounded-xl border border-gray-100 bg-gray-50 p-3"><p className="text-xs font-bold text-gray-400 uppercase mb-1">Attendance</p><p className="text-gray-700">{detailEvent.attendees || 0} attendees</p></div>}
-                    {isRegistrationEvent(detailEvent) && <div className="rounded-xl border border-emerald-100 bg-emerald-50 p-3"><p className="text-xs font-bold text-emerald-700 uppercase mb-1">Registrants</p><p className="text-gray-700">{detailEvent.registeredCount || 0}{detailEvent.capacity ? ` / ${detailEvent.capacity}` : ''}</p></div>}
-                    {isRegistrationEvent(detailEvent) && <div className="rounded-xl border border-emerald-100 bg-emerald-50 p-3"><p className="text-xs font-bold text-emerald-700 uppercase mb-1">Deadline</p><p className="text-gray-700">{formatRegistrationDeadline(detailEvent.registration_deadline)}</p></div>}
-                    {isRegistrationEvent(detailEvent) && <div className="rounded-xl border border-emerald-100 bg-emerald-50 p-3"><p className="text-xs font-bold text-emerald-700 uppercase mb-1">Walk-ins</p><p className="text-gray-700">{detailEvent.allow_walk_ins ? 'Allowed' : 'Not allowed'}</p></div>}
-                    {isAttendanceActivityType(detailEvent.type) && (
-                        <div className="rounded-xl border border-gray-100 bg-gray-50 p-4 sm:col-span-2 lg:col-span-4">
-                            <p className="text-xs font-bold text-gray-400 uppercase mb-2">Audience</p>
-                            <ul className="space-y-2 text-sm leading-6 text-gray-700">
-                                {getAudienceBulletItems(detailEvent).map((item) => (
-                                    <li key={item} className="flex items-start gap-2">
-                                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-purple-500" />
-                                        <span className="min-w-0 break-words">{item}</span>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    )}
-                </div>
-            </div>
-            <div className="p-4 border-t bg-white text-right shrink-0">
-                <Button variant="secondary" onClick={() => setDetailEvent(null)}>Close</Button>
-            </div>
-        </div>
-    </div>
-), document.getElementById('staff-content-region') || document.body);
-
 const parseEventDescription = (description?: string) => {
     if (!description) return { theme: null, body: '' };
     const lines = description.split('\n');
@@ -1389,92 +1334,19 @@ const parseEventDescription = (description?: string) => {
 };
 
 const getTypeTextColor = (type: unknown) => {
-    if (type === 'Announcement') return 'text-purple-600';
-    if (type === 'Orientation') return 'text-orange-500';
-    if (type === 'Seminar') return 'text-emerald-600';
-    if (type === 'Meeting') return 'text-slate-600';
-    return 'text-blue-600';
+    if (type === 'Announcement') return 'text-[#0c2348] bg-slate-100 border-slate-200/80';
+    if (type === 'Orientation') return 'text-amber-700 bg-amber-50 border-amber-200/70';
+    if (type === 'Seminar') return 'text-emerald-700 bg-emerald-50 border-emerald-200/70';
+    if (type === 'Meeting') return 'text-slate-700 bg-slate-100 border-slate-200/80';
+    return 'text-blue-700 bg-blue-50 border-blue-200/70';
 };
 
-const AnnouncementCard = ({
-    item,
+const EventDetailModal = ({
+    detailEvent,
+    onClose,
     isArchived,
     canArchiveRecords,
-    handleEditEvent,
-    handleDeleteEvent,
-    setDetailEvent
-}: {
-    item: SystemEvent;
-    isArchived: boolean;
-    canArchiveRecords?: boolean;
-    handleEditEvent: (item: SystemEvent) => void;
-    handleDeleteEvent: (id: number) => void;
-    setDetailEvent: (item: SystemEvent) => void;
-}) => (
-    <div className="bg-white rounded-xl md:rounded-2xl p-3.5 md:p-6 border border-slate-200/80 shadow-xs hover:border-purple-300 hover:shadow-md transition-all duration-200 relative group flex flex-col gap-1.5 md:gap-2">
-        <button
-            type="button"
-            aria-label={`View details for ${item.title}`}
-            className="absolute inset-0 z-10 cursor-pointer rounded-xl md:rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-purple-500"
-            onClick={() => setDetailEvent(item)}
-        />
-        <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-                <span className="text-[11px] md:text-xs font-bold text-purple-600">Announcement</span>
-                {isArchived && (
-                    <span className="inline-flex items-center gap-1 px-2 md:px-2.5 py-0.5 rounded-full text-[10px] md:text-[11px] font-semibold bg-white border border-gray-200 text-gray-500">
-                        <Archive size={11} className="text-gray-400" /> Archived
-                    </span>
-                )}
-            </div>
-            {!isArchived && (
-                <div className="relative z-20 flex items-center gap-1">
-                    <button
-                        type="button"
-                        onClick={() => handleEditEvent(item)}
-                        className="p-1 rounded-lg text-gray-400 hover:text-purple-600 hover:bg-purple-50 transition-colors cursor-pointer"
-                        aria-label={`Edit ${item.title}`}
-                    >
-                        <CheckCircle size={15} />
-                    </button>
-                    {canArchiveRecords && (
-                        <button
-                            type="button"
-                            onClick={() => item.id && handleDeleteEvent(item.id)}
-                            className="p-1 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-                            aria-label={`Archive ${item.title}`}
-                        >
-                            <Archive size={15} />
-                        </button>
-                    )}
-                </div>
-            )}
-        </div>
-        <h3 className="font-bold text-gray-900 text-sm md:text-lg leading-snug">{item.title}</h3>
-        <p className="text-xs md:text-sm text-gray-600 leading-relaxed whitespace-pre-wrap break-words line-clamp-2">
-            {item.description || 'No description provided.'}
-        </p>
-        <div className="rounded-lg md:rounded-none bg-slate-50/90 md:bg-transparent border border-slate-100 md:border-0 px-2.5 py-1.5 md:p-0 flex flex-wrap items-center gap-x-3 gap-y-1 md:gap-4 text-[11px] md:text-xs text-gray-500 mt-0.5 md:mt-1">
-            {item.location && (
-                <span className="flex items-center gap-1.5">
-                    <MapPin size={13} className="text-gray-400 shrink-0" />
-                    <span>{item.location}</span>
-                </span>
-            )}
-            {item.event_date && (
-                <span className="flex items-center gap-1.5">
-                    <Calendar size={13} className="text-gray-400 shrink-0" />
-                    <span>{item.event_date}</span>
-                </span>
-            )}
-        </div>
-    </div>
-);
-
-const ActivityCard = ({
-    item,
-    isArchived,
-    canArchiveRecords,
+    evaluations,
     handleEditEvent,
     handleDeleteEvent,
     onOpenExtend,
@@ -1483,295 +1355,249 @@ const ActivityCard = ({
     handleViewAbsent,
     handleViewRegistrants,
     handleViewFeedback,
-    setDetailEvent,
-    evaluations,
     handleBuildEvaluation,
     handleViewEvaluationResults
 }: any) => {
-    const { theme, body } = parseEventDescription(item.description);
+    const { theme, body } = parseEventDescription(detailEvent.description);
+    const isAnnouncement = detailEvent.type === 'Announcement';
+    const evalEntry = evaluations?.get(detailEvent.id);
 
-    return (
-        <div className="bg-white rounded-xl md:rounded-2xl p-3.5 md:p-6 border border-slate-200/80 shadow-xs hover:border-purple-300 hover:shadow-md transition-all duration-200 relative group flex flex-col gap-2">
-            <button
-                type="button"
-                aria-label={`View details for ${item.title}`}
-                className="absolute inset-0 z-10 cursor-pointer rounded-xl md:rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-purple-500"
-                onClick={() => setDetailEvent(item)}
-            />
-            {/* Top row: type label + badges on left, action links row on right */}
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
-                <div className="flex items-center gap-2 flex-wrap">
-                    <span className={`text-[11px] md:text-xs font-bold ${getTypeTextColor(item.type)}`}>
-                        {item.type}
-                    </span>
-                    {isArchived ? (
-                        <span className="inline-flex items-center gap-1 px-2 md:px-2.5 py-0.5 rounded-full text-[10px] md:text-[11px] font-semibold bg-white border border-gray-200 text-gray-500">
-                            <Archive size={11} className="text-gray-400" /> Archived
-                        </span>
-                    ) : (
-                        <>
-                            {item.attendance_required && (
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-50 text-red-600">
-                                    Required
+    return createPortal((
+        <div className="absolute inset-x-0 bottom-0 top-[4.25rem] max-sm:fixed max-sm:top-[3.15rem] max-sm:z-[45] z-20 flex bg-black/30 p-1.5 backdrop-blur-sm sm:p-3" onClick={onClose}>
+            <div role="dialog" aria-modal="true" aria-label={detailEvent.title} className="flex h-full w-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xl" onClick={(event) => event.stopPropagation()}>
+                <div className="px-4 py-4 sm:px-6 sm:py-5 border-b border-slate-100 bg-slate-50/70 flex items-start justify-between gap-4 shrink-0">
+                    <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <span className={`inline-flex rounded-full px-3 py-0.5 text-xs font-bold ${getEventTypeBadgeClass(detailEvent.type)}`}>
+                                {detailEvent.type}
+                            </span>
+                            {isArchived ? (
+                                <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-xs font-semibold text-slate-500">
+                                    <Archive size={11} /> Archived
                                 </span>
+                            ) : (
+                                <>
+                                    {isAttendanceActivityType(detailEvent.type) && detailEvent.attendance_required && (
+                                        <span className="inline-flex rounded-full bg-red-50 border border-red-200/70 px-2.5 py-0.5 text-xs font-bold text-red-600">Required</span>
+                                    )}
+                                    {isRegistrationEvent(detailEvent) && (
+                                        <span className="inline-flex rounded-full bg-emerald-50 border border-emerald-200/70 px-2.5 py-0.5 text-xs font-bold text-emerald-700">Registration</span>
+                                    )}
+                                </>
                             )}
-                            {isRegistrationEvent(item) && (
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
-                                    Registration
-                                </span>
-                            )}
-                        </>
-                    )}
+                        </div>
+                        <h3 className="mt-2 break-words text-lg sm:text-xl font-bold text-slate-900">{detailEvent.title}</h3>
+                    </div>
+                    <button type="button" aria-label="Close event details" onClick={onClose} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 cursor-pointer">
+                        <XCircle />
+                    </button>
                 </div>
 
-                {/* Top-right action links row (Chip bar on mobile, plain links on desktop) */}
-                <div className="relative z-20 flex items-center gap-1.5 sm:gap-4 flex-wrap text-[11px] md:text-xs font-semibold md:font-medium text-gray-600 md:text-gray-500 pt-1.5 md:pt-0 border-t border-slate-100 md:border-0">
-                    <button
-                        type="button"
-                        onClick={() => item.id && handleViewFeedback(item)}
-                        className="inline-flex items-center gap-1 rounded-lg md:rounded-none border border-slate-200/80 md:border-0 bg-slate-50/80 md:bg-transparent px-2 py-1 md:p-0 hover:text-amber-600 transition-colors cursor-pointer"
-                        aria-label={`Reviews (${item.feedbackCount || 0})`}
-                    >
-                        <Star size={12} className="md:w-[13px] md:h-[13px]" />
-                        <span>Reviews ({item.feedbackCount || 0})</span>
-                    </button>
-
-                    {isRegistrationEvent(item) && (
+                {/* Action Bar inside Detail Modal */}
+                {!isAnnouncement && (
+                    <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 bg-white px-4 py-2.5 sm:px-6 shrink-0">
                         <button
                             type="button"
-                            onClick={() => item.id && handleViewRegistrants(item)}
-                            className="inline-flex items-center gap-1 rounded-lg md:rounded-none border border-slate-200/80 md:border-0 bg-slate-50/80 md:bg-transparent px-2 py-1 md:p-0 hover:text-emerald-600 transition-colors cursor-pointer"
-                            aria-label={`Registrants (${item.registeredCount || 0})`}
+                            onClick={() => { onClose(); if (detailEvent.id) handleViewFeedback(detailEvent); }}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50/80 px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-amber-300 hover:bg-amber-50 hover:text-amber-700 transition cursor-pointer"
+                            aria-label={`Reviews (${detailEvent.feedbackCount || 0})`}
                         >
-                            <Users size={12} className="md:w-[13px] md:h-[13px]" />
-                            <span>Registrants ({item.registeredCount || 0})</span>
+                            <Star size={13} className="text-amber-500" />
+                            <span>Reviews ({detailEvent.feedbackCount || 0})</span>
                         </button>
-                    )}
 
-                    <button
-                        type="button"
-                        onClick={() => item.id && handleViewAttendees(item)}
-                        className="inline-flex items-center gap-1 rounded-lg md:rounded-none border border-slate-200/80 md:border-0 bg-slate-50/80 md:bg-transparent px-2 py-1 md:p-0 hover:text-blue-600 transition-colors cursor-pointer"
-                        aria-label={`Attendees (${item.attendees || 0})`}
-                    >
-                        <Users size={12} className="md:w-[13px] md:h-[13px]" />
-                        <span>Attendees ({item.attendees || 0})</span>
-                    </button>
-
-                    <button
-                        type="button"
-                        onClick={() => item.id && handleViewAbsent(item)}
-                        className="inline-flex items-center gap-1 rounded-lg md:rounded-none border border-slate-200/80 md:border-0 bg-slate-50/80 md:bg-transparent px-2 py-1 md:p-0 hover:text-red-600 transition-colors cursor-pointer"
-                        aria-label="Absent"
-                    >
-                        <UserX size={12} className="md:w-[13px] md:h-[13px]" />
-                        <span>Absent</span>
-                    </button>
-
-                    {evaluations?.get(item.id) ? (
-                        <button
-                            type="button"
-                            onClick={() => item.id && handleViewEvaluationResults(item)}
-                            className="inline-flex items-center gap-1 rounded-lg md:rounded-none border border-slate-200/80 md:border-0 bg-slate-50/80 md:bg-transparent px-2 py-1 md:p-0 hover:text-purple-600 transition-colors cursor-pointer"
-                            aria-label={`Evaluation (${evaluations.get(item.id).responseCount})`}
-                        >
-                            <ClipboardList size={12} className="md:w-[13px] md:h-[13px]" />
-                            <span>
-                                {item.audience_type === 'peer_facilitators' ? 'Peer Evaluation' : 'Evaluation'} ({evaluations.get(item.id).responseCount})
-                            </span>
-                        </button>
-                    ) : !isArchived ? (
-                        <button
-                            type="button"
-                            onClick={() => item.id && handleBuildEvaluation(item)}
-                            className="inline-flex items-center gap-1 rounded-lg md:rounded-none border border-slate-200/80 md:border-0 bg-slate-50/80 md:bg-transparent px-2 py-1 md:p-0 hover:text-purple-600 transition-colors cursor-pointer"
-                            aria-label="Create Evaluation"
-                        >
-                            <Plus size={12} className="md:w-[13px] md:h-[13px]" />
-                            <span>
-                                {item.audience_type === 'peer_facilitators' ? 'Create Peer Evaluation' : 'Create Evaluation'}
-                            </span>
-                        </button>
-                    ) : null}
-
-                    <button
-                        type="button"
-                        onClick={() => onOpenExtend(item)}
-                        className="inline-flex items-center gap-1 rounded-lg md:rounded-none border border-slate-200/80 md:border-0 bg-slate-50/80 md:bg-transparent px-2 py-1 md:p-0 hover:text-teal-600 transition-colors cursor-pointer"
-                        aria-label="Extend attendance"
-                    >
-                        <Clock size={12} className="md:w-[13px] md:h-[13px]" />
-                        <span>Extend attendance</span>
-                    </button>
-
-                    {!isArchived && (
-                        <>
+                        {isRegistrationEvent(detailEvent) && (
                             <button
                                 type="button"
-                                onClick={() => onOpenReschedule(item)}
-                                className="inline-flex items-center gap-1 rounded-lg md:rounded-none border border-slate-200/80 md:border-0 bg-slate-50/80 md:bg-transparent px-2 py-1 md:p-0 hover:text-indigo-600 transition-colors cursor-pointer"
-                                aria-label="Reschedule"
+                                onClick={() => { onClose(); if (detailEvent.id) handleViewRegistrants(detailEvent); }}
+                                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50/80 px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 transition cursor-pointer"
+                                aria-label={`Registrants (${detailEvent.registeredCount || 0})`}
                             >
-                                <Calendar size={12} className="md:w-[13px] md:h-[13px]" />
-                                <span>Reschedule</span>
+                                <Users size={13} className="text-emerald-600" />
+                                <span>Registrants ({detailEvent.registeredCount || 0})</span>
                             </button>
+                        )}
+
+                        <button
+                            type="button"
+                            onClick={() => { onClose(); if (detailEvent.id) handleViewAttendees(detailEvent); }}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50/80 px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 transition cursor-pointer"
+                            aria-label={`Attendees (${detailEvent.attendees || 0})`}
+                        >
+                            <Users size={13} className="text-blue-600" />
+                            <span>Attendees ({detailEvent.attendees || 0})</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => { onClose(); if (detailEvent.id) handleViewAbsent(detailEvent); }}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50/80 px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 transition cursor-pointer"
+                            aria-label="Absent"
+                        >
+                            <UserX size={13} className="text-rose-500" />
+                            <span>Absent</span>
+                        </button>
+
+                        {evalEntry ? (
                             <button
                                 type="button"
-                                onClick={() => handleEditEvent(item)}
-                                className="p-1 rounded-lg md:rounded border border-slate-200/80 md:border-0 bg-slate-50/80 md:bg-transparent text-gray-500 md:text-gray-400 hover:text-purple-600 hover:bg-purple-50 transition-colors cursor-pointer"
-                                aria-label={`Edit ${item.title}`}
+                                onClick={() => { onClose(); if (detailEvent.id) handleViewEvaluationResults(detailEvent); }}
+                                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50/80 px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-blue-300 hover:bg-blue-50 hover:text-[#0c2348] transition cursor-pointer"
+                                aria-label={`Evaluation (${evalEntry.responseCount})`}
                             >
-                                <CheckCircle size={14} />
+                                <ClipboardList size={13} className="text-[#0c2348]" />
+                                <span>
+                                    {detailEvent.audience_type === 'peer_facilitators' ? 'Peer Evaluation' : 'Evaluation'} ({evalEntry.responseCount})
+                                </span>
                             </button>
-                            {canArchiveRecords && (
-                                <button
-                                    type="button"
-                                    onClick={() => item.id && handleDeleteEvent(item.id)}
-                                    className="p-1 rounded-lg md:rounded border border-slate-200/80 md:border-0 bg-slate-50/80 md:bg-transparent text-gray-500 md:text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-                                    aria-label={`Archive ${item.title}`}
-                                >
-                                    <Archive size={14} />
-                                </button>
-                            )}
-                        </>
+                        ) : !isArchived ? (
+                            <button
+                                type="button"
+                                onClick={() => { onClose(); if (detailEvent.id) handleBuildEvaluation(detailEvent); }}
+                                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50/80 px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-blue-300 hover:bg-blue-50 hover:text-[#0c2348] transition cursor-pointer"
+                                aria-label="Create Evaluation"
+                            >
+                                <Plus size={13} className="text-[#0c2348]" />
+                                <span>
+                                    {detailEvent.audience_type === 'peer_facilitators' ? 'Create Peer Evaluation' : 'Create Evaluation'}
+                                </span>
+                            </button>
+                        ) : null}
+
+                        <button
+                            type="button"
+                            onClick={() => { onClose(); onOpenExtend(detailEvent); }}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50/80 px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700 transition cursor-pointer"
+                            aria-label="Extend attendance"
+                        >
+                            <Clock size={13} className="text-teal-600" />
+                            <span>Extend attendance</span>
+                        </button>
+                    </div>
+                )}
+
+                <div className="flex-1 p-4 sm:p-6 space-y-4 overflow-y-auto">
+                    {theme && (
+                        <div className="rounded-2xl border border-blue-200/70 bg-blue-50/60 px-4 py-3 text-sm font-semibold text-blue-700">
+                            Theme: &quot;{theme}&quot;
+                        </div>
                     )}
+
+                    <section className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4 sm:p-5">
+                        <h4 className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Description</h4>
+                        <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-700">
+                            {body || (!theme ? detailEvent.description : '') || 'No description provided.'}
+                        </p>
+                    </section>
+
+                    <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
+                        {detailEvent.location && (
+                            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/55 px-4 py-3">
+                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Location</p>
+                                <p className="text-xs sm:text-sm font-bold text-slate-900">{detailEvent.location}</p>
+                            </div>
+                        )}
+                        {detailEvent.event_date && (
+                            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/55 px-4 py-3">
+                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Date</p>
+                                <p className="text-xs sm:text-sm font-bold text-slate-900">{detailEvent.event_date}</p>
+                            </div>
+                        )}
+                        {detailEvent.event_time && (
+                            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/55 px-4 py-3">
+                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Time</p>
+                                <p className="text-xs sm:text-sm font-bold text-slate-900">{detailEvent.event_time}{detailEvent.end_time ? ` → ${detailEvent.end_time}` : ''}</p>
+                            </div>
+                        )}
+                        {isAttendanceActivityType(detailEvent.type) && (
+                            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/55 px-4 py-3">
+                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Attendance &amp; Rating</p>
+                                <p className="text-xs sm:text-sm font-bold text-slate-900">
+                                    {detailEvent.attendees || 0} Attendees{detailEvent.avgRating ? ` · ★ ${detailEvent.avgRating}` : ''}
+                                </p>
+                            </div>
+                        )}
+                        {isRegistrationEvent(detailEvent) && (
+                            <div className="rounded-2xl border border-emerald-200/70 bg-emerald-50/60 px-4 py-3">
+                                <p className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider mb-1">Registrants</p>
+                                <p className="text-xs sm:text-sm font-bold text-slate-900">{detailEvent.registeredCount || 0}{detailEvent.capacity ? ` / ${detailEvent.capacity}` : ''}</p>
+                            </div>
+                        )}
+                        {isRegistrationEvent(detailEvent) && (
+                            <div className="rounded-2xl border border-emerald-200/70 bg-emerald-50/60 px-4 py-3">
+                                <p className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider mb-1">Deadline</p>
+                                <p className="text-xs sm:text-sm font-bold text-slate-900">{formatRegistrationDeadline(detailEvent.registration_deadline)}</p>
+                            </div>
+                        )}
+                        {isRegistrationEvent(detailEvent) && (
+                            <div className="rounded-2xl border border-emerald-200/70 bg-emerald-50/60 px-4 py-3">
+                                <p className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider mb-1">Walk-ins</p>
+                                <p className="text-xs sm:text-sm font-bold text-slate-900">{detailEvent.allow_walk_ins ? 'Allowed' : 'Not allowed'}</p>
+                            </div>
+                        )}
+                        {isAttendanceActivityType(detailEvent.type) && (
+                            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/55 p-4 sm:col-span-2 lg:col-span-4">
+                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">
+                                    Audience — {detailEvent.audience_type === 'peer_facilitators' ? 'Peer Facilitators Only' : getAudienceModeLabel(detailEvent)}
+                                </p>
+                                <ul className="space-y-1.5 text-xs sm:text-sm text-slate-700">
+                                    {getAudienceBulletItems(detailEvent).map((bullet) => (
+                                        <li key={bullet} className="flex items-start gap-2">
+                                            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0c2348]" />
+                                            <span className="min-w-0 break-words">{bullet}</span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
+                    </div>
+                </div>
+
+                <div className="px-4 py-3.5 sm:px-6 border-t border-slate-100 bg-slate-50/60 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                        {!isArchived && !isAnnouncement && (
+                            <Button
+                                variant="secondary"
+                                size="sm"
+                                className="!rounded-xl"
+                                leftIcon={<Calendar size={14} />}
+                                onClick={() => { onClose(); onOpenReschedule(detailEvent); }}
+                            >
+                                Reschedule
+                            </Button>
+                        )}
+                        {!isArchived && (
+                            <Button
+                                variant="primary"
+                                size="sm"
+                                className="!rounded-xl !bg-[#0c2348] hover:!bg-[#143263]"
+                                leftIcon={<Edit size={14} />}
+                                aria-label={`Edit ${detailEvent.title}`}
+                                onClick={() => { onClose(); handleEditEvent(detailEvent); }}
+                            >
+                                Edit
+                            </Button>
+                        )}
+                        {!isArchived && canArchiveRecords && (
+                            <Button
+                                variant="secondary"
+                                size="sm"
+                                className="!rounded-xl !text-amber-700 !border-amber-200 hover:!bg-amber-50"
+                                leftIcon={<Archive size={14} />}
+                                aria-label={`Archive ${detailEvent.title}`}
+                                onClick={() => { onClose(); if (detailEvent.id) handleDeleteEvent(detailEvent.id); }}
+                            >
+                                Archive
+                            </Button>
+                        )}
+                    </div>
+                    <Button variant="secondary" size="sm" className="!rounded-xl ml-auto" onClick={onClose}>
+                        Close
+                    </Button>
                 </div>
             </div>
-
-            {/* Title */}
-            <h3 className="font-bold text-gray-900 text-sm md:text-lg leading-snug">{item.title}</h3>
-
-            {/* Theme line in blue with 💙 prefix */}
-            {theme && (
-                <p className="text-xs md:text-sm font-medium text-blue-600">
-                    💙 Theme: &quot;{theme}&quot;
-                </p>
-            )}
-
-            {/* Description body */}
-            {body ? (
-                <p className="text-xs md:text-sm text-gray-600 leading-relaxed whitespace-pre-wrap break-words line-clamp-2">
-                    {body}
-                </p>
-            ) : !theme && (
-                <p className="text-xs md:text-sm text-gray-600 leading-relaxed whitespace-pre-wrap break-words line-clamp-2">
-                    {item.description || 'No description provided.'}
-                </p>
-            )}
-
-            {/* Meta row: location, date, time range, attendee count, star rating */}
-            <div className="rounded-lg md:rounded-none bg-slate-50/90 md:bg-transparent border border-slate-100 md:border-0 px-2.5 py-1.5 md:p-0 flex flex-wrap items-center gap-x-3 gap-y-1.5 md:gap-4 text-[11px] md:text-xs text-gray-500 mt-0.5 md:mt-1">
-                {item.location && (
-                    <span className="flex items-center gap-1.5">
-                        <MapPin size={13} className="text-gray-400 shrink-0" />
-                        <span>{item.location}</span>
-                    </span>
-                )}
-                {item.event_date && (
-                    <span className="flex items-center gap-1.5">
-                        <Calendar size={13} className="text-gray-400 shrink-0" />
-                        <span>{item.event_date}</span>
-                    </span>
-                )}
-                {item.event_time && (
-                    <span className="flex items-center gap-1.5">
-                        <Clock size={13} className="text-gray-400 shrink-0" />
-                        <span>{item.event_time}{item.end_time ? ` → ${item.end_time}` : ''}</span>
-                    </span>
-                )}
-                <span className="flex items-center gap-1.5 text-purple-600 font-semibold">
-                    <Users size={13} className="text-purple-500 shrink-0" />
-                    <span>{item.attendees || 0} Attendees</span>
-                </span>
-                {isRegistrationEvent(item) && (
-                    <span className="flex items-center gap-1.5 text-emerald-600 font-semibold">
-                        <Users size={13} className="text-emerald-500 shrink-0" />
-                        <span>{item.registeredCount || 0}{item.capacity ? `/${item.capacity}` : ''} Registered</span>
-                    </span>
-                )}
-                {item.avgRating && (
-                    <span className="flex items-center gap-1.5 text-amber-600 font-semibold">
-                        <Star size={13} className="text-amber-500 fill-amber-500 shrink-0" />
-                        <span>{item.avgRating} {item.feedbackCount ? `(${item.feedbackCount})` : ''}</span>
-                    </span>
-                )}
-            </div>
-
-            {/* Audience tag at bottom */}
-            <div className="flex items-center gap-1.5 text-[11px] md:text-xs text-gray-500 mt-0.5 md:mt-1">
-                <Users size={13} className="text-gray-400 shrink-0" />
-                {item.audience_type === 'peer_facilitators' ? (
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        Peer Facilitators Only
-                    </span>
-                ) : (
-                    <span>{getAudienceModeLabel(item)}</span>
-                )}
-            </div>
         </div>
-    );
-};
-
-const EventListSection = ({
-    eventFilter, events, archivedEvents, canArchiveRecords, handleEditEvent, onOpenExtend, onOpenReschedule, handleViewAttendees, handleViewAbsent, handleViewRegistrants, handleViewFeedback, setDetailEvent, handleDeleteEvent, evaluations, handleBuildEvaluation, handleViewEvaluationResults,
-    displayItems: explicitDisplayItems, isArchivedTab: explicitIsArchivedTab
-}: any) => {
-    const isArchivedTab = explicitIsArchivedTab !== undefined ? explicitIsArchivedTab : eventFilter === 'Archived';
-    const displayItems = explicitDisplayItems !== undefined ? explicitDisplayItems : (
-        isArchivedTab
-            ? (archivedEvents || [])
-            : (events || []).filter((item: SystemEvent) => eventFilter === 'All Items' || isVisibleForStaffFilter(item, eventFilter))
-    );
-
-    if (displayItems.length === 0) {
-        return (
-            <div className="flex flex-col items-center justify-center py-14 md:py-28 px-4 text-center">
-                <div className="w-12 h-12 rounded-xl bg-gray-100 border border-gray-200/60 flex items-center justify-center text-gray-400 mb-3 shadow-xs">
-                    <Calendar size={22} className="text-gray-400" />
-                </div>
-                <p className="text-xs md:text-sm font-semibold text-gray-700">
-                    No active events or announcements found.
-                </p>
-            </div>
-        );
-    }
-
-    return (
-        <div className="space-y-2.5 md:space-y-4">
-            {displayItems.map((item: SystemEvent) => (
-                item.type === 'Announcement' ? (
-                    <AnnouncementCard
-                        key={item.id}
-                        item={item}
-                        isArchived={isArchivedTab}
-                        canArchiveRecords={canArchiveRecords}
-                        handleEditEvent={handleEditEvent}
-                        handleDeleteEvent={handleDeleteEvent}
-                        setDetailEvent={setDetailEvent}
-                    />
-                ) : (
-                    <ActivityCard
-                        key={item.id}
-                        item={item}
-                        isArchived={isArchivedTab}
-                        canArchiveRecords={canArchiveRecords}
-                        handleEditEvent={handleEditEvent}
-                        handleDeleteEvent={handleDeleteEvent}
-                        onOpenExtend={onOpenExtend}
-                        onOpenReschedule={onOpenReschedule}
-                        handleViewAttendees={handleViewAttendees}
-                        handleViewAbsent={handleViewAbsent}
-                        handleViewRegistrants={handleViewRegistrants}
-                        handleViewFeedback={handleViewFeedback}
-                        setDetailEvent={setDetailEvent}
-                        evaluations={evaluations}
-                        handleBuildEvaluation={handleBuildEvaluation}
-                        handleViewEvaluationResults={handleViewEvaluationResults}
-                    />
-                )
-            ))}
-        </div>
-    );
+    ), document.getElementById('staff-content-region') || document.body);
 };
 
 const CareStaffEventsPage = ({ functions }: CareStaffEventsPageProps) => {
@@ -2015,22 +1841,31 @@ const CareStaffEventsPage = ({ functions }: CareStaffEventsPageProps) => {
 
     const filteredEvents = mobileSearchTerm.trim()
         ? baseFilteredEvents.filter((item: SystemEvent) => {
-              const q = mobileSearchTerm.trim().toLowerCase();
-              return (
-                  String(item.title || '').toLowerCase().includes(q) ||
-                  String(item.description || '').toLowerCase().includes(q) ||
-                  String(item.location || '').toLowerCase().includes(q) ||
-                  String(item.type || '').toLowerCase().includes(q)
-              );
-          })
+            const q = mobileSearchTerm.trim().toLowerCase();
+            return (
+                String(item.title || '').toLowerCase().includes(q) ||
+                String(item.description || '').toLowerCase().includes(q) ||
+                String(item.location || '').toLowerCase().includes(q) ||
+                String(item.type || '').toLowerCase().includes(q)
+            );
+        })
         : baseFilteredEvents;
 
+    const { pageSize: eventsPageSize, onFitPageSize: onFitEventsPageSize } = useCareFitPageSize(EVENTS_PAGE_SIZE, currentPage, setCurrentPage);
     const totalEvents = filteredEvents.length;
-    const totalPages = Math.max(1, Math.ceil(totalEvents / EVENTS_PAGE_SIZE));
+    const totalPages = Math.max(1, Math.ceil(totalEvents / eventsPageSize));
     const safePage = Math.min(Math.max(1, currentPage), totalPages);
-    const startItem = totalEvents === 0 ? 0 : (safePage - 1) * EVENTS_PAGE_SIZE + 1;
-    const endItem = Math.min(safePage * EVENTS_PAGE_SIZE, totalEvents);
-    const paginatedEvents = filteredEvents.slice((safePage - 1) * EVENTS_PAGE_SIZE, safePage * EVENTS_PAGE_SIZE);
+    const paginatedEvents = filteredEvents.slice((safePage - 1) * eventsPageSize, safePage * eventsPageSize);
+    const [localDetailEvent, setLocalDetailEvent] = useState<SystemEvent | null>(null);
+    const activeDetailEvent = detailEvent || localDetailEvent;
+    const openDetailEvent = (item: SystemEvent) => {
+        setLocalDetailEvent(item);
+        setDetailEvent?.(item);
+    };
+    const closeDetailEvent = () => {
+        setLocalDetailEvent(null);
+        setDetailEvent?.(null);
+    };
 
     return (
         <>
@@ -2038,7 +1873,7 @@ const CareStaffEventsPage = ({ functions }: CareStaffEventsPageProps) => {
                 {/* Header Banner (Dark Gradient: Compact on Mobile, Unchanged on Desktop) */}
                 <div
                     style={{ background: 'linear-gradient(135deg, #0b1d3a 0%, #1e3a8a 100%)' }}
-                    className="rounded-xl md:rounded-3xl px-3 py-2.5 sm:p-5 md:p-6 text-white shadow-md border border-purple-900/40 flex flex-col md:flex-row md:items-center md:justify-between gap-2 md:gap-4 shrink-0"
+                    className="rounded-xl md:rounded-3xl px-3 py-2.5 sm:p-5 md:p-6 text-white shadow-md border border-white/10 flex flex-col md:flex-row md:items-center md:justify-between gap-2 md:gap-4 shrink-0"
                 >
                     <div className="flex items-center justify-between md:block gap-2">
                         <div className="min-w-0">
@@ -2147,12 +1982,12 @@ const CareStaffEventsPage = ({ functions }: CareStaffEventsPageProps) => {
                     </div>
                 </div>
 
-                {/* White Toolbar: Mobile Search + Counter Row & Horizontally Scrollable Filter Tabs */}
-                <div className="bg-white rounded-xl md:rounded-3xl border border-slate-200/80 p-2 md:px-6 md:py-3 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 md:gap-3 shrink-0 w-full min-w-0 overflow-hidden">
-                    {/* Mobile Search + Active/Archived Counter (Top row on Mobile, Far-right counter on Desktop) */}
-                    <div className="order-1 sm:order-2 flex items-center justify-between gap-1.5 w-full sm:w-auto shrink-0">
-                        <div className="relative flex-1 min-w-0 sm:hidden">
-                            <Search size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                {/* White Toolbar: Unified Search + Counter Row & Horizontally Scrollable Filter Tabs */}
+                <div className="bg-white rounded-xl md:rounded-3xl border border-slate-200/85 p-2 md:px-4 md:py-2.5 shadow-2xs flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2 shrink-0 w-full min-w-0 overflow-hidden">
+                    {/* Search + Active/Archived Counter */}
+                    <div className="order-1 xl:order-2 flex items-center justify-between gap-2 w-full xl:w-auto shrink-0">
+                        <div className="relative flex-1 xl:w-64 min-w-0">
+                            <Search size={13} className="pointer-events-none absolute left-2.5 md:left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                             <input
                                 type="text"
                                 value={mobileSearchTerm}
@@ -2162,33 +1997,33 @@ const CareStaffEventsPage = ({ functions }: CareStaffEventsPageProps) => {
                                 }}
                                 placeholder="Search title, venue, or theme..."
                                 aria-label="Search events and announcements"
-                                className="w-full rounded-lg border border-slate-200 bg-slate-50/70 pl-7 pr-6 py-1 text-[11px] font-medium text-slate-800 placeholder:text-slate-400 focus:border-purple-400 focus:bg-white focus:outline-none"
+                                className="w-full rounded-lg md:rounded-full border border-slate-200 bg-slate-50/70 md:bg-white pl-7 md:pl-9 pr-6 md:pr-8 py-1 md:py-1.5 text-[11px] md:text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/15"
                             />
                             {mobileSearchTerm && (
                                 <button
                                     type="button"
                                     onClick={() => setMobileSearchTerm('')}
                                     aria-label="Clear search"
-                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                                    className="absolute right-2 md:right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                                 >
                                     <X size={12} />
                                 </button>
                             )}
                         </div>
 
-                        <span className="rounded-lg sm:rounded-none bg-purple-50/80 sm:bg-transparent border border-purple-200/60 sm:border-0 px-2.5 py-1 sm:p-0 text-[10.5px] sm:text-xs font-bold sm:font-semibold text-purple-700 sm:text-gray-400 shrink-0">
+                        <span className="rounded-lg md:rounded-full bg-slate-100/90 border border-slate-200/80 px-2.5 md:px-3 py-1 text-[10.5px] md:text-xs font-bold text-[#0c2348] shrink-0 tabular-nums">
                             {eventFilter === 'Archived' ? `Archived: ${archivedEvents.length}` : `Active: ${events.length}`}
                         </span>
                     </div>
 
                     {/* Horizontally Scrollable Filter Pills */}
-                    <div className="order-2 sm:order-1 relative flex items-center w-full sm:w-auto min-w-0 flex-1">
+                    <div className="order-2 xl:order-1 relative flex items-center w-full xl:w-auto min-w-0 flex-1">
                         {canScrollLeft && (
                             <button
                                 type="button"
                                 onClick={() => handleScrollTabs('left')}
                                 aria-label="Scroll tabs left"
-                                className="absolute left-0.5 md:left-1 z-10 flex h-6 w-6 md:h-7 md:w-7 items-center justify-center rounded-full bg-white/95 text-slate-600 shadow-md border border-slate-200 hover:bg-slate-50 hover:text-purple-600 transition-all shrink-0 cursor-pointer"
+                                className="absolute left-0.5 md:left-1 z-10 flex h-6 w-6 md:h-7 md:w-7 items-center justify-center rounded-full bg-white/95 text-slate-600 shadow-md border border-slate-200 hover:bg-slate-50 hover:text-[#0c2348] transition-all shrink-0 cursor-pointer"
                             >
                                 <ChevronLeft size={14} />
                             </button>
@@ -2201,9 +2036,8 @@ const CareStaffEventsPage = ({ functions }: CareStaffEventsPageProps) => {
                             onPointerMove={handlePointerMove}
                             onPointerUp={handlePointerUpOrCancel}
                             onPointerCancel={handlePointerUpOrCancel}
-                            className={`flex items-center gap-1.5 md:gap-2 overflow-x-auto overflow-y-hidden py-0.5 px-0.5 w-full min-w-0 touch-pan-x overscroll-x-contain select-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden ${
-                                isPointerDown ? 'cursor-grabbing' : 'cursor-grab'
-                            }`}
+                            className={`flex items-center gap-1.5 md:gap-2 overflow-x-auto overflow-y-hidden py-0.5 px-0.5 w-full min-w-0 touch-pan-x overscroll-x-contain select-none [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden ${isPointerDown ? 'cursor-grabbing' : 'cursor-grab'
+                                }`}
                             style={{ WebkitOverflowScrolling: 'touch' }}
                         >
                             {eventTabs.map((tab) => {
@@ -2219,22 +2053,20 @@ const CareStaffEventsPage = ({ functions }: CareStaffEventsPageProps) => {
                                             setEventFilter(tab.id);
                                             setCurrentPage(1);
                                         }}
-                                        className={`inline-flex items-center gap-1.5 md:gap-2 rounded-full px-2.5 py-1 md:px-4 md:py-1.5 text-[10.5px] md:text-xs font-semibold border transition-all duration-150 shrink-0 select-none whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ${
-                                            isActive
-                                                ? 'bg-purple-600 text-white border-purple-600 shadow-xs'
-                                                : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
-                                        }`}
+                                        className={`inline-flex items-center gap-1.5 md:gap-2 rounded-full px-2.5 py-1 md:px-4 md:py-1.5 text-[10.5px] md:text-xs font-semibold border transition-all duration-150 shrink-0 select-none whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${isActive
+                                            ? 'bg-[#0c2348] text-white border-[#0c2348] shadow-xs'
+                                            : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'
+                                            }`}
                                     >
                                         {tab.id === 'Archived' && (
-                                            <Archive size={12} className={`md:w-[13px] md:h-[13px] ${isActive ? 'text-white' : 'text-gray-400'}`} />
+                                            <Archive size={12} className={`md:w-[13px] md:h-[13px] ${isActive ? 'text-white' : 'text-slate-400'}`} />
                                         )}
                                         <span>{tab.label}</span>
                                         <span
-                                            className={`inline-flex items-center justify-center min-w-[1.1rem] md:min-w-[1.25rem] h-4 md:h-5 px-1 md:px-1.5 rounded-full text-[9.5px] md:text-[11px] font-bold ${
-                                                isActive
-                                                    ? 'bg-white/20 text-white'
-                                                    : 'bg-gray-100 text-gray-500'
-                                            }`}
+                                            className={`inline-flex items-center justify-center min-w-[1.1rem] md:min-w-[1.25rem] h-4 md:h-5 px-1 md:px-1.5 rounded-full text-[9.5px] md:text-[11px] font-bold ${isActive
+                                                ? 'bg-white/20 text-white'
+                                                : 'bg-slate-100 text-slate-500'
+                                                }`}
                                         >
                                             {tab.count}
                                         </span>
@@ -2248,7 +2080,7 @@ const CareStaffEventsPage = ({ functions }: CareStaffEventsPageProps) => {
                                 type="button"
                                 onClick={() => handleScrollTabs('right')}
                                 aria-label="Scroll tabs right"
-                                className="absolute right-0.5 md:right-1 z-10 flex h-6 w-6 md:h-7 md:w-7 items-center justify-center rounded-full bg-white/95 text-slate-600 shadow-md border border-slate-200 hover:bg-slate-50 hover:text-purple-600 transition-all shrink-0 cursor-pointer"
+                                className="absolute right-0.5 md:right-1 z-10 flex h-6 w-6 md:h-7 md:w-7 items-center justify-center rounded-full bg-white/95 text-slate-600 shadow-md border border-slate-200 hover:bg-slate-50 hover:text-[#0c2348] transition-all shrink-0 cursor-pointer"
                             >
                                 <ChevronRight size={14} />
                             </button>
@@ -2256,81 +2088,131 @@ const CareStaffEventsPage = ({ functions }: CareStaffEventsPageProps) => {
                     </div>
                 </div>
 
-                {/* Mobile Section Header with Active Category & Tinted Quick Counters (Matches Student Population, Counseling & Support) */}
-                <div className="flex md:hidden items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-200/80 bg-white shadow-2xs shrink-0">
-                    <div className="min-w-0">
-                        <h2 className="text-xs font-extrabold text-slate-900 truncate">
-                            {eventFilter}
-                        </h2>
-                        <p className="text-[10px] font-medium text-slate-500">
-                            {totalEvents} {totalEvents === 1 ? 'item' : 'items'} shown
-                        </p>
-                    </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                        <div className="rounded-lg border border-sky-200/80 bg-[#eff6ff] px-2 py-0.5 text-center min-w-[56px]">
-                            <span className="block text-[8px] font-extrabold uppercase tracking-wider text-sky-600">Activities</span>
-                            <span className="block text-[11px] font-black text-sky-800 leading-tight">{activitiesCount}</span>
+                {/* Unified Multi-Column Vertically Aligned List Card */}
+                <CareUnifiedList
+                    ariaLabel="Events and announcements"
+                    onFitPageSize={onFitEventsPageSize}
+                    columns={[
+                        { key: 'title', label: 'Title' },
+                        { key: 'category', label: 'Category' },
+                        { key: 'audience', label: 'Audience' },
+                        { key: 'venue', label: 'Venue' },
+                        { key: 'date', label: 'Schedule' },
+                        { key: 'status', label: 'Engagement', align: 'right' }
+                    ]}
+                    isEmpty={paginatedEvents.length === 0}
+                    emptyIcon={<Calendar size={22} />}
+                    emptyTitle="No active events or announcements found."
+                    mobileHeader={(
+                        <div className="flex md:hidden items-center justify-between gap-2 px-3 py-2 border-b border-slate-100 bg-slate-50/40 shrink-0">
+                            <div className="min-w-0">
+                                <h2 className="text-xs font-extrabold text-slate-900 truncate">
+                                    {eventFilter}
+                                </h2>
+                                <p className="text-[10px] font-medium text-slate-500">
+                                    {totalEvents} {totalEvents === 1 ? 'item' : 'items'} shown
+                                </p>
+                            </div>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                                <div className="rounded-lg border border-sky-200/80 bg-[#eff6ff] px-2 py-0.5 text-center min-w-[56px]">
+                                    <span className="block text-[8px] font-extrabold uppercase tracking-wider text-sky-600">Activities</span>
+                                    <span className="block text-[11px] font-black text-sky-800 leading-tight">{activitiesCount}</span>
+                                </div>
+                                <div className="rounded-lg border border-amber-200/80 bg-[#fffbeb] px-2 py-0.5 text-center min-w-[54px]">
+                                    <span className="block text-[8px] font-extrabold uppercase tracking-wider text-amber-600">Notices</span>
+                                    <span className="block text-[11px] font-black text-amber-800 leading-tight">{announcementsCount}</span>
+                                </div>
+                            </div>
                         </div>
-                        <div className="rounded-lg border border-amber-200/80 bg-[#fffbeb] px-2 py-0.5 text-center min-w-[54px]">
-                            <span className="block text-[8px] font-extrabold uppercase tracking-wider text-amber-600">Notices</span>
-                            <span className="block text-[11px] font-black text-amber-800 leading-tight">{announcementsCount}</span>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Content Area */}
-                <div className="flex-1 min-h-0 overflow-y-auto space-y-2.5 md:space-y-4 rounded-xl md:rounded-none border border-slate-200/80 md:border-0 bg-white md:bg-transparent p-2 md:p-0 shadow-2xs md:shadow-none">
-                    <EventListSection
-                        eventFilter={eventFilter}
-                        events={events}
-                        archivedEvents={archivedEvents}
-                        displayItems={paginatedEvents}
-                        isArchivedTab={isArchivedTab}
-                        canArchiveRecords={canArchiveRecords}
-                        handleEditEvent={handleEditEvent}
-                        onOpenExtend={onOpenExtend}
-                        onOpenReschedule={onOpenReschedule}
-                        handleViewAttendees={handleViewAttendees}
-                        handleViewAbsent={(item: SystemEvent) => handleViewAttendees(item, 'absent')}
-                        handleViewRegistrants={handleViewRegistrants}
-                        handleViewFeedback={handleViewFeedback}
-                        setDetailEvent={setDetailEvent}
-                        handleDeleteEvent={handleDeleteEvent}
-                        evaluations={evaluations}
-                        handleBuildEvaluation={handleBuildEvaluation}
-                        handleViewEvaluationResults={handleViewEvaluationResults}
-                    />
-                </div>
-
-                {/* Pagination Container (FAB-safe pr-14 on mobile, unchanged on desktop) */}
-                <div className="sticky bottom-0 z-10 bg-white/95 md:bg-white backdrop-blur-md border border-slate-200/80 rounded-xl md:rounded-3xl px-3 py-2 pr-14 md:px-6 md:py-3 flex items-center justify-between text-[11px] md:text-xs text-slate-500 md:text-gray-500 shrink-0 shadow-xs">
-                    <div>
-                        Showing <span className="font-bold text-gray-900">{totalEvents === 0 ? 0 : `${startItem}–${endItem}`}</span> of <span className="font-bold text-gray-900">{totalEvents}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 md:gap-2">
-                        <button
-                            type="button"
-                            onClick={() => setCurrentPage(Math.max(1, safePage - 1))}
-                            disabled={isRefreshingData || safePage <= 1}
-                            className="inline-flex h-6 w-6 md:h-7 md:w-7 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 disabled:cursor-not-allowed disabled:opacity-40 transition-colors shadow-2xs cursor-pointer"
-                            aria-label="Previous page"
-                        >
-                            <ChevronLeft size={14} />
-                        </button>
-                        <span className="text-[11px] md:text-xs font-semibold text-gray-700 px-1">
-                            {safePage} / {totalPages}
-                        </span>
-                        <button
-                            type="button"
-                            onClick={() => setCurrentPage(Math.min(totalPages, safePage + 1))}
-                            disabled={isRefreshingData || safePage >= totalPages}
-                            className="inline-flex h-6 w-6 md:h-7 md:w-7 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 disabled:cursor-not-allowed disabled:opacity-40 transition-colors shadow-2xs cursor-pointer"
-                            aria-label="Next page"
-                        >
-                            <ChevronRight size={14} />
-                        </button>
-                    </div>
-                </div>
+                    )}
+                    pagination={{
+                        page: safePage,
+                        pageSize: eventsPageSize,
+                        total: totalEvents,
+                        itemLabel: 'items',
+                        disabled: isRefreshingData,
+                        onPageChange: setCurrentPage
+                    }}
+                >
+                    {paginatedEvents.map((item: SystemEvent) => {
+                        const isAnnouncement = item.type === 'Announcement';
+                        return (
+                            <CareUnifiedListRow
+                                key={item.id}
+                                onClick={() => openDetailEvent(item)}
+                                ariaLabel={`View details for ${item.title}`}
+                                leading={isAnnouncement ? <Bell size={16} /> : <Calendar size={16} />}
+                                badges={(
+                                    <>
+                                        {!isArchivedTab && item.attendance_required && (
+                                            <span className="rounded-full bg-red-50 border border-red-200/70 px-2 py-0.5 text-[10px] font-bold text-red-600">
+                                                Required
+                                            </span>
+                                        )}
+                                        {!isArchivedTab && isRegistrationEvent(item) && (
+                                            <span className="rounded-full bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                                                Registration
+                                            </span>
+                                        )}
+                                    </>
+                                )}
+                                cells={[
+                                    { content: item.title },
+                                    {
+                                        content: (
+                                            <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold ${getTypeTextColor(item.type)}`}>
+                                                {item.type}
+                                            </span>
+                                        ),
+                                        mobileLabel: 'Type',
+                                        className: 'whitespace-nowrap'
+                                    },
+                                    {
+                                        content: isAnnouncement
+                                            ? 'Campus-wide'
+                                            : (item.audience_type === 'peer_facilitators' ? 'Peer Facilitators Only' : getAudienceModeLabel(item)),
+                                        mobileLabel: 'Audience',
+                                        className: 'whitespace-nowrap'
+                                    },
+                                    {
+                                        content: item.location || (isAnnouncement ? 'Online / General' : 'TBA'),
+                                        title: item.location || undefined,
+                                        mobileLabel: 'Venue',
+                                        className: 'max-w-[14rem] truncate'
+                                    },
+                                    {
+                                        content: item.event_date || '—',
+                                        mobileLabel: 'Date',
+                                        className: 'whitespace-nowrap tabular-nums'
+                                    },
+                                    {
+                                        content: isArchivedTab ? (
+                                            <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                                                Archived
+                                            </span>
+                                        ) : isAnnouncement ? (
+                                            <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                                                Notice
+                                            </span>
+                                        ) : (
+                                            <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200/80 bg-blue-50/80 px-2.5 py-0.5 text-[10px] font-bold text-[#0c2348] tabular-nums">
+                                                <Users size={11} className="text-blue-600" />
+                                                <span>{item.attendees || 0} Attendees</span>
+                                                {item.avgRating && (
+                                                    <span className="ml-0.5 inline-flex items-center gap-0.5 text-amber-600">
+                                                        · <Star size={10} fill="currentColor" /> {item.avgRating}
+                                                    </span>
+                                                )}
+                                            </span>
+                                        ),
+                                        isStatus: true,
+                                        align: 'right'
+                                    }
+                                ]}
+                            />
+                        );
+                    })}
+                </CareUnifiedList>
             </div>
 
             {/* Event Modal - Enhanced for Create/Edit */}
@@ -2414,8 +2296,24 @@ const CareStaffEventsPage = ({ functions }: CareStaffEventsPageProps) => {
                 />
             )}
 
-            {detailEvent && (
-                <EventDetailModal detailEvent={detailEvent} setDetailEvent={setDetailEvent} />
+            {activeDetailEvent && (
+                <EventDetailModal
+                    detailEvent={activeDetailEvent}
+                    onClose={closeDetailEvent}
+                    isArchived={isArchivedTab}
+                    canArchiveRecords={canArchiveRecords}
+                    evaluations={evaluations}
+                    handleEditEvent={handleEditEvent}
+                    handleDeleteEvent={handleDeleteEvent}
+                    onOpenExtend={onOpenExtend}
+                    onOpenReschedule={onOpenReschedule}
+                    handleViewAttendees={handleViewAttendees}
+                    handleViewAbsent={(item: SystemEvent) => handleViewAttendees(item, 'absent')}
+                    handleViewRegistrants={handleViewRegistrants}
+                    handleViewFeedback={handleViewFeedback}
+                    handleBuildEvaluation={handleBuildEvaluation}
+                    handleViewEvaluationResults={handleViewEvaluationResults}
+                />
             )}
 
             {showTemplatesModal && (

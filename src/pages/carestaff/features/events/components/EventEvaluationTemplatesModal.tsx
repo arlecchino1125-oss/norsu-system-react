@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ClipboardList, Plus, Trash2 } from 'lucide-react';
+import { ClipboardList, Plus, Trash2 } from '../../../../../components/icons/solarIcons';
 
 import Modal from '../../../../../components/ui/Modal';
 import { Button } from '../../../../../components/ui/Button';

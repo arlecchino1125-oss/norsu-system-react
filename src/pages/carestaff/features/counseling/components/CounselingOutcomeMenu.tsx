@@ -8,7 +8,7 @@ import {
     Clock,
     Lock,
     XCircle
-} from 'lucide-react';
+} from '../../../../../components/icons/solarIcons';
 import { ContextMenu, ContextMenuPosition } from '../../../../../components/ui/ContextMenu';
 import {
     COUNSELING_STATUS,

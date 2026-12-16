@@ -5,7 +5,7 @@ import {
     Users, Search, Download, XCircle, Edit, Trash2, Plus, Key, Archive,
     PieChart, List, UploadCloud, Info, ArrowUpDown, Activity, TrendingUp,
     Eye, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, FileSpreadsheet, RefreshCw, User, Settings
-} from 'lucide-react';
+} from '../../../../../components/icons/solarIcons';
 import { supabase } from '../../../../../lib/supabase';
 import { invokeEdgeFunction } from '../../../../../lib/invokeEdgeFunction';
 import { usePermissions } from '../../../../../hooks/usePermissions';
@@ -47,6 +47,7 @@ import { getProfileCategoryForDatabaseField } from '../../../../../services/r2Do
 import { PROFILE_CATEGORIES } from '../profileCategories';
 import { ExportProgressState, INITIAL_EXPORT_PROGRESS_STATE } from '../../../../../components/ExportProgressModal';
 import { useResponsivePageSize } from '../../../../../hooks/useResponsivePageSize';
+import { useCareFitPageSize } from '../../../components/CareUnifiedList';
 import {
     STUDENT_PROFILE_EXPORT_LINK_EXPIRES_SECONDS,
     YEAR_LEVEL_OPTIONS,
@@ -334,7 +335,8 @@ export function useCareStaffPopulation({
     const activeFilterCount = [departmentFilter, courseFilter, yearFilter, statusFilter, schoolYearFilter, sectionFilter]
         .filter(v => v !== 'All').length + (searchTerm ? 1 : 0) + (hasNoteFilter ? 1 : 0) + (atRiskFilter ? 1 : 0) + (backgroundFilter.length ? 1 : 0);
     const [viewMode, setViewMode] = useState<'list' | 'stats' | 'export'>('list');
-    const itemsPerPage = useResponsivePageSize(undefined, 15);
+    const fallbackItemsPerPage = useResponsivePageSize(undefined, 15);
+    const { pageSize: itemsPerPage, onFitPageSize: onFitItemsPerPage } = useCareFitPageSize(fallbackItemsPerPage, currentPage, setCurrentPage);
     const [tableStudents, setTableStudents] = useState<any[]>([]);
     const [tableStudentsTotal, setTableStudentsTotal] = useState(0);
     const [tableLoading, setTableLoading] = useState(false);
@@ -788,6 +790,7 @@ export function useCareStaffPopulation({
             sectionFilter,
             currentPage,
             itemsPerPage,
+        onFitItemsPerPage,
             sortConfig.key,
             sortConfig.direction,
             annotationStudentIdsKey,
@@ -1876,6 +1879,7 @@ export function useCareStaffPopulation({
         viewMode,
         setViewMode,
         itemsPerPage,
+        onFitItemsPerPage,
         tableStudents,
         setTableStudents,
         tableStudentsTotal,

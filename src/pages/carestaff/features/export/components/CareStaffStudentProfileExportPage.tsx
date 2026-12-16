@@ -12,7 +12,7 @@ import {
     Check,
     ChevronDown,
     X
-} from 'lucide-react';
+} from '../../../../../components/icons/solarIcons';
 import { getAllStudentsForExport, getStudentByStudentId } from '../../../../../services/careStaffService';
 import { ResolvedProfileImage } from '../../../../../components/ResolvedProfileImage';
 import {

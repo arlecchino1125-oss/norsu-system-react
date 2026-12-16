@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Plus, XCircle, Download, RefreshCw, Edit, User, Users, Search, X, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Calendar } from 'lucide-react';
+import { Plus, XCircle, Download, RefreshCw, Edit, Award, Users, Search, X, ChevronDown, ChevronUp } from '../../../../../components/icons/solarIcons';
 import { Button } from '../../../../../components/ui/Button';
+import { CareUnifiedList, CareUnifiedListRow, useCareFitPageSize } from '../../../components/CareUnifiedList';
 import { useCareStaffScholarship } from '../hooks/useCareStaffScholarship';
 import type { CareStaffScholarshipPageProps } from '../hooks/useCareStaffScholarship';
 
@@ -22,8 +23,8 @@ const ScholarshipFormModal = ({ isEditing, loading, form, setForm, onClose, onSa
         <div className="relative flex h-full w-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xl animate-scale-in">
             <div className="flex shrink-0 items-center justify-between border-b border-slate-100 px-3.5 py-2.5 md:px-6 md:py-5 gap-2.5">
                 <div className="flex items-center gap-2.5 min-w-0">
-                    <span aria-hidden="true" className="md:hidden flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-600 border border-purple-100">
-                        <Plus size={16} className="stroke-[2.5]" />
+                    <span aria-hidden="true" className="md:hidden flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-50 text-[#0c2348] border border-slate-200/80">
+                        <Plus size={16} />
                     </span>
                     <div className="min-w-0">
                         <h3 className="font-extrabold md:font-bold text-sm md:text-lg text-slate-900 truncate">{isEditing ? 'Edit Scholarship' : 'Add New Scholarship'}</h3>
@@ -201,31 +202,60 @@ const ApplicantsModal = ({ scholarship, loading, error, applicants, getStudentFu
     </div>
 );
 
-const ScholarshipDetailModal = ({ scholarship, onEdit, onClose }: any) => (
+const ScholarshipDetailModal = ({
+    scholarship,
+    isActiveSection = true,
+    onViewApplicants,
+    onExportApplicants,
+    onEdit,
+    onClose
+}: any) => (
     <div className="absolute inset-x-0 bottom-0 top-[4.25rem] max-md:top-0 z-20 flex bg-slate-950/30 p-1.5 backdrop-blur-[2px] sm:p-3" onClick={onClose}>
         <div className="relative flex h-full w-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xl animate-scale-in" onClick={(event) => event.stopPropagation()}>
             <div className="flex shrink-0 items-start justify-between gap-4 border-b border-slate-100 px-4 py-3.5 md:px-6 md:py-5">
                 <div>
-                    <h3 className="font-bold text-base md:text-lg text-gray-900">{scholarship.title}</h3>
-                    <p className="text-xs text-gray-500 mt-1">Deadline: {scholarship.deadline ? new Date(scholarship.deadline).toLocaleDateString() : 'N/A'}</p>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="font-bold text-base md:text-lg text-slate-900">{scholarship.title}</h3>
+                        <span className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wider border ${isActiveSection
+                                ? 'border-emerald-200/80 bg-emerald-50 text-emerald-700'
+                                : 'border-slate-200 bg-slate-100 text-slate-600'
+                            }`}>
+                            {isActiveSection ? 'Open' : 'Closed'}
+                        </span>
+                    </div>
+                    <p className="text-xs text-slate-500 mt-1">
+                        Deadline: {scholarship.deadline ? new Date(scholarship.deadline).toLocaleDateString() : 'N/A'}
+                    </p>
                 </div>
-                <Button variant="ghost" size="sm" aria-label="Close scholarship details" onClick={onClose}><XCircle className="text-gray-400 hover:text-gray-600" /></Button>
-            </div>
-            <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-4 md:px-6 md:py-5">
-                <section>
-                    <h4 className="text-xs font-bold uppercase tracking-wide text-gray-400 mb-2">Description</h4>
-                    <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">{scholarship.description || 'No description provided.'}</p>
-                </section>
-                <section>
-                    <h4 className="text-xs font-bold uppercase tracking-wide text-gray-400 mb-2">Requirements</h4>
-                    <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">{scholarship.requirements || 'No requirements listed.'}</p>
-                </section>
-            </div>
-            <div className="flex shrink-0 items-center justify-between border-t border-slate-100 bg-slate-50/50 px-4 py-3.5 md:px-6 md:py-4">
-                <Button variant="primary" onClick={onEdit}>
-                    Edit Scholarship
+                <Button variant="ghost" size="sm" aria-label="Close scholarship details" onClick={onClose}>
+                    <XCircle className="text-slate-400 hover:text-slate-600" />
                 </Button>
-                <Button variant="secondary" onClick={onClose}>Close</Button>
+            </div>
+            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 md:px-6 md:py-5">
+                <section className="rounded-2xl border border-slate-200/80 bg-slate-50/55 p-4 md:p-5">
+                    <h4 className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Description</h4>
+                    <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">{scholarship.description || 'No description provided.'}</p>
+                </section>
+                <section className="rounded-2xl border border-slate-200/80 bg-slate-50/55 p-4 md:p-5">
+                    <h4 className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Requirements</h4>
+                    <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">{scholarship.requirements || 'No requirements listed.'}</p>
+                </section>
+            </div>
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/50 px-4 py-3.5 md:px-6 md:py-4">
+                <div className="flex flex-wrap items-center gap-2">
+                    <Button variant="secondary" size="sm" className="!rounded-xl" leftIcon={<Users size={14} />} onClick={onViewApplicants}>
+                        View Applicants
+                    </Button>
+                    <Button variant="secondary" size="sm" className="!rounded-xl !text-emerald-700 !border-emerald-200 hover:!bg-emerald-50" leftIcon={<Download size={14} />} onClick={onExportApplicants}>
+                        Export
+                    </Button>
+                    {isActiveSection && (
+                        <Button variant="primary" size="sm" className="!rounded-xl !bg-[#0c2348] hover:!bg-[#143263]" leftIcon={<Edit size={14} />} onClick={onEdit}>
+                            Edit
+                        </Button>
+                    )}
+                </div>
+                <Button variant="secondary" size="sm" className="!rounded-xl ml-auto" onClick={onClose}>Close</Button>
             </div>
         </div>
     </div>
@@ -262,6 +292,7 @@ const CareStaffScholarshipPage = ({ functions }: CareStaffScholarshipPageProps) 
     const [mobileSearchTerm, setMobileSearchTerm] = useState('');
     const [currentPage, setCurrentPage] = useState(1);
     const [isMobileHeroSummaryOpen, setIsMobileHeroSummaryOpen] = useState(false);
+    const [localDetailScholarship, setLocalDetailScholarship] = useState<any>(null);
 
     const visibleScholarships = section === 'active' ? parsedScholarships : parsedClosedScholarships;
     const totalProgramsCount = parsedScholarships.length + parsedClosedScholarships.length;
@@ -285,11 +316,23 @@ const CareStaffScholarshipPage = ({ functions }: CareStaffScholarshipPageProps) 
         setCurrentPage(1);
     }, [section, normalizedSearch]);
 
+    const { pageSize: scholarshipsPageSize, onFitPageSize: onFitScholarshipsPageSize } = useCareFitPageSize(SCHOLARSHIPS_PAGE_SIZE, currentPage, setCurrentPage);
     const totalFiltered = filteredScholarships.length;
-    const totalPages = Math.max(1, Math.ceil(totalFiltered / SCHOLARSHIPS_PAGE_SIZE));
+    const totalPages = Math.max(1, Math.ceil(totalFiltered / scholarshipsPageSize));
     const safePage = Math.min(currentPage, totalPages);
-    const startItem = totalFiltered === 0 ? 0 : (safePage - 1) * SCHOLARSHIPS_PAGE_SIZE + 1;
-    const endItem = Math.min(safePage * SCHOLARSHIPS_PAGE_SIZE, totalFiltered);
+    const pagedScholarships = filteredScholarships.slice(
+        (safePage - 1) * scholarshipsPageSize,
+        safePage * scholarshipsPageSize
+    );
+    const activeDetailScholarship = detailScholarship || localDetailScholarship;
+    const openDetailScholarship = (item: any) => {
+        setLocalDetailScholarship(item);
+        setDetailScholarship(item);
+    };
+    const closeDetailScholarship = () => {
+        setLocalDetailScholarship(null);
+        setDetailScholarship(null);
+    };
 
     const openAddScholarship = () => {
         setIsEditing(false);
@@ -314,7 +357,7 @@ const CareStaffScholarshipPage = ({ functions }: CareStaffScholarshipPageProps) 
             {/* Header Banner (Dark Gradient) */}
             <div
                 style={{ background: 'linear-gradient(135deg, #0b1d3a 0%, #1e3a8a 100%)' }}
-                className="rounded-xl md:rounded-3xl p-3 sm:p-5 md:p-6 text-white shadow-md border border-purple-900/40 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 md:gap-4 shrink-0"
+                className="rounded-xl md:rounded-3xl p-3 sm:p-5 md:p-6 text-white shadow-md border border-white/10 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 md:gap-4 shrink-0"
             >
                 <div className="flex items-start justify-between gap-2 min-w-0">
                     <div className="min-w-0">
@@ -384,55 +427,25 @@ const CareStaffScholarshipPage = ({ functions }: CareStaffScholarshipPageProps) 
                 </div>
             </div>
 
-            {/* Unified Mobile Search + Pill Tabs Toolbar (Card on Mobile, Bare Pill Tabs on Desktop) */}
-            <div className="bg-white md:bg-transparent rounded-xl md:rounded-none border border-slate-200/80 md:border-0 p-2 md:p-0 shadow-xs md:shadow-none flex flex-col gap-2 shrink-0">
-                {/* Mobile Search + Total Counter Row */}
-                <div className="flex md:hidden items-center justify-between gap-1.5 w-full">
-                    <div className="relative flex-1 min-w-0">
-                        <Search size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                        <input
-                            type="text"
-                            value={mobileSearchTerm}
-                            onChange={(e) => setMobileSearchTerm(e.target.value)}
-                            placeholder="Search scholarship title or requirements..."
-                            aria-label="Search scholarships"
-                            className="w-full rounded-lg border border-slate-200 bg-slate-50/70 pl-7 pr-6 py-1 text-[11px] font-medium text-slate-800 placeholder:text-slate-400 focus:border-purple-400 focus:bg-white focus:outline-none"
-                        />
-                        {mobileSearchTerm && (
-                            <button
-                                type="button"
-                                onClick={() => setMobileSearchTerm('')}
-                                aria-label="Clear search"
-                                className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                            >
-                                <X size={12} />
-                            </button>
-                        )}
-                    </div>
-                    <span className="rounded-lg bg-purple-50/80 border border-purple-200/60 px-2.5 py-1 text-[10.5px] font-bold text-purple-700 shrink-0">
-                        Total: {totalProgramsCount}
-                    </span>
-                </div>
-
+            {/* Unified Search + Pill Tabs Toolbar Card */}
+            <div className="bg-white rounded-xl md:rounded-3xl border border-slate-200/85 p-2 md:px-4 md:py-2.5 shadow-2xs flex flex-col md:flex-row md:items-center md:justify-between gap-2 shrink-0">
                 {/* Pill Tabs Toolbar */}
-                <div className="grid grid-cols-2 md:flex items-center gap-1.5 md:gap-2.5" role="tablist" aria-label="Scholarship status">
+                <div className="grid grid-cols-2 md:flex items-center gap-1.5 md:gap-2" role="tablist" aria-label="Scholarship status">
                     <button
                         type="button"
                         role="tab"
                         aria-selected={section === 'active'}
                         aria-label={`Active (${parsedScholarships.length})`}
-                        className={`inline-flex items-center justify-center md:justify-start rounded-lg md:rounded-full px-3 py-1.5 md:px-4 md:py-1.5 text-[11px] md:text-xs transition-all cursor-pointer ${
-                            section === 'active'
-                                ? 'bg-purple-600 text-white shadow-sm border border-purple-600 font-bold'
-                                : 'bg-slate-50/80 md:bg-white text-gray-700 hover:bg-gray-50 border border-gray-200 font-semibold'
-                        }`}
+                        className={`inline-flex items-center justify-center md:justify-start rounded-lg md:rounded-full px-3 py-1.5 md:px-4 md:py-1.5 text-[11px] md:text-xs transition-all cursor-pointer ${section === 'active'
+                                ? 'bg-[#0c2348] text-white shadow-xs border border-[#0c2348] font-bold'
+                                : 'bg-slate-50/80 md:bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-slate-200 font-semibold'
+                            }`}
                         onClick={() => setSection('active')}
                     >
                         <span>Active</span>
                         <span
-                            className={`ml-1.5 rounded-full px-1.5 md:px-2 py-0.5 text-[10px] md:text-[11px] font-bold ${
-                                section === 'active' ? 'bg-purple-700 text-white' : 'bg-gray-100 text-gray-600'
-                            }`}
+                            className={`ml-1.5 rounded-full px-1.5 md:px-2 py-0.5 text-[10px] md:text-[11px] font-bold ${section === 'active' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
+                                }`}
                         >
                             {parsedScholarships.length}
                         </span>
@@ -442,181 +455,139 @@ const CareStaffScholarshipPage = ({ functions }: CareStaffScholarshipPageProps) 
                         role="tab"
                         aria-selected={section === 'closed'}
                         aria-label={`Closed (${parsedClosedScholarships.length})`}
-                        className={`inline-flex items-center justify-center md:justify-start rounded-lg md:rounded-full px-3 py-1.5 md:px-4 md:py-1.5 text-[11px] md:text-xs transition-all cursor-pointer ${
-                            section === 'closed'
-                                ? 'bg-purple-600 text-white shadow-sm border border-purple-600 font-bold'
-                                : 'bg-slate-50/80 md:bg-white text-gray-700 hover:bg-gray-50 border border-gray-200 font-semibold'
-                        }`}
+                        className={`inline-flex items-center justify-center md:justify-start rounded-lg md:rounded-full px-3 py-1.5 md:px-4 md:py-1.5 text-[11px] md:text-xs transition-all cursor-pointer ${section === 'closed'
+                                ? 'bg-[#0c2348] text-white shadow-xs border border-[#0c2348] font-bold'
+                                : 'bg-slate-50/80 md:bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-slate-200 font-semibold'
+                            }`}
                         onClick={() => setSection('closed')}
                     >
                         <span>Closed</span>
                         <span
-                            className={`ml-1.5 rounded-full px-1.5 md:px-2 py-0.5 text-[10px] md:text-[11px] font-bold ${
-                                section === 'closed' ? 'bg-purple-700 text-white' : 'bg-gray-100 text-gray-600'
-                            }`}
+                            className={`ml-1.5 rounded-full px-1.5 md:px-2 py-0.5 text-[10px] md:text-[11px] font-bold ${section === 'closed' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
+                                }`}
                         >
                             {parsedClosedScholarships.length}
                         </span>
                     </button>
                 </div>
+
+                {/* Search + Total Counter */}
+                <div className="flex items-center justify-between gap-2 w-full md:w-auto">
+                    <div className="relative flex-1 md:w-64 min-w-0">
+                        <Search size={13} className="pointer-events-none absolute left-2.5 md:left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                        <input
+                            type="text"
+                            value={mobileSearchTerm}
+                            onChange={(e) => setMobileSearchTerm(e.target.value)}
+                            placeholder="Search scholarship title or requirements..."
+                            aria-label="Search scholarships"
+                            className="w-full rounded-lg md:rounded-full border border-slate-200 bg-slate-50/70 md:bg-white pl-7 md:pl-9 pr-6 md:pr-8 py-1 md:py-1.5 text-[11px] md:text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/15"
+                        />
+                        {mobileSearchTerm && (
+                            <button
+                                type="button"
+                                onClick={() => setMobileSearchTerm('')}
+                                aria-label="Clear search"
+                                className="absolute right-2 md:right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                            >
+                                <X size={12} />
+                            </button>
+                        )}
+                    </div>
+                    <span className="rounded-lg md:rounded-full bg-slate-100/90 border border-slate-200/80 px-2.5 md:px-3 py-1 text-[10.5px] md:text-xs font-bold text-[#0c2348] shrink-0 tabular-nums">
+                        Total: {totalProgramsCount}
+                    </span>
+                </div>
             </div>
 
-            {/* Mobile Section Header with Active Category & Tinted Quick Counters */}
-            <div className="flex md:hidden items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-200/80 bg-white shadow-2xs shrink-0">
-                <div className="min-w-0">
-                    <h2 className="text-xs font-extrabold text-slate-900 truncate">
-                        {section === 'active' ? 'Active Scholarships' : 'Closed Scholarships'}
-                    </h2>
-                    <p className="text-[10px] font-medium text-slate-500">
-                        {totalFiltered} {totalFiltered === 1 ? 'scholarship' : 'scholarships'} shown
-                    </p>
-                </div>
-                <div className="flex items-center gap-1.5 shrink-0">
-                    <div className="rounded-lg border border-emerald-200/80 bg-[#ecfdf5] px-2 py-0.5 text-center min-w-[52px]">
-                        <span className="block text-[8px] font-extrabold uppercase tracking-wider text-emerald-600">Accepting</span>
-                        <span className="block text-[11px] font-black text-emerald-800 leading-tight">{parsedScholarships.length}</span>
-                    </div>
-                    <div className="rounded-lg border border-slate-200/80 bg-slate-50 px-2 py-0.5 text-center min-w-[52px]">
-                        <span className="block text-[8px] font-extrabold uppercase tracking-wider text-slate-500">Ended</span>
-                        <span className="block text-[11px] font-black text-slate-700 leading-tight">{parsedClosedScholarships.length}</span>
-                    </div>
-                </div>
-            </div>
-
-            {/* Content Area */}
+            {/* Unified Headerless Stacked Row List Card */}
             <section
                 role="tabpanel"
                 aria-label={`${section === 'active' ? 'Active' : 'Closed'} scholarships`}
-                className="flex-1 min-h-0 overflow-y-auto md:overflow-visible rounded-xl md:rounded-none border border-slate-200/80 md:border-0 bg-white md:bg-transparent p-2 md:p-0 shadow-2xs md:shadow-none"
+                className="flex min-h-0 flex-1 flex-col"
             >
-                {filteredScholarships.length === 0 ? (
-                    <div className="rounded-xl md:rounded-3xl border border-dashed border-gray-200 bg-white/60 p-8 md:p-16 min-h-[260px] md:min-h-[380px] flex flex-col items-center justify-center text-center">
-                        <div className="w-11 h-11 md:w-12 md:h-12 rounded-2xl bg-purple-50 flex items-center justify-center text-purple-400 mb-3 md:mb-4 shadow-xs">
-                            <User size={22} className="text-purple-400 stroke-[1.5]" />
-                        </div>
-                        <p className="font-bold text-xs md:text-sm text-gray-800">
-                            {section === 'active' ? 'No active scholarships found.' : 'No closed scholarships found.'}
-                        </p>
-                        <p className="text-[11px] md:text-xs text-gray-400 mt-1">
-                            {section === 'active' ? 'Click "Add Scholarship" to create one.' : 'Closed scholarships will appear here.'}
-                        </p>
-                    </div>
-                ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 md:gap-5">
-                        {filteredScholarships.map((s: any, index: number) => {
-                            const isVisibleOnMobilePage = index >= (safePage - 1) * SCHOLARSHIPS_PAGE_SIZE && index < safePage * SCHOLARSHIPS_PAGE_SIZE;
-                            return (
-                                <div
-                                    key={s.id}
-                                    onClick={() => setDetailScholarship(s)}
-                                    className={`${isVisibleOnMobilePage ? 'flex' : 'hidden md:flex'} bg-white rounded-xl md:rounded-3xl border border-slate-200/80 p-3.5 md:p-5 shadow-xs flex-col justify-between hover:shadow-md hover:border-purple-200/60 transition-all duration-200 cursor-pointer min-h-0 md:min-h-[190px]`}
-                                >
-                                    <div>
-                                        <div className="flex items-start justify-between gap-2.5 md:gap-3">
-                                            <div className="w-8 h-8 md:w-9 md:h-9 rounded-lg md:rounded-xl bg-purple-50/70 md:bg-gray-50 border border-purple-100/80 md:border-gray-100 flex items-center justify-center text-purple-500 md:text-gray-400 shrink-0">
-                                                <User size={16} className="md:w-[18px] md:h-[18px] stroke-[1.75]" />
-                                            </div>
-                                            <div className="flex flex-row md:flex-col items-center md:items-end gap-1.5 md:gap-1 flex-wrap justify-end">
-                                                {section === 'closed' ? (
-                                                    <span className="rounded-full bg-gray-100 px-2 md:px-2.5 py-0.5 text-[10px] md:text-[11px] font-semibold text-gray-600">
-                                                        Closed
-                                                    </span>
-                                                ) : (
-                                                    <span className="rounded-full bg-emerald-50 border border-emerald-200/60 px-2 md:px-2.5 py-0.5 text-[10px] md:text-[11px] font-semibold text-emerald-700">
-                                                        Open
-                                                    </span>
-                                                )}
-                                                <span className="inline-flex items-center gap-1 rounded-md md:rounded-none bg-slate-50 md:bg-transparent border border-slate-200/70 md:border-0 px-1.5 py-0.5 md:p-0 text-[10.5px] md:text-xs text-slate-500 md:text-gray-400 font-medium">
-                                                    <Calendar size={11} className="md:hidden text-purple-500 shrink-0" />
-                                                    <span>Deadline: {s.deadline ? new Date(s.deadline).toLocaleDateString() : 'N/A'}</span>
-                                                </span>
-                                            </div>
-                                        </div>
-                                        <h3 className="font-bold text-sm md:text-[15px] text-gray-900 leading-snug line-clamp-2 md:line-clamp-3 mt-2.5 md:mt-3 mb-2 md:mb-4 hover:text-purple-600 transition-colors">
-                                            {s.title}
-                                        </h3>
-                                        {s.description && (
-                                            <p className="md:hidden text-[11px] text-slate-500 line-clamp-2 mb-2.5 leading-relaxed">
-                                                {s.description}
-                                            </p>
-                                        )}
-                                    </div>
-                                    <div className="pt-2.5 md:pt-3 border-t border-gray-100/80 flex items-center justify-between gap-2 text-[11px] md:text-xs">
-                                        <button
-                                            type="button"
-                                            onClick={(event) => {
-                                                event.stopPropagation();
-                                                handleViewApplicants(s);
-                                            }}
-                                            className="inline-flex items-center gap-1.5 rounded-lg md:rounded-none bg-purple-50/70 md:bg-transparent border border-purple-200/60 md:border-0 px-2.5 py-1 md:p-0 font-semibold md:font-medium text-purple-700 md:text-gray-500 hover:text-purple-600 transition-colors cursor-pointer"
-                                        >
-                                            <Users size={13} className="md:w-[14px] md:h-[14px] text-purple-500 md:text-gray-400" />
-                                            <span>View Applicants</span>
-                                        </button>
-                                        <div className="flex items-center gap-1.5 md:gap-3">
-                                            {section === 'active' && (
-                                                <button
-                                                    type="button"
-                                                    onClick={(event) => {
-                                                        event.stopPropagation();
-                                                        openEditScholarship(s);
-                                                    }}
-                                                    title="Edit Scholarship"
-                                                    className="inline-flex items-center gap-1 rounded-lg md:rounded-none bg-slate-50 md:bg-transparent border border-slate-200/80 md:border-0 px-2 py-1 md:p-0 font-semibold md:font-medium text-purple-600 hover:text-purple-700 transition-colors cursor-pointer"
-                                                >
-                                                    <Edit size={12} className="md:w-[13px] md:h-[13px]" />
-                                                    <span>Edit</span>
-                                                </button>
-                                            )}
-                                            <button
-                                                type="button"
-                                                onClick={(event) => {
-                                                    event.stopPropagation();
-                                                    handleExportApplicantsForScholarship(s);
-                                                }}
-                                                className="inline-flex items-center gap-1 md:gap-1.5 rounded-lg md:rounded-none bg-emerald-50/70 md:bg-transparent border border-emerald-200/60 md:border-0 px-2 py-1 md:p-0 font-semibold md:font-medium text-emerald-700 md:text-emerald-600 hover:text-emerald-700 transition-colors cursor-pointer"
-                                            >
-                                                <Download size={12} className="md:w-[14px] md:h-[14px] text-emerald-500" />
-                                                <span>Export</span>
-                                            </button>
-                                        </div>
-                                    </div>
+                <CareUnifiedList
+                    ariaLabel={`${section === 'active' ? 'Active' : 'Closed'} scholarships list`}
+                    onFitPageSize={onFitScholarshipsPageSize}
+                    columns={[
+                        { key: 'title', label: 'Scholarship Program' },
+                        { key: 'mode', label: 'Application Mode' },
+                        { key: 'deadline', label: 'Deadline' },
+                        { key: 'status', label: 'Status', align: 'right' }
+                    ]}
+                    isLoading={loading}
+                    loadingText="Loading scholarships..."
+                    isEmpty={filteredScholarships.length === 0}
+                    emptyIcon={<Award size={22} />}
+                    emptyTitle={section === 'active' ? 'No active scholarships found.' : 'No closed scholarships found.'}
+                    emptyHint={section === 'active' ? 'Click "Add Scholarship" to create one.' : 'Closed scholarships will appear here.'}
+                    mobileHeader={(
+                        <div className="flex md:hidden items-center justify-between gap-2 px-3 py-2 border-b border-slate-100 bg-slate-50/40 shrink-0">
+                            <div className="min-w-0">
+                                <h2 className="text-xs font-extrabold text-slate-900 truncate">
+                                    {section === 'active' ? 'Active Scholarships' : 'Closed Scholarships'}
+                                </h2>
+                                <p className="text-[10px] font-medium text-slate-500">
+                                    {totalFiltered} {totalFiltered === 1 ? 'scholarship' : 'scholarships'} shown
+                                </p>
+                            </div>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                                <div className="rounded-lg border border-emerald-200/80 bg-[#ecfdf5] px-2 py-0.5 text-center min-w-[52px]">
+                                    <span className="block text-[8px] font-extrabold uppercase tracking-wider text-emerald-600">Accepting</span>
+                                    <span className="block text-[11px] font-black text-emerald-800 leading-tight">{parsedScholarships.length}</span>
                                 </div>
-                            );
-                        })}
-                    </div>
-                )}
+                                <div className="rounded-lg border border-slate-200/80 bg-slate-50 px-2 py-0.5 text-center min-w-[52px]">
+                                    <span className="block text-[8px] font-extrabold uppercase tracking-wider text-slate-500">Ended</span>
+                                    <span className="block text-[11px] font-black text-slate-700 leading-tight">{parsedClosedScholarships.length}</span>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                    pagination={{
+                        page: safePage,
+                        pageSize: scholarshipsPageSize,
+                        total: totalFiltered,
+                        itemLabel: 'scholarships',
+                        disabled: isRefreshingData,
+                        onPageChange: setCurrentPage
+                    }}
+                >
+                    {pagedScholarships.map((s: any) => (
+                        <CareUnifiedListRow
+                            key={s.id}
+                            onClick={() => openDetailScholarship(s)}
+                            leading={<Award size={16} />}
+                            cells={[
+                                { content: s.title },
+                                {
+                                    content: s.application_method === 'external' ? 'External Application Link' : 'Portal Application',
+                                    mobileLabel: 'Mode',
+                                    className: 'whitespace-nowrap'
+                                },
+                                {
+                                    content: s.deadline ? new Date(s.deadline).toLocaleDateString() : 'N/A',
+                                    mobileLabel: 'Deadline',
+                                    className: 'whitespace-nowrap tabular-nums'
+                                },
+                                {
+                                    content:
+                                        section === 'closed' ? (
+                                            <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                                                Closed
+                                            </span>
+                                        ) : (
+                                            <span className="inline-flex items-center rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+                                                Open
+                                            </span>
+                                        ),
+                                    isStatus: true,
+                                    align: 'right'
+                                }
+                            ]}
+                        />
+                    ))}
+                </CareUnifiedList>
             </section>
-
-            {/* Mobile Sticky Pagination Footer (FAB-safe pr-14 on mobile, hidden on desktop) */}
-            <div className="flex md:hidden sticky bottom-0 z-10 bg-white/95 backdrop-blur-md border border-slate-200/80 rounded-xl px-3 py-2 pr-14 items-center justify-between text-[11px] text-slate-500 shrink-0 shadow-xs">
-                <div>
-                    Showing <span className="font-bold text-gray-900">{totalFiltered === 0 ? 0 : `${startItem}–${endItem}`}</span> of <span className="font-bold text-gray-900">{totalFiltered}</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                    <button
-                        type="button"
-                        onClick={() => setCurrentPage(Math.max(1, safePage - 1))}
-                        disabled={isRefreshingData || safePage <= 1}
-                        className="inline-flex h-6 w-6 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 disabled:cursor-not-allowed disabled:opacity-40 transition-colors shadow-2xs cursor-pointer"
-                        aria-label="Previous page"
-                    >
-                        <ChevronLeft size={14} />
-                    </button>
-                    <span className="text-[11px] font-semibold text-gray-700 px-1">
-                        {safePage} / {totalPages}
-                    </span>
-                    <button
-                        type="button"
-                        onClick={() => setCurrentPage(Math.min(totalPages, safePage + 1))}
-                        disabled={isRefreshingData || safePage >= totalPages}
-                        className="inline-flex h-6 w-6 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 disabled:cursor-not-allowed disabled:opacity-40 transition-colors shadow-2xs cursor-pointer"
-                        aria-label="Next page"
-                    >
-                        <ChevronRight size={14} />
-                    </button>
-                </div>
-            </div>
 
             {/* Modals */}
             {showScholarshipModal && (
@@ -642,14 +613,22 @@ const CareStaffScholarshipPage = ({ functions }: CareStaffScholarshipPageProps) 
                 />
             )}
 
-            {detailScholarship && (
+            {activeDetailScholarship && (
                 <ScholarshipDetailModal
-                    scholarship={detailScholarship}
-                    onEdit={() => {
-                        setDetailScholarship(null);
-                        openEditScholarship(detailScholarship);
+                    scholarship={activeDetailScholarship}
+                    isActiveSection={section === 'active'}
+                    onViewApplicants={() => {
+                        const target = activeDetailScholarship;
+                        closeDetailScholarship();
+                        handleViewApplicants(target);
                     }}
-                    onClose={() => setDetailScholarship(null)}
+                    onExportApplicants={() => handleExportApplicantsForScholarship(activeDetailScholarship)}
+                    onEdit={() => {
+                        const target = activeDetailScholarship;
+                        closeDetailScholarship();
+                        openEditScholarship(target);
+                    }}
+                    onClose={closeDetailScholarship}
                 />
             )}
         </div>

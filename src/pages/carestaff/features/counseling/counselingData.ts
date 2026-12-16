@@ -62,9 +62,9 @@ export const applyCounselingTabFilter = (query: any, tab: string) => {
 
 // The paginated list for the selected tab only. Keyed by tab + page upstream,
 // so it legitimately refetches on tab/page change — but nothing else does.
-export async function fetchCounselingListPage(tab: string, page: number) {
-    const from = (page - 1) * COUNSELING_REQUESTS_PAGE_SIZE;
-    const to = from + COUNSELING_REQUESTS_PAGE_SIZE - 1;
+export async function fetchCounselingListPage(tab: string, page: number, pageSize: number = COUNSELING_REQUESTS_PAGE_SIZE) {
+    const from = (page - 1) * pageSize;
+    const to = from + pageSize - 1;
     let query: any = supabase
         .from('counseling_requests')
         .select(COUNSELING_REQUEST_COLUMNS, { count: 'exact' });

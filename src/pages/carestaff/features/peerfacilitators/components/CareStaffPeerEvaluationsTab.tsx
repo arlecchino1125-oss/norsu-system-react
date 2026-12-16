@@ -1,21 +1,31 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMemo, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import {
     ArrowLeft,
     ArrowUpDown,
     Calendar,
     ChevronDown,
     ClipboardCheck,
-    Clock,
     FileSpreadsheet,
     FileText,
     Filter,
     MapPin,
     Search,
     Users
-} from 'lucide-react';
+} from '../../../../../components/icons/solarIcons';
 import { supabase } from '../../../../../lib/supabase';
-import PaginationControls from '../../../../../components/PaginationControls';
+import { Button } from '../../../../../components/ui/Button';
+import Modal from '../../../../../components/ui/Modal';
+import {
+    CARE_TOOLBAR_CARD_CLASS,
+    CareDetailField,
+    CareUnifiedList,
+    CareUnifiedListRow,
+    useCareFitPageSize,
+    formatShortDepartment,
+    formatShortProgram,
+    getCareInitials
+} from '../../../components/CareUnifiedList';
 import { formatDate, toTitleCase } from '../../../../../utils/formatters';
 import { abbreviateCourseName } from '../../population/utils';
 import {
@@ -49,19 +59,19 @@ interface PeerEventItem {
     } | null;
 }
 
+const EVENTS_PER_PAGE = 10;
 const RESPONDENTS_PER_PAGE = 10;
-const sortHeaderClass =
-    'w-full cursor-pointer px-6 py-3.5 text-left hover:bg-slate-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-purple-500 font-bold text-[11px] text-slate-500 uppercase tracking-wider flex items-center justify-between';
 
 export default function CareStaffPeerEvaluationsTab({
     functions,
     refreshSignal = 0
 }: CareStaffPeerEvaluationsTabProps) {
-    const queryClient = useQueryClient();
     const { showToast } = functions;
 
     const [selectedEventId, setSelectedEventId] = useState<number | null>(null);
     const [viewingStudent, setViewingStudent] = useState<any | null>(null);
+    const [eventSearch, setEventSearch] = useState('');
+    const [eventsPage, setEventsPage] = useState(1);
     const [search, setSearch] = useState('');
     const [courseFilter, setCourseFilter] = useState('All');
     const [page, setPage] = useState(1);
@@ -77,8 +87,7 @@ export default function CareStaffPeerEvaluationsTab({
     // ── 1. Fetch Peer Facilitator Events ──
     const {
         data: peerEvents = [],
-        isLoading: isLoadingEvents,
-        refetch: refetchPeerEvents
+        isLoading: isLoadingEvents
     } = useQuery<PeerEventItem[]>({
         queryKey: ['peer-facilitator-events', refreshSignal],
         queryFn: async () => {
@@ -123,13 +132,13 @@ export default function CareStaffPeerEvaluationsTab({
                     attendance_count: row.event_attendance?.[0]?.count ?? 0,
                     evaluation_form: latestForm
                         ? {
-                              id: latestForm.id,
-                              title: latestForm.title,
-                              description: latestForm.description,
-                              is_active: Boolean(latestForm.is_active),
-                              created_at: latestForm.created_at,
-                              response_count: latestForm.event_evaluation_responses?.[0]?.count ?? 0
-                          }
+                            id: latestForm.id,
+                            title: latestForm.title,
+                            description: latestForm.description,
+                            is_active: Boolean(latestForm.is_active),
+                            created_at: latestForm.created_at,
+                            response_count: latestForm.event_evaluation_responses?.[0]?.count ?? 0
+                        }
                         : null
                 };
             });
@@ -146,8 +155,7 @@ export default function CareStaffPeerEvaluationsTab({
 
     const {
         data: evaluationDetails,
-        isLoading: isLoadingDetails,
-        refetch: refetchEvaluationDetails
+        isLoading: isLoadingDetails
     } = useQuery({
         queryKey: ['peer-event-evaluation-details', selectedFormId],
         enabled: Boolean(selectedFormId),
@@ -284,10 +292,11 @@ export default function CareStaffPeerEvaluationsTab({
         return list;
     }, [filteredRespondents, sortConfig]);
 
-    const totalPages = Math.max(1, Math.ceil(sortedRespondents.length / RESPONDENTS_PER_PAGE));
+    const { pageSize: respondentsPageSize, onFitPageSize: onFitRespondentsPageSize } = useCareFitPageSize(RESPONDENTS_PER_PAGE, page, setPage);
+    const totalPages = Math.max(1, Math.ceil(sortedRespondents.length / respondentsPageSize));
     const currentPage = Math.min(page, totalPages);
-    const pageStart = (currentPage - 1) * RESPONDENTS_PER_PAGE;
-    const visibleRespondents = sortedRespondents.slice(pageStart, pageStart + RESPONDENTS_PER_PAGE);
+    const pageStart = (currentPage - 1) * respondentsPageSize;
+    const visibleRespondents = sortedRespondents.slice(pageStart, pageStart + respondentsPageSize);
 
     const handleSort = (key: 'name' | 'date') => {
         setSortConfig(prev => ({
@@ -337,106 +346,34 @@ export default function CareStaffPeerEvaluationsTab({
         }
     };
 
-    // ── VIEW 1: SINGLE RESPONDENT DETAIL ──
-    if (activeSelectedEvent && viewingStudent) {
-        const studentAnswers = answersByResponse.get(viewingStudent.id) || new Map();
-        return (
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-xs flex-1 flex flex-col min-h-0 overflow-hidden">
-                <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3 shrink-0">
-                    <div>
-                        <div className="flex items-center gap-2">
-                            <h3 className="font-bold text-base text-slate-900">
-                                {viewingStudent.student_name}
-                            </h3>
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-50 text-[10px] font-bold text-emerald-700 border border-emerald-100">
-                                Peer Facilitator
-                            </span>
-                        </div>
-                        <p className="text-xs text-slate-500 font-medium mt-0.5">
-                            Submitted {new Date(viewingStudent.submitted_at).toLocaleString()}
-                        </p>
-                    </div>
-                    <button
-                        type="button"
-                        onClick={() => setViewingStudent(null)}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 hover:border-purple-300 hover:text-purple-700 shadow-2xs transition-colors cursor-pointer"
-                    >
-                        <ArrowLeft size={13} /> Back to respondents
-                    </button>
-                </div>
-
-                <dl className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 px-6 py-3.5 border-b border-slate-100 text-xs shrink-0 bg-white">
-                    <div>
-                        <dt className="font-bold text-slate-400 uppercase tracking-wider text-[10px]">Student ID</dt>
-                        <dd className="font-mono font-bold text-slate-900 mt-0.5">{viewingStudent.student_id || '—'}</dd>
-                    </div>
-                    <div>
-                        <dt className="font-bold text-slate-400 uppercase tracking-wider text-[10px]">College</dt>
-                        <dd className="font-bold text-slate-900 mt-0.5">{viewingStudent.department || '—'}</dd>
-                    </div>
-                    <div>
-                        <dt className="font-bold text-slate-400 uppercase tracking-wider text-[10px]">Course</dt>
-                        <dd className="font-bold text-slate-900 mt-0.5 truncate" title={viewingStudent.course}>
-                            <span className="md:hidden">{viewingStudent.course ? abbreviateCourseName(viewingStudent.course) : '—'}</span>
-                            <span className="hidden md:inline">{viewingStudent.course || '—'}</span>
-                        </dd>
-                    </div>
-                    <div>
-                        <dt className="font-bold text-slate-400 uppercase tracking-wider text-[10px]">Year Level</dt>
-                        <dd className="font-bold text-purple-700 uppercase mt-0.5">{viewingStudent.year_level || '—'}</dd>
-                    </div>
-                    <div>
-                        <dt className="font-bold text-slate-400 uppercase tracking-wider text-[10px]">Sex Assigned</dt>
-                        <dd className="font-bold text-slate-900 mt-0.5">{viewingStudent.students?.sex || '—'}</dd>
-                    </div>
-                    <div>
-                        <dt className="font-bold text-slate-400 uppercase tracking-wider text-[10px]">Gender Identity</dt>
-                        <dd className="font-bold text-purple-700 mt-0.5">{viewingStudent.students?.gender_identity || '—'}</dd>
-                    </div>
-                </dl>
-
-                <div className="flex-1 min-h-0 overflow-y-auto p-6 space-y-3 custom-scrollbar">
-                    {questions.map((q, idx) => {
-                        const answerRecord = studentAnswers.get(q.id);
-                        const val = answerRecord?.answer_value ?? answerRecord?.answer_text ?? '';
-                        const isScale = q.question_type !== 'text' && q.question_type !== 'open_ended';
-
-                        return (
-                            <div key={q.id} className="rounded-xl border border-slate-200/80 p-4 bg-white hover:border-purple-200 transition-colors">
-                                <p className="font-bold text-slate-800 text-xs leading-relaxed">
-                                    <span className="mr-2 text-slate-400 font-semibold">{idx + 1}.</span>
-                                    {q.question_text}
-                                </p>
-                                {val === '' ? (
-                                    <p className="mt-1.5 text-xs italic text-slate-400">Not answered</p>
-                                ) : isScale ? (
-                                    <div className="mt-2 flex items-center gap-2">
-                                        <span className="px-2.5 py-0.5 rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-700 font-bold text-xs">
-                                            Score: {val} / {q.scale_max ?? 5}
-                                        </span>
-                                    </div>
-                                ) : (
-                                    <p className="mt-1.5 whitespace-pre-wrap text-xs text-slate-700 leading-relaxed bg-slate-50 p-2.5 rounded-lg border border-slate-100">
-                                        {val}
-                                    </p>
-                                )}
-                            </div>
-                        );
-                    })}
-                </div>
-            </div>
+    const filteredPeerEvents = useMemo(() => {
+        const q = eventSearch.trim().toLowerCase();
+        if (!q) return peerEvents;
+        return peerEvents.filter((event) =>
+            `${event.title || ''} ${event.location || ''} ${event.evaluation_form?.title || ''}`
+                .toLowerCase()
+                .includes(q)
         );
-    }
+    }, [peerEvents, eventSearch]);
 
-    // ── VIEW 2: SELECTED EVENT RESPONDENTS TABLE & EXPORT ──
+    const { pageSize: peerEventsPageSize, onFitPageSize: onFitPeerEventsPageSize } = useCareFitPageSize(EVENTS_PER_PAGE, eventsPage, setEventsPage);
+    const totalEventPages = Math.max(1, Math.ceil(filteredPeerEvents.length / peerEventsPageSize));
+    const safeEventsPage = Math.min(eventsPage, totalEventPages);
+    const pagedPeerEvents = useMemo(
+        () => filteredPeerEvents.slice((safeEventsPage - 1) * peerEventsPageSize, safeEventsPage * peerEventsPageSize),
+        [filteredPeerEvents, safeEventsPage, peerEventsPageSize]
+    );
+
+    // ── SELECTED EVENT RESPONDENTS LIST + ANCHORED RESPONDENT MODAL ──
     if (activeSelectedEvent) {
         const form = activeSelectedEvent.evaluation_form;
+        const studentAnswers = viewingStudent ? (answersByResponse.get(viewingStudent.id) || new Map()) : new Map();
 
         return (
-            <div className="flex-1 flex flex-col min-h-0 space-y-4">
+            <div className="flex-1 flex flex-col min-h-0 gap-2.5 md:gap-4">
                 {/* Event Header & Controls */}
-                <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs shrink-0">
-                    <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+                <div className="bg-white rounded-xl md:rounded-3xl border border-slate-200/85 p-3.5 md:p-5 shadow-2xs shrink-0">
+                    <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3">
                         <div className="space-y-1">
                             <button
                                 type="button"
@@ -446,22 +383,21 @@ export default function CareStaffPeerEvaluationsTab({
                                     setSearch('');
                                     setCourseFilter('All');
                                 }}
-                                className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-blue-600 transition-colors mb-1 cursor-pointer"
+                                className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-[#0c2348] transition-colors mb-1 cursor-pointer"
                             >
                                 <ArrowLeft size={13} /> Back to Peer Events
                             </button>
                             <div className="flex flex-wrap items-center gap-2.5">
-                                <h2 className="text-lg font-black text-slate-900">{activeSelectedEvent.title}</h2>
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-100">
+                                <h2 className="text-base md:text-lg font-extrabold text-slate-900">{activeSelectedEvent.title}</h2>
+                                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200/80">
                                     Peer Facilitators Only
                                 </span>
                                 {form && (
                                     <span
-                                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                                            form.is_active
+                                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${form.is_active
                                                 ? 'bg-emerald-100 text-emerald-800'
                                                 : 'bg-amber-100 text-amber-800'
-                                        }`}
+                                            }`}
                                     >
                                         {form.is_active ? 'Evaluations Active' : 'Evaluations Inactive'}
                                     </span>
@@ -479,7 +415,7 @@ export default function CareStaffPeerEvaluationsTab({
                                     </span>
                                 )}
                                 <span className="inline-flex items-center gap-1">
-                                    <Users size={13} className="text-purple-600" />
+                                    <Users size={13} className="text-blue-600" />
                                     <strong>{activeSelectedEvent.attendance_count}</strong> attended
                                 </span>
                                 <span className="inline-flex items-center gap-1">
@@ -489,26 +425,12 @@ export default function CareStaffPeerEvaluationsTab({
                             </div>
                         </div>
 
-                        {/* Actions: Status Indicator & Export */}
-                        <div className="flex flex-wrap items-center gap-2.5 self-stretch lg:self-auto">
-                            {form && (
-                                <span
-                                    className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border ${
-                                        form.is_active
-                                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                            : 'bg-slate-50 text-slate-600 border-slate-200'
-                                    }`}
-                                >
-                                    <span className={`h-2 w-2 rounded-full ${form.is_active ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`} />
-                                    <span>{form.is_active ? 'Evaluations Active' : 'Evaluations Inactive'}</span>
-                                </span>
-                            )}
-
+                        <div className="flex flex-wrap items-center gap-2 self-stretch lg:self-auto">
                             <button
                                 type="button"
                                 onClick={handleExportExcel}
                                 disabled={isExportingExcel || responses.length === 0}
-                                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 shadow-2xs hover:border-emerald-300 hover:text-emerald-700 disabled:opacity-50 transition-colors cursor-pointer"
+                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-slate-200 bg-white text-xs font-bold text-slate-700 shadow-2xs hover:border-emerald-300 hover:text-emerald-700 disabled:opacity-50 transition-colors cursor-pointer"
                             >
                                 <FileSpreadsheet size={14} className="text-emerald-600" />
                                 <span>{isExportingExcel ? 'Exporting...' : 'Export Excel'}</span>
@@ -518,9 +440,9 @@ export default function CareStaffPeerEvaluationsTab({
                                 type="button"
                                 onClick={handleExportPdf}
                                 disabled={isExportingPdf || responses.length === 0}
-                                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 shadow-2xs hover:border-purple-300 hover:text-purple-700 disabled:opacity-50 transition-colors cursor-pointer"
+                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-slate-200 bg-white text-xs font-bold text-slate-700 shadow-2xs hover:border-blue-300 hover:text-[#0c2348] disabled:opacity-50 transition-colors cursor-pointer"
                             >
-                                <FileText size={14} className="text-purple-600" />
+                                <FileText size={14} className="text-blue-600" />
                                 <span>{isExportingPdf ? 'Exporting...' : 'Export PDF'}</span>
                             </button>
                         </div>
@@ -528,18 +450,19 @@ export default function CareStaffPeerEvaluationsTab({
                 </div>
 
                 {!form ? (
-                    <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
-                        <ClipboardCheck size={36} className="mx-auto text-slate-300 mb-3" />
-                        <h3 className="text-sm font-bold text-slate-800">No Evaluation Form Attached</h3>
-                        <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-                            This peer event does not have an attached evaluation form yet. You can attach or build an evaluation form in the Events tab.
-                        </p>
-                    </div>
+                    <CareUnifiedList
+                        isEmpty
+                        emptyIcon={<ClipboardCheck size={24} />}
+                        emptyTitle="No Evaluation Form Attached"
+                        emptyHint="This peer event does not have an attached evaluation form yet. You can attach or build an evaluation form in the Events tab."
+                    >
+                        {null}
+                    </CareUnifiedList>
                 ) : (
                     <>
                         {/* Toolbar */}
-                        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shrink-0">
-                            <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+                        <div className={`flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 ${CARE_TOOLBAR_CARD_CLASS}`}>
+                            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                                 <div className="relative w-full sm:w-64">
                                     <Search size={14} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                                     <input
@@ -548,14 +471,14 @@ export default function CareStaffPeerEvaluationsTab({
                                             setSearch(e.target.value);
                                             setPage(1);
                                         }}
-                                        placeholder="Search name or ID"
+                                        placeholder="Search name or ID..."
                                         aria-label="Search peer respondents"
-                                        className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3.5 text-xs font-semibold text-slate-700 shadow-2xs focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/10 transition-all placeholder:text-slate-400"
+                                        className="w-full rounded-full border border-slate-200 bg-white py-1.5 md:py-2 pl-9 pr-3.5 text-xs font-medium text-slate-700 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/15 transition-all placeholder:text-slate-400"
                                     />
                                 </div>
 
-                                <div className="relative flex items-center bg-white border border-slate-200 rounded-xl px-3 py-2 shadow-2xs">
-                                    <Filter size={13} className="text-purple-600 mr-2 shrink-0" />
+                                <div className="relative flex items-center bg-white border border-slate-200 rounded-full px-3.5 py-1.5 md:py-2">
+                                    <Filter size={13} className="text-[#0c2348] mr-2 shrink-0" />
                                     <select
                                         aria-label="Filter respondents by course"
                                         value={courseFilter}
@@ -572,12 +495,21 @@ export default function CareStaffPeerEvaluationsTab({
                                             </option>
                                         ))}
                                     </select>
-                                    <ChevronDown size={12} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                                    <ChevronDown size={12} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                                 </div>
+
+                                <button
+                                    type="button"
+                                    onClick={() => handleSort(sortConfig.key === 'date' ? 'name' : 'date')}
+                                    className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 md:py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 hover:text-[#0c2348] transition-colors cursor-pointer"
+                                >
+                                    <ArrowUpDown size={12} />
+                                    <span>Sort: {sortConfig.key === 'name' ? 'Name' : 'Recent'}</span>
+                                </button>
                             </div>
 
-                            <div className="flex items-center gap-1.5 text-xs font-bold text-slate-600 shrink-0">
-                                <Users size={14} className="text-purple-600" />
+                            <div className="inline-flex items-center gap-1.5 rounded-full bg-slate-100/90 border border-slate-200/80 px-3 py-1 text-xs font-bold text-[#0c2348] shrink-0 tabular-nums">
+                                <Users size={13} className="text-blue-600" />
                                 <span>
                                     {filteredRespondents.length === responses.length
                                         ? `${filteredRespondents.length} students`
@@ -586,245 +518,275 @@ export default function CareStaffPeerEvaluationsTab({
                             </div>
                         </div>
 
-                        {/* Paginated Table matching Analytics Page */}
-                        <div
-                            ref={tableRef}
-                            className="bg-white rounded-xl md:rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex-1 flex flex-col min-h-0"
+                        <CareUnifiedList
+                            containerRef={tableRef}
+                            ariaLabel="Peer event evaluation respondents list"
+                            onFitPageSize={onFitRespondentsPageSize}
+                            columns={[
+                                {
+                                    key: 'student',
+                                    label: 'Student',
+                                    onSort: () => handleSort('name'),
+                                    sortActive: sortConfig.key === 'name'
+                                },
+                                { key: 'student_id', label: 'Student ID' },
+                                { key: 'department', label: 'Department' },
+                                { key: 'program', label: 'Program' },
+                                { key: 'year', label: 'Year' },
+                                {
+                                    key: 'submitted',
+                                    label: 'Submitted',
+                                    onSort: () => handleSort('date'),
+                                    sortActive: sortConfig.key === 'date'
+                                },
+                                { key: 'status', label: 'Status', align: 'right' }
+                            ]}
+                            isLoading={isLoadingDetails}
+                            loadingText="Loading evaluation responses..."
+                            isEmpty={filteredRespondents.length === 0}
+                            emptyIcon={<Users size={22} />}
+                            emptyTitle="No peer responses found matching your search or filters."
+                            pagination={{
+                                page: currentPage,
+                                pageSize: respondentsPageSize,
+                                total: filteredRespondents.length,
+                                itemLabel: 'students',
+                                isLoading: isLoadingDetails,
+                                onPageChange: (next) => {
+                                    setPage(next);
+                                    tableRef.current?.scrollIntoView({ block: 'start' });
+                                }
+                            }}
                         >
-                            <div className="flex-1 overflow-y-auto custom-scrollbar min-h-0">
-                                <table role="table" className="w-full text-left text-xs border-collapse max-md:block">
-                                    <thead className="max-md:hidden bg-slate-50 border-b border-slate-200 sticky top-0 z-10">
-                                        <tr>
-                                            <th scope="col" className="p-0">
-                                                <button
-                                                    type="button"
-                                                    className={sortHeaderClass}
-                                                    onClick={() => handleSort('name')}
-                                                >
-                                                    <span>Student Name</span>
-                                                    <ArrowUpDown
-                                                        size={11}
-                                                        className={`ml-1 ${sortConfig.key === 'name' ? 'text-purple-600 font-bold' : 'text-slate-400'}`}
-                                                    />
-                                                </button>
-                                            </th>
-                                            <th scope="col" className="px-6 py-3.5 font-bold text-[11px] text-slate-500 uppercase tracking-wider">
-                                                Course &amp; Year
-                                            </th>
-                                            <th scope="col" className="p-0">
-                                                <button
-                                                    type="button"
-                                                    className={sortHeaderClass}
-                                                    onClick={() => handleSort('date')}
-                                                >
-                                                    <span>Date Submitted</span>
-                                                    <ArrowUpDown
-                                                        size={11}
-                                                        className={`ml-1 ${sortConfig.key === 'date' ? 'text-purple-600 font-bold' : 'text-slate-400'}`}
-                                                    />
-                                                </button>
-                                            </th>
-                                            <th scope="col" className="px-6 py-3.5 text-right font-bold text-[11px] text-slate-500 uppercase tracking-wider">
-                                                Action
-                                            </th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="max-md:block max-md:p-2 max-md:space-y-2 md:divide-y md:divide-slate-100">
-                                        {isLoadingDetails ? (
-                                            <tr className="max-md:block">
-                                                <td colSpan={4} className="max-md:block px-6 py-16 text-center text-slate-400 font-medium">
-                                                    Loading evaluation responses...
-                                                </td>
-                                            </tr>
-                                        ) : visibleRespondents.map(sub => (
-                                            <tr
-                                                key={sub.id}
-                                                onClick={() => setViewingStudent(sub)}
-                                                className="max-md:block max-md:relative max-md:rounded-xl max-md:border max-md:border-slate-200/85 max-md:bg-white max-md:p-3 max-md:shadow-2xs cursor-pointer group transition-colors hover:bg-purple-50/40"
-                                            >
-                                                <td className="max-md:block max-md:p-0 px-6 py-4">
-                                                    <div className="font-bold text-slate-900 group-hover:text-purple-700 transition-colors">
-                                                        {sub.student_name}
-                                                    </div>
-                                                    <div className="font-mono text-[11px] text-slate-400 mt-0.5 font-medium">
-                                                        {sub.student_id || 'ID Unknown'}
-                                                    </div>
-                                                    <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                                                        <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-semibold text-slate-600">
-                                                            {sub.students?.sex || 'Sex —'}
-                                                        </span>
-                                                        {sub.students?.gender_identity && (
-                                                            <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-purple-50 text-[10px] font-semibold text-purple-700 border border-purple-100/60">
-                                                                {sub.students?.gender_identity}
-                                                            </span>
-                                                        )}
-                                                    </div>
-                                                </td>
-                                                <td className="max-md:block max-md:mt-1.5 max-md:rounded-lg max-md:bg-slate-50/90 max-md:border max-md:border-slate-100 max-md:px-2.5 max-md:py-1 max-w-[20rem] max-md:max-w-none px-6 py-4">
-                                                    <div className="font-medium text-slate-800 md:truncate" title={sub.course || undefined}>
-                                                        <span className="md:hidden">{sub.course ? abbreviateCourseName(sub.course) : 'Unknown Course'}</span>
-                                                        <span className="hidden md:inline">{sub.course || 'Unknown Course'}</span>
-                                                    </div>
-                                                    <div className="text-[10.5px] font-bold text-purple-700 mt-0.5 uppercase tracking-wider">
-                                                        {sub.year_level || 'YEAR NOT SET'}
-                                                    </div>
-                                                </td>
-                                                <td className="max-md:inline-block max-md:p-0 max-md:mt-2 whitespace-nowrap px-6 py-4">
-                                                    <div className="font-semibold text-slate-800 max-md:inline">
-                                                        {new Date(sub.submitted_at).toLocaleDateString()}
-                                                    </div>
-                                                    <div className="text-[11px] text-slate-400 mt-0.5 font-medium max-md:inline max-md:ml-1.5">
-                                                        {new Date(sub.submitted_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                                                    </div>
-                                                </td>
-                                                <td className="max-md:inline-block max-md:float-right max-md:p-0 max-md:mt-2 px-6 py-4 text-right">
-                                                    <span className="inline-flex items-center gap-1 text-purple-600 font-bold text-xs group-hover:underline">
-                                                        View answers <span aria-hidden="true">&rarr;</span>
-                                                    </span>
-                                                </td>
-                                            </tr>
-                                        ))}
-                                        {!isLoadingDetails && filteredRespondents.length === 0 && (
-                                            <tr className="max-md:block">
-                                                <td colSpan={4} className="max-md:block px-6 py-16 text-center text-slate-400 font-medium">
-                                                    No peer responses found matching your search or filters.
-                                                </td>
-                                            </tr>
-                                        )}
-                                    </tbody>
-                                </table>
-                            </div>
-
-                            {filteredRespondents.length > 0 && (
-                                <div className="border-t border-slate-100 p-2 max-md:pr-14 shrink-0 bg-white">
-                                    <PaginationControls
-                                        page={currentPage}
-                                        pageSize={RESPONDENTS_PER_PAGE}
-                                        total={filteredRespondents.length}
-                                        onPageChange={next => {
-                                            setPage(next);
-                                            tableRef.current?.scrollIntoView({ block: 'start' });
-                                        }}
-                                    />
-                                </div>
-                            )}
-                        </div>
+                            {visibleRespondents.map((sub: any) => (
+                                <CareUnifiedListRow
+                                    key={sub.id}
+                                    leading={getCareInitials(sub.student_name)}
+                                    cells={[
+                                        { content: toTitleCase(sub.student_name, 'Student') },
+                                        { content: sub.student_id || 'ID Unknown', mono: true, mobileLabel: 'ID', className: 'whitespace-nowrap' },
+                                        {
+                                            content: formatShortDepartment(sub.department),
+                                            title: sub.department || undefined,
+                                            mobileLabel: 'Dept',
+                                            className: 'whitespace-nowrap'
+                                        },
+                                        {
+                                            content: formatShortProgram(sub.course),
+                                            title: sub.course || undefined,
+                                            mobileLabel: 'Program',
+                                            className: 'whitespace-nowrap'
+                                        },
+                                        {
+                                            content: sub.year_level || '—',
+                                            mobileLabel: 'Year',
+                                            className: 'whitespace-nowrap'
+                                        },
+                                        {
+                                            content: new Date(sub.submitted_at).toLocaleDateString(),
+                                            mobileLabel: 'Submitted',
+                                            className: 'whitespace-nowrap tabular-nums'
+                                        },
+                                        {
+                                            content: (
+                                                <span className="inline-flex items-center rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                                                    Submitted
+                                                </span>
+                                            ),
+                                            isStatus: true,
+                                            align: 'right'
+                                        }
+                                    ]}
+                                    onClick={() => setViewingStudent(sub)}
+                                />
+                            ))}
+                        </CareUnifiedList>
                     </>
                 )}
+
+                <Modal
+                    open={Boolean(viewingStudent)}
+                    onClose={() => setViewingStudent(null)}
+                    title={viewingStudent ? toTitleCase(viewingStudent.student_name, 'Respondent') : 'Respondent Answers'}
+                    subtitle={viewingStudent ? `Submitted ${new Date(viewingStudent.submitted_at).toLocaleString()}` : undefined}
+                    anchorId="staff-content-region"
+                    size="xl"
+                    headerMeta={
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-50 text-[10px] font-bold text-emerald-700 border border-emerald-200/80">
+                            Peer Facilitator
+                        </span>
+                    }
+                    footer={
+                        <div className="flex justify-between items-center w-full">
+                            <Button
+                                variant="secondary"
+                                size="sm"
+                                leftIcon={<ArrowLeft size={13} />}
+                                onClick={() => setViewingStudent(null)}
+                            >
+                                Back to respondents
+                            </Button>
+                        </div>
+                    }
+                >
+                    {viewingStudent && (
+                        <div className="space-y-4">
+                            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                                <CareDetailField label="Student ID" value={viewingStudent.student_id || '—'} mono />
+                                <CareDetailField label="College" value={viewingStudent.department || '—'} />
+                                <CareDetailField
+                                    label="Course"
+                                    value={
+                                        <>
+                                            <span className="md:hidden">{viewingStudent.course ? abbreviateCourseName(viewingStudent.course) : '—'}</span>
+                                            <span className="hidden md:inline">{viewingStudent.course || '—'}</span>
+                                        </>
+                                    }
+                                />
+                                <CareDetailField label="Year Level" value={viewingStudent.year_level || '—'} />
+                                <CareDetailField label="Sex Assigned" value={viewingStudent.students?.sex || '—'} />
+                                <CareDetailField label="Gender Identity" value={viewingStudent.students?.gender_identity || '—'} />
+                            </div>
+
+                            <div className="space-y-2.5">
+                                {questions.map((q: any, idx: number) => {
+                                    const answerRecord = studentAnswers.get(q.id);
+                                    const val = answerRecord?.answer_value ?? answerRecord?.answer_text ?? '';
+                                    const isScale = q.question_type !== 'text' && q.question_type !== 'open_ended';
+
+                                    return (
+                                        <div key={q.id} className="rounded-2xl border border-slate-200/80 p-4 bg-white">
+                                            <p className="font-bold text-slate-800 text-xs leading-relaxed">
+                                                <span className="mr-2 text-slate-400 font-semibold">{idx + 1}.</span>
+                                                {q.question_text}
+                                            </p>
+                                            {val === '' ? (
+                                                <p className="mt-1.5 text-xs italic text-slate-400">Not answered</p>
+                                            ) : isScale ? (
+                                                <div className="mt-2 flex items-center gap-2">
+                                                    <span className="px-2.5 py-0.5 rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-700 font-bold text-xs">
+                                                        Score: {val} / {q.scale_max ?? 5}
+                                                    </span>
+                                                </div>
+                                            ) : (
+                                                <p className="mt-1.5 whitespace-pre-wrap text-xs text-slate-700 leading-relaxed bg-slate-50 p-2.5 rounded-lg border border-slate-100">
+                                                    {val}
+                                                </p>
+                                            )}
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    )}
+                </Modal>
             </div>
         );
     }
 
-    // ── VIEW 3: PEER EVENTS CARDS LIST ──
+    // ── VIEW 3: PEER EVENTS UNIFIED LIST ──
     return (
-        <div className="flex-1 flex flex-col min-h-0 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
-                <div>
-                    <h2 className="text-base font-bold text-slate-900">Peer Facilitator Event Evaluations</h2>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                        Select an event card to view attendees, evaluate peer responses, toggle form availability, and export reports.
+        <div className="flex-1 flex flex-col min-h-0 gap-2.5 md:gap-4">
+            <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${CARE_TOOLBAR_CARD_CLASS}`}>
+                <div className="min-w-0">
+                    <h2 className="text-xs md:text-sm font-extrabold text-slate-900">Peer Facilitator Event Evaluations</h2>
+                    <p className="text-[11px] text-slate-500 truncate">
+                        Select a peer event row to inspect respondent evaluations and export reports.
                     </p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                    <div className="relative flex-1 sm:w-60">
+                        <Search size={13} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                        <input
+                            type="text"
+                            value={eventSearch}
+                            onChange={(e) => {
+                                setEventSearch(e.target.value);
+                                setEventsPage(1);
+                            }}
+                            placeholder="Search peer events..."
+                            aria-label="Search peer events"
+                            className="w-full rounded-full border border-slate-200 bg-slate-50/70 md:bg-white py-1.5 pl-8 pr-3 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none"
+                        />
+                    </div>
+                    <span className="rounded-full bg-slate-100/90 border border-slate-200/80 px-3 py-1 text-xs font-bold text-[#0c2348] shrink-0 tabular-nums">
+                        {filteredPeerEvents.length} event{filteredPeerEvents.length === 1 ? '' : 's'}
+                    </span>
                 </div>
             </div>
 
-            {isLoadingEvents ? (
-                <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center text-xs text-slate-400 font-medium">
-                    Loading peer facilitator events...
-                </div>
-            ) : peerEvents.length === 0 ? (
-                <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
-                    <ClipboardCheck size={38} className="mx-auto text-slate-300 mb-3" />
-                    <h3 className="text-sm font-bold text-slate-800">No Peer Events Found</h3>
-                    <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
-                        To create a peer evaluation, go to the <strong>Events</strong> page, create an event, and select <strong>Peer Facilitators</strong> as the audience choice.
-                    </p>
-                </div>
-            ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {peerEvents.map(event => {
-                        const form = event.evaluation_form;
-                        return (
-                            <div
-                                key={event.id}
-                                className="group bg-white rounded-2xl border border-slate-200 p-5 shadow-xs hover:border-purple-300 hover:shadow-md transition-all flex flex-col justify-between"
-                            >
-                                <div>
-                                    <div className="flex items-start justify-between gap-2 mb-2">
-                                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-100">
-                                            Peer Facilitators Only
-                                        </span>
-                                        {form && (
-                                            <span
-                                                className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                                                    form.is_active
-                                                        ? 'bg-emerald-100 text-emerald-800'
-                                                        : 'bg-amber-100 text-amber-800'
+            <CareUnifiedList
+                ariaLabel="Peer facilitator events list"
+                onFitPageSize={onFitPeerEventsPageSize}
+                columns={[
+                    { key: 'title', label: 'Event Title' },
+                    { key: 'venue', label: 'Venue' },
+                    { key: 'date', label: 'Event Date' },
+                    { key: 'attendance', label: 'Attendance', align: 'center' },
+                    { key: 'evaluations', label: 'Evaluations', align: 'center' },
+                    { key: 'status', label: 'Form Status', align: 'right' }
+                ]}
+                isLoading={isLoadingEvents}
+                loadingText="Loading peer facilitator events..."
+                isEmpty={filteredPeerEvents.length === 0}
+                emptyIcon={<ClipboardCheck size={22} />}
+                emptyTitle="No Peer Events Found"
+                emptyHint="To create a peer evaluation, go to the Events page, create an event, and select Peer Facilitators as the audience choice."
+                pagination={{
+                    page: safeEventsPage,
+                    pageSize: peerEventsPageSize,
+                    total: filteredPeerEvents.length,
+                    itemLabel: 'events',
+                    isLoading: isLoadingEvents,
+                    onPageChange: setEventsPage
+                }}
+            >
+                {pagedPeerEvents.map((event) => {
+                    const form = event.evaluation_form;
+                    return (
+                        <CareUnifiedListRow
+                            key={event.id}
+                            leading={<ClipboardCheck size={16} />}
+                            cells={[
+                                { content: event.title },
+                                { content: event.location || 'TBA', mobileLabel: 'Venue' },
+                                { content: formatDate(event.event_date), mobileLabel: 'Date', className: 'whitespace-nowrap tabular-nums' },
+                                {
+                                    content: `${event.attendance_count} attended`,
+                                    mobileLabel: 'Attendance',
+                                    align: 'center',
+                                    className: 'whitespace-nowrap tabular-nums'
+                                },
+                                {
+                                    content: `${form?.response_count ?? 0} evals`,
+                                    mobileLabel: 'Evals',
+                                    align: 'center',
+                                    className: 'whitespace-nowrap tabular-nums'
+                                },
+                                {
+                                    content: form ? (
+                                        <span
+                                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border ${form.is_active
+                                                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                                    : 'border-amber-200 bg-amber-50 text-amber-700'
                                                 }`}
-                                            >
-                                                {form.is_active ? 'Active' : 'Inactive'}
-                                            </span>
-                                        )}
-                                    </div>
-
-                                    <h3 className="text-sm font-bold text-slate-900 group-hover:text-purple-700 transition-colors line-clamp-2">
-                                        {event.title}
-                                    </h3>
-
-                                    {event.description && (
-                                        <p className="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">
-                                            {event.description}
-                                        </p>
-                                    )}
-
-                                    <div className="mt-3 space-y-1.5 text-xs text-slate-500">
-                                        <div className="flex items-center gap-1.5">
-                                            <Calendar size={13} className="text-slate-400" />
-                                            <span>{formatDate(event.event_date)}</span>
-                                        </div>
-                                        {event.location && (
-                                            <div className="flex items-center gap-1.5">
-                                                <MapPin size={13} className="text-slate-400" />
-                                                <span className="truncate">{event.location}</span>
-                                            </div>
-                                        )}
-                                    </div>
-
-                                    {form ? (
-                                        <div className="mt-3 flex items-center gap-1.5 text-[11px] font-semibold text-purple-700 bg-purple-50/70 border border-purple-100 rounded-lg px-2.5 py-1">
-                                            <span className="shrink-0">📝</span>
-                                            <span className="truncate">Form: {form.title}</span>
-                                        </div>
+                                        >
+                                            {form.is_active ? 'Active' : 'Inactive'}
+                                        </span>
                                     ) : (
-                                        <div className="mt-3 text-[11px] italic text-slate-400">
-                                            No evaluation form linked yet
-                                        </div>
-                                    )}
-                                </div>
-
-                                <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                                    <div className="flex items-center gap-3 text-xs">
-                                        <span className="text-slate-600 font-semibold" title="Attendance">
-                                            👥 {event.attendance_count}
+                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border border-slate-200 bg-slate-100 text-slate-500">
+                                            No Form
                                         </span>
-                                        <span className="text-emerald-600 font-bold" title="Evaluations Submitted">
-                                            📝 {form?.response_count ?? 0}
-                                        </span>
-                                    </div>
-
-                                    <button
-                                        type="button"
-                                        onClick={() => setSelectedEventId(event.id)}
-                                        className="inline-flex items-center gap-1 text-xs font-bold text-purple-600 hover:text-purple-800 transition-colors cursor-pointer"
-                                    >
-                                        <span>View details</span>
-                                        <span aria-hidden="true">&rarr;</span>
-                                    </button>
-                                </div>
-                            </div>
-                        );
-                    })}
-                </div>
-            )}
+                                    ),
+                                    isStatus: true,
+                                    align: 'right'
+                                }
+                            ]}
+                            onClick={() => setSelectedEventId(event.id)}
+                        />
+                    );
+                })}
+            </CareUnifiedList>
         </div>
     );
 }

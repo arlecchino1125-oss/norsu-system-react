@@ -1,8 +1,8 @@
 import {
-    XCircle, CheckCircle, Trash2,
-    Plus, Calendar, Send, BarChart2, FileText, Users, Info,
-    MessageCircle, Rocket
-} from 'lucide-react';
+    XCircle, Trash2,
+    Plus, CalendarCheck, Send, BarChart2, FileText, Info,
+    MessageSquare, LayoutDashboard, HeartHandshake, ClipboardCheck, Activity
+} from '../../../components/icons/solarIcons';
 import Modal from '../../../components/ui/Modal';
 import { CARE_STAFF_NOTES_STORAGE_KEY } from '../../../lib/storageKeys';
 
@@ -16,10 +16,10 @@ export function renderCareStaffModals(p: any) {
             {/* COMMAND HUB FAB */}
             <button type="button"
                 onClick={() => setShowCommandHub(true)}
-                className="fixed bottom-16 right-3.5 md:bottom-6 md:right-6 z-40 w-11 h-11 md:w-14 md:h-14 bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-700 text-white rounded-full shadow-xl shadow-blue-400/40 hover:shadow-2xl hover:shadow-blue-500/50 hover:scale-110 transition-all duration-300 flex items-center justify-center animate-float"
+                className="care-glass-sapphire fixed bottom-16 right-3.5 md:bottom-6 md:right-6 z-40 w-11 h-11 md:w-13 md:h-13 text-white rounded-full hover:scale-[1.03] transition-all duration-200 flex items-center justify-center"
                 title="Command Hub"
             >
-                <MessageCircle className="w-5 h-5 md:w-6 md:h-6" />
+                <LayoutDashboard className="w-5 h-5 md:w-[22px] md:h-[22px]" />
             </button>
 
             {/* COMMAND HUB PANEL */}
@@ -30,7 +30,7 @@ export function renderCareStaffModals(p: any) {
                 showCloseButton={false}
             >
                 {/* Header */}
-                <div className="bg-gradient-to-r from-[#0c2348] via-[#1d4ed8] to-[#2563eb] -mx-6 -mt-5 p-4 text-white rounded-t-2xl">
+                <div className="care-glass-sapphire -mx-6 -mt-5 p-4 text-white rounded-t-[1.85rem]">
                     <div className="flex justify-between items-center">
                         <div>
                             <h3 className="font-bold text-sm">Command Hub</h3>
@@ -50,11 +50,11 @@ export function renderCareStaffModals(p: any) {
                 {/* Tab bar */}
                 <div className="flex border-b border-gray-100 bg-gray-50/80 -mx-6">
                     {[
-                        { key: 'actions', label: 'Actions', icon: <Rocket size={14} /> },
+                        { key: 'actions', label: 'Actions', icon: <LayoutDashboard size={14} /> },
                         { key: 'help', label: 'Help', icon: <Info size={14} /> },
                         { key: 'notes', label: 'Notes', icon: <FileText size={14} /> },
                     ].map(t => (
-                        <button type="button" key={t.key} onClick={() => setCommandHubTab(t.key)} className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold transition-all ${commandHubTab === t.key ? 'text-purple-700 border-b-2 border-purple-600 bg-white' : 'text-gray-400 hover:text-gray-600'}`}>
+                        <button type="button" key={t.key} onClick={() => setCommandHubTab(t.key)} className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-bold transition-all ${commandHubTab === t.key ? 'text-[#0c2348] border-b-2 border-[#0c2348] bg-white' : 'text-gray-400 hover:text-gray-600'}`}>
                             {t.icon} {t.label}
                         </button>
                     ))}
@@ -63,39 +63,41 @@ export function renderCareStaffModals(p: any) {
                 {/* Content */}
                 <div className="overflow-y-auto -mx-6 px-6 py-4">
                     {commandHubTab === 'actions' && (
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-2 gap-2.5">
                             {[
-                                { label: 'New Event', icon: <Calendar size={18} />, color: 'from-blue-400 to-indigo-500', action: () => { setActiveTab('events'); setShowCommandHub(false); } },
-                                { label: 'Announcement', icon: <Send size={18} />, color: 'from-purple-400 to-violet-500', action: () => { setActiveTab('events'); setShowCommandHub(false); } },
-                                { label: 'Counseling', icon: <Users size={18} />, color: 'from-teal-400 to-cyan-500', action: () => { setActiveTab('counseling'); setShowCommandHub(false); } },
-                                { label: 'Support', icon: <CheckCircle size={18} />, color: 'from-amber-400 to-orange-500', action: () => { setActiveTab('support'); setShowCommandHub(false); } },
-                                { label: 'Analytics', icon: <BarChart2 size={18} />, color: 'from-emerald-400 to-green-500', action: () => { setActiveTab('analytics'); setShowCommandHub(false); } },
-                                { label: 'NAT Mgmt', icon: <FileText size={18} />, color: 'from-rose-400 to-pink-500', action: () => { setActiveTab('nat'); setShowCommandHub(false); } },
+                                { label: 'New Event', icon: <CalendarCheck size={18} />, action: () => { setActiveTab('events'); setShowCommandHub(false); } },
+                                { label: 'Announcement', icon: <Send size={18} />, action: () => { setActiveTab('events'); setShowCommandHub(false); } },
+                                { label: 'Counseling', icon: <MessageSquare size={18} />, action: () => { setActiveTab('counseling'); setShowCommandHub(false); } },
+                                { label: 'Support', icon: <HeartHandshake size={18} />, action: () => { setActiveTab('support'); setShowCommandHub(false); } },
+                                { label: 'Analytics', icon: <BarChart2 size={18} />, action: () => { setActiveTab('analytics'); setShowCommandHub(false); } },
+                                { label: 'NAT Mgmt', icon: <ClipboardCheck size={18} />, action: () => { setActiveTab('nat'); setShowCommandHub(false); } },
                             ].map((item) => (
-                                <button type="button" key={item.label} onClick={item.action} className="flex flex-col items-center gap-2 p-4 rounded-xl border border-gray-100 hover:border-purple-200 hover:bg-purple-50/50 transition-all duration-200 group">
-                                    <div className={`w-10 h-10 bg-gradient-to-br ${item.color} rounded-xl flex items-center justify-center text-white shadow-md group-hover:scale-110 transition-transform`}>
+                                <button type="button" key={item.label} onClick={item.action} className="flex flex-col items-center gap-2 p-4 rounded-xl border border-slate-200/80 bg-white hover:border-slate-300 hover:bg-slate-50/80 transition-colors duration-200 group">
+                                    <div className="w-10 h-10 bg-slate-100 border border-slate-200/80 rounded-xl flex items-center justify-center text-[#0c2348] group-hover:bg-[#0c2348] group-hover:border-[#0c2348] group-hover:text-white transition-colors">
                                         {item.icon}
                                     </div>
-                                    <span className="text-[11px] font-bold text-gray-600 group-hover:text-purple-700 transition-colors">{item.label}</span>
+                                    <span className="text-[11px] font-bold text-slate-700 group-hover:text-slate-900 transition-colors">{item.label}</span>
                                 </button>
                             ))}
                         </div>
                     )}
 
                     {commandHubTab === 'help' && (
-                        <div className="space-y-3">
+                        <div className="space-y-2.5">
                             {[
-                                { icon: '📅', title: 'Events & Announcements', desc: 'Create events from the Events tab or use Quick Actions on Dashboard. Students receive real-time push notifications.' },
-                                { icon: '💬', title: 'Counseling Workflow', desc: 'Students submit requests → you Schedule → Conduct session → Mark Complete with notes. Confidential notes are private.' },
-                                { icon: '📝', title: 'NAT Management', desc: 'Track applicants, manage test schedules, and view test takers (students who timed in & out on exam day).' },
-                                { icon: '📊', title: 'Student Analytics', desc: 'Use form-based needs assessments to analyze student wellness trends across departments and year levels.' },
-                                { icon: '⚡', title: 'Real-time Updates', desc: 'All data syncs in real-time. You\'ll see toast notifications when students submit feedback or new requests arrive.' },
+                                { icon: <CalendarCheck size={16} />, title: 'Events & Announcements', desc: 'Create events from the Events tab or use Quick Actions on Dashboard. Students receive real-time push notifications.' },
+                                { icon: <MessageSquare size={16} />, title: 'Counseling Workflow', desc: 'Students submit requests → you Schedule → Conduct session → Mark Complete with notes. Confidential notes are private.' },
+                                { icon: <ClipboardCheck size={16} />, title: 'NAT Management', desc: 'Track applicants, manage test schedules, and view test takers (students who timed in & out on exam day).' },
+                                { icon: <BarChart2 size={16} />, title: 'Student Analytics', desc: 'Use form-based needs assessments to analyze student wellness trends across departments and year levels.' },
+                                { icon: <Activity size={16} />, title: 'Real-time Updates', desc: 'All data syncs in real-time. You\'ll see toast notifications when students submit feedback or new requests arrive.' },
                             ].map((tip) => (
-                                <div key={tip.title} className="flex gap-3 p-3 rounded-xl bg-gray-50/80 hover:bg-purple-50/50 transition-colors">
-                                    <span className="text-lg flex-shrink-0">{tip.icon}</span>
+                                <div key={tip.title} className="flex items-start gap-3 p-3 rounded-xl border border-slate-200/70 bg-slate-50/70 hover:bg-slate-100/70 transition-colors">
+                                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200/80 bg-white text-[#0c2348]">
+                                        {tip.icon}
+                                    </span>
                                     <div>
-                                        <p className="text-xs font-bold text-gray-800">{tip.title}</p>
-                                        <p className="text-[11px] text-gray-500 leading-relaxed mt-0.5">{tip.desc}</p>
+                                        <p className="text-xs font-bold text-slate-800">{tip.title}</p>
+                                        <p className="text-[11px] text-slate-500 leading-relaxed mt-0.5">{tip.desc}</p>
                                     </div>
                                 </div>
                             ))}

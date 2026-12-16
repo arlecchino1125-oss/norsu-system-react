@@ -1,8 +1,9 @@
 import React from 'react';
-import { User, Lock, CheckCircle, AlertCircle, Eye, EyeOff, ShieldCheck, ArrowLeft } from 'lucide-react';
+import { User, Lock, CheckCircle, AlertCircle, Eye, EyeOff, Shield, ArrowLeft } from '../components/icons/solarIcons';
 import { m, AnimatePresence } from 'framer-motion';
 import { useRoleLogin } from '../hooks/auth/useRoleLogin';
 import { STAFF_LOGIN_CONFIGS } from './auth/staffLoginConfigs';
+import CareLiquidGlassBackdrop from '../components/ui/CareLiquidGlassBackdrop';
 
 const PAGE_VARIANTS = {
     initial: { opacity: 0, y: 15 },
@@ -25,24 +26,8 @@ export default function CareStaffLogin() {
     } = useRoleLogin(STAFF_LOGIN_CONFIGS.careStaff);
 
     return (
-        <div data-care-theme="blue" className="relative flex min-h-screen w-full overflow-hidden bg-[#eef6ff] font-inter selection:bg-blue-500/30">
-            {/* Layered background accents */}
-            <div className="absolute inset-0 z-0 bg-[linear-gradient(135deg,#eef7ff_0%,#e0f2fe_52%,#eff6ff_100%)]" />
-            <div
-                className="absolute inset-x-0 top-0 z-0 h-[42vh] bg-[linear-gradient(120deg,rgba(14,165,233,0.22),rgba(37,99,235,0.22),rgba(56,189,248,0.14))]"
-                style={{ clipPath: 'polygon(0 0, 100% 0, 100% 68%, 0 100%)' }}
-            />
-            <div
-                className="absolute inset-x-[-8%] bottom-[-9rem] z-0 h-80 bg-[linear-gradient(95deg,rgba(255,255,255,0.78),rgba(186,230,253,0.58),rgba(191,219,254,0.62))]"
-                style={{ clipPath: 'ellipse(72% 48% at 50% 48%)' }}
-            />
-            <div
-                className="pointer-events-none absolute inset-0 z-0 opacity-[0.08]"
-                style={{
-                    backgroundImage: 'linear-gradient(to right, #0f172a 1px, transparent 1px), linear-gradient(to bottom, #0f172a 1px, transparent 1px)',
-                    backgroundSize: '44px 44px'
-                }}
-            />
+        <div data-care-theme="blue" data-care-glass="true" className="relative flex min-h-screen w-full overflow-hidden bg-[#eaf3fe] font-inter selection:bg-blue-500/30">
+            <CareLiquidGlassBackdrop variant="login" />
 
             <div className="relative z-10 flex min-h-screen w-full items-center justify-center px-5 py-6 sm:px-8 sm:py-8 lg:px-10">
                 <div className="grid w-full max-w-6xl items-center gap-6 sm:gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(380px,0.85fr)] xl:gap-14">
@@ -95,10 +80,10 @@ export default function CareStaffLogin() {
                                 ].map(([label, value]) => (
                                     <div
                                         key={label}
-                                        className="rounded-2xl border border-white/70 bg-white/60 px-4 py-3 shadow-sm shadow-slate-900/5 backdrop-blur"
+                                        className="care-glass-refract rounded-3xl px-4 py-3.5"
                                     >
-                                        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">{label}</p>
-                                        <p className="mt-1 text-sm font-extrabold text-slate-800">{value}</p>
+                                        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-600">{label}</p>
+                                        <p className="mt-1 text-sm font-extrabold text-slate-900">{value}</p>
                                     </div>
                                 ))}
                             </div>
@@ -113,28 +98,29 @@ export default function CareStaffLogin() {
                             transition={{ duration: 0.6, delay: 0.2 }}
                             className="w-full max-w-[430px]"
                         >
-                            <div className="relative overflow-hidden rounded-[2rem] border border-white/80 bg-white/90 p-7 shadow-[0_34px_90px_-35px_rgba(30,41,59,0.58)] backdrop-blur-3xl sm:p-9">
-                                <div className="absolute left-0 top-0 h-1.5 w-full bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600" />
+                            <div className="care-glass-refract relative overflow-hidden rounded-[2.25rem] p-7 sm:p-9">
+                                {/* Specular liquid meniscus arc */}
+                                <div className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent opacity-95" />
 
                                 <div className="mb-8 text-center">
                                     <h1 className="mb-2 text-3xl font-extrabold text-slate-900">Welcome Back</h1>
-                                    <p className="text-sm font-semibold text-slate-600">Log in to view your CARE dashboard</p>
+                                    <p className="text-sm font-semibold text-slate-700">Log in to view your CARE dashboard</p>
                                 </div>
 
                                 <form onSubmit={handleSubmit} className="space-y-5">
                                     <div className="space-y-2 text-left">
-                                        <label htmlFor="care-staff-username" className="block pl-1 text-xs font-extrabold uppercase tracking-[0.18em] text-slate-600">
+                                        <label htmlFor="care-staff-username" className="block pl-1 text-xs font-extrabold uppercase tracking-[0.18em] text-slate-700">
                                             Username or Email
                                         </label>
                                         <div className="relative group">
-                                            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-5 text-slate-400 transition-colors group-focus-within:text-violet-600">
+                                            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-slate-500 transition-colors group-focus-within:text-blue-700">
                                                 <User size={18} />
                                             </div>
                                             <input
                                                 id="care-staff-username"
                                                 required
                                                 autoComplete="username"
-                                                className="w-full rounded-2xl border border-slate-200 bg-slate-50/80 py-4 pl-12 pr-5 font-semibold text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-violet-500 focus:bg-white focus:ring-4 focus:ring-violet-500/10"
+                                                className="w-full rounded-2xl border border-slate-300/80 bg-white/95 py-3.5 pl-12 pr-5 font-semibold text-slate-900 outline-none transition-all placeholder:text-slate-500 focus:border-blue-600 focus:bg-white"
                                                 placeholder="CARE Staff ID or email"
                                                 value={username}
                                                 onChange={e => setUsername(e.target.value)}
@@ -143,11 +129,11 @@ export default function CareStaffLogin() {
                                     </div>
 
                                     <div className="space-y-2 text-left">
-                                        <label htmlFor="care-staff-password" className="block pl-1 text-xs font-extrabold uppercase tracking-[0.18em] text-slate-600">
+                                        <label htmlFor="care-staff-password" className="block pl-1 text-xs font-extrabold uppercase tracking-[0.18em] text-slate-700">
                                             Password
                                         </label>
                                         <div className="relative group">
-                                            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-5 text-slate-400 transition-colors group-focus-within:text-violet-600">
+                                            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-slate-500 transition-colors group-focus-within:text-blue-700">
                                                 <Lock size={18} />
                                             </div>
                                             <input
@@ -155,7 +141,7 @@ export default function CareStaffLogin() {
                                                 required
                                                 type={showPassword ? 'text' : 'password'}
                                                 autoComplete="current-password"
-                                                className="w-full rounded-2xl border border-slate-200 bg-slate-50/80 py-4 pl-12 pr-12 font-semibold text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-violet-500 focus:bg-white focus:ring-4 focus:ring-violet-500/10"
+                                                className="w-full rounded-2xl border border-slate-300/80 bg-white/95 py-3.5 pl-12 pr-12 font-semibold text-slate-900 outline-none transition-all placeholder:text-slate-500 focus:border-blue-600 focus:bg-white"
                                                 placeholder="Enter password"
                                                 value={password}
                                                 onChange={e => setPassword(e.target.value)}
@@ -164,20 +150,20 @@ export default function CareStaffLogin() {
                                                 type="button"
                                                 aria-label={showPassword ? 'Hide password' : 'Show password'}
                                                 onClick={() => setShowPassword(!showPassword)}
-                                                className="absolute right-5 top-1/2 -translate-y-1/2 rounded-full text-slate-400 transition-colors hover:text-violet-700 focus:outline-none focus:ring-4 focus:ring-violet-500/20"
+                                                className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-500 transition-colors hover:text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
                                             >
                                                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                                             </button>
                                         </div>
                                     </div>
 
-                                    <div className="pt-4">
+                                    <div className="pt-3">
                                         <m.button
                                             whileHover={{ y: -2 }}
-                                            whileTap={{ scale: 0.98 }}
+                                            whileTap={{ scale: 0.99 }}
                                             disabled={loading || authLoading}
                                             type="submit"
-                                            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#1e3a8a] via-[#2563eb] to-[#0284c7] py-4 font-extrabold text-white shadow-[0_20px_40px_-16px_rgba(37,99,235,0.82)] transition-all hover:shadow-[0_24px_46px_-14px_rgba(37,99,235,0.9)] focus:ring-4 focus:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-70"
+                                            className="flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#0c2348] via-[#1d4ed8] to-[#0284c7] py-4 font-extrabold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_16px_34px_-12px_rgba(29,78,216,0.65)] transition-all hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_20px_40px_-12px_rgba(29,78,216,0.75)] focus:ring-4 focus:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-70"
                                         >
                                             {loading ? (
                                                 <><div className="h-5 w-5 rounded-full border-2 border-white/30 border-t-white animate-spin" /> Authenticating...</>
@@ -185,10 +171,10 @@ export default function CareStaffLogin() {
                                         </m.button>
                                     </div>
 
-                                    <div className="flex items-start gap-3 rounded-2xl border border-sky-100 bg-sky-50/80 p-3 text-left">
-                                        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-sky-700" />
-                                        <p className="text-xs font-semibold leading-5 text-slate-600">
-                                            <span className="font-extrabold text-slate-800">Protected staff access.</span> Use your assigned CARE credentials only.
+                                    <div className="flex items-start gap-3 rounded-2xl border border-white/90 bg-white/75 p-3.5 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.95)]">
+                                        <Shield size={16} className="mt-0.5 shrink-0 text-[#0c2348]" />
+                                        <p className="text-xs font-semibold leading-5 text-slate-700">
+                                            <span className="font-extrabold text-slate-900">Protected staff access.</span> Use your assigned CARE credentials only.
                                         </p>
                                     </div>
 

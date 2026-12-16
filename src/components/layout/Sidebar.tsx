@@ -1,13 +1,12 @@
 import React from 'react';
-import type { LucideIcon } from 'lucide-react';
-import { LogOut, ChevronLeft, ChevronRight, Shield } from 'lucide-react';
+import { LogOut, ChevronLeft, ChevronRight, Shield, type SidebarIconComponent } from '../icons/solarIcons';
 import { Link } from 'react-router-dom';
 import NorsuBrand from '../NorsuBrand';
 
 interface NavItem {
   id: string;
   label: string;
-  icon: LucideIcon;
+  icon: SidebarIconComponent;
   shortcut?: string;
   /** Small pulsing dot after the label (e.g. pending items) */
   indicator?: boolean;
@@ -38,6 +37,8 @@ interface SidebarProps {
   brandStacked?: boolean;
   /** Full accent-style override (bypasses the `accent` preset) */
   accentStyle?: SidebarAccent;
+  /** Render as a floating refractive sapphire liquid-glass dock (CARE Staff portal) */
+  floatingGlass?: boolean;
 }
 
 export type SidebarAccent = {
@@ -104,6 +105,7 @@ export default function Sidebar({
   brandCareSrc = '/carecenter.png',
   brandStacked = false,
   accentStyle,
+  floatingGlass = false,
 }: SidebarProps) {
   const styles = accentStyle ?? ACCENT_STYLES[accent];
 
@@ -133,9 +135,11 @@ export default function Sidebar({
               type="button"
               key={item.id}
               onClick={() => onTabChange(item.id)}
-              className={`group relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/20 ${isActive
-                ? `${styles.activeBg} ${styles.activeText} shadow-inner bg-opacity-100`
-                : `text-slate-400/80 ${styles.hoverBg} ${styles.hoverText} font-medium`
+              className={`group relative flex w-full items-center gap-3 ${floatingGlass ? 'rounded-2xl' : 'rounded-xl'} px-3 py-2.5 text-sm transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/20 ${isActive
+                ? floatingGlass
+                  ? 'bg-white/14 text-white font-semibold border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_6px_16px_rgba(2,6,23,0.22)] backdrop-blur-md'
+                  : `${styles.activeBg} ${styles.activeText} shadow-inner bg-opacity-100`
+                : `${floatingGlass ? 'text-blue-100/80 hover:bg-white/8 hover:text-white' : `text-slate-400/80 ${styles.hoverBg} ${styles.hoverText}`} font-medium`
                 } ${isCollapsed ? 'justify-center' : ''}`}
               title={isCollapsed ? item.label : undefined}
             >
@@ -165,10 +169,10 @@ export default function Sidebar({
 
   return (
     <aside
-      className={`relative flex h-full flex-col ${styles.sidebar} transition-all duration-300 ease-out z-20 shadow-2xl ${isCollapsed ? 'w-[4.5rem]' : 'w-64'}`}
+      className={`relative flex h-full flex-col ${floatingGlass ? 'care-glass-sapphire lg:rounded-[1.85rem]' : styles.sidebar} transition-all duration-300 ease-out z-20 shadow-2xl ${isCollapsed ? 'w-[4.5rem]' : 'w-64'}`}
     >
       {/* Subtle Background Glow */}
-      <div className="absolute top-0 left-0 w-full h-40 bg-gradient-to-b from-white/5 to-transparent pointer-events-none opacity-50" />
+      <div className={`absolute top-0 left-0 w-full h-40 bg-gradient-to-b from-white/10 to-transparent pointer-events-none opacity-60 ${floatingGlass ? 'lg:rounded-t-[1.85rem]' : ''}`} />
 
       {/* Floating collapse toggle — right edge, vertically centered, 3D pill */}
       <button
@@ -178,7 +182,7 @@ export default function Sidebar({
         style={{
           boxShadow: styles.pillShadow,
         }}
-        className={`absolute -right-[1.05rem] top-1/2 -translate-y-1/2 z-30 hidden lg:flex h-12 w-[1.8rem] items-center justify-center rounded-lg bg-gradient-to-b ${styles.pill} border text-white transition-all hover:-translate-y-[calc(50%+2px)] hover:shadow-none active:translate-y-[calc(-50%+3px)] active:shadow-none`}
+        className={`absolute -right-[1.05rem] top-1/2 -translate-y-1/2 z-30 hidden lg:flex h-12 w-[1.8rem] items-center justify-center ${floatingGlass ? 'rounded-full' : 'rounded-lg'} bg-gradient-to-b ${styles.pill} border text-white transition-all hover:-translate-y-[calc(50%+2px)] hover:shadow-none active:translate-y-[calc(-50%+3px)] active:shadow-none`}
       >
         {isCollapsed ? <ChevronRight size={17} strokeWidth={2.5} /> : <ChevronLeft size={17} strokeWidth={2.5} />}
       </button>
@@ -213,10 +217,10 @@ export default function Sidebar({
       </nav>
 
       {/* Footer Actions */}
-      <div className="border-t border-white/5 p-3 space-y-1 relative z-10 bg-[#060A10]/50 backdrop-blur-md">
+      <div className={`border-t border-white/10 p-3 space-y-1 relative z-10 bg-[#060A10]/35 backdrop-blur-md ${floatingGlass ? 'lg:rounded-b-[1.85rem]' : ''}`}>
         <Link
           to="/privacy-policy"
-          className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-slate-400/80 transition-all hover:bg-white/5 hover:text-slate-200 focus:outline-none ${isCollapsed ? 'justify-center' : ''}`}
+          className={`flex w-full items-center gap-3 ${floatingGlass ? 'rounded-2xl' : 'rounded-xl'} px-3 py-2 text-sm font-medium ${floatingGlass ? 'text-blue-100/80 hover:bg-white/10 hover:text-white' : 'text-slate-400/80 hover:bg-white/5 hover:text-slate-200'} transition-all focus:outline-none ${isCollapsed ? 'justify-center' : ''}`}
           title={isCollapsed ? 'Privacy Policy' : undefined}
         >
           <Shield size={18} className="shrink-0 group-hover:scale-110 transition-transform" />
@@ -225,7 +229,7 @@ export default function Sidebar({
         <button
           type="button"
           onClick={onLogout}
-          className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-rose-400/70 transition-all hover:bg-rose-500/10 hover:text-rose-300 focus:outline-none ${isCollapsed ? 'justify-center' : ''}`}
+          className={`flex w-full items-center gap-3 ${floatingGlass ? 'rounded-2xl' : 'rounded-xl'} px-3 py-2.5 text-sm font-medium text-rose-300/85 transition-all hover:bg-rose-500/15 hover:text-rose-200 focus:outline-none ${isCollapsed ? 'justify-center' : ''}`}
           title={isCollapsed ? 'Logout' : undefined}
         >
           <LogOut size={18} className="shrink-0 group-hover:scale-110 transition-transform" />

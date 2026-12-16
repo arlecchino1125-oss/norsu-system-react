@@ -3,8 +3,9 @@ import { createPortal } from 'react-dom';
 import {
     Users, Search, Download, XCircle, Edit, Trash2, Plus, Key, Archive,
     PieChart, List, UploadCloud, Info, ArrowUpDown, Activity, TrendingUp,
-    Eye, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, FileSpreadsheet, RefreshCw, User, Settings, Flag, MessageSquareMore, X
-} from 'lucide-react';
+    Eye, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, FileSpreadsheet, RefreshCw, User, Settings, Flag, MessageSquareMore, X,
+    Award, AlertCircle, ClipboardCheck, ClipboardList, GraduationCap, Shield, type AppIconComponent
+} from '../../../../../components/icons/solarIcons';
 import { supabase } from '../../../../../lib/supabase';
 import { invokeEdgeFunction } from '../../../../../lib/invokeEdgeFunction';
 import { usePermissions } from '../../../../../hooks/usePermissions';
@@ -64,6 +65,21 @@ import {
     isProfileIncompleteStep1,
     abbreviateCourseName
 } from '../utils';
+
+const PROFILE_CATEGORY_ICONS: Record<string, AppIconComponent> = {
+    personal: User,
+    family: Users,
+    socioEconomic: ClipboardList,
+    guardian: Shield,
+    emergency: AlertCircle,
+    education: GraduationCap,
+    extracurricular: ClipboardCheck,
+    scholarships: Award,
+    additional: Info
+};
+
+const getProfileCategoryIcon = (key: string): AppIconComponent =>
+    PROFILE_CATEGORY_ICONS[key] || Info;
 
 const MOBILE_CATEGORY_LABELS: Record<string, string> = {
     personal: 'Personal',
@@ -153,6 +169,8 @@ const getMobileFieldLabel = (label: string) =>
     MOBILE_FIELD_LABELS[label] || label;
 
 const StudentProfileModal = ({
+    canArchiveRecords,
+    onArchiveStudent,
     openEditModal,
     profileCategoryIndex,
     profileLoading,
@@ -189,10 +207,15 @@ const StudentProfileModal = ({
                 title={toTitleCase(`${profileViewStudent.last_name}, ${profileViewStudent.first_name} ${profileViewStudent.suffix || ''} ${profileViewStudent.middle_name || ''}`)}
                 subtitle={`${profileViewStudent.student_id} · ${profileViewStudent.course} · ${profileViewStudent.year_level}`}
                 headerMeta={(
-                    <div className="flex items-center gap-3">
-                        <Button variant="primary" size="sm" leftIcon={<Edit size={14} />} onClick={() => { openEditModal(profileViewStudent); setProfileViewStudent(null); }}>
+                    <div className="flex items-center gap-2">
+                        <Button variant="primary" size="sm" className="!rounded-xl !bg-[#0c2348] hover:!bg-[#143263]" leftIcon={<Edit size={14} />} onClick={() => { openEditModal(profileViewStudent); setProfileViewStudent(null); }}>
                             Edit
                         </Button>
+                        {canArchiveRecords && onArchiveStudent && (
+                            <Button variant="secondary" size="sm" className="!rounded-xl !text-amber-700 !border-amber-200 hover:!bg-amber-50" leftIcon={<Archive size={14} />} onClick={() => onArchiveStudent(profileViewStudent)}>
+                                Archive
+                            </Button>
+                        )}
                     </div>
                 )}
                 footer={(
@@ -282,11 +305,21 @@ const StudentProfileModal = ({
                                         <button
                                             type="button"
                                             onClick={() => { openEditModal(profileViewStudent); setProfileViewStudent(null); }}
-                                            className="inline-flex items-center gap-1 rounded-lg bg-purple-600 hover:bg-purple-700 px-2.5 py-1 text-[10.5px] font-bold text-white shadow-2xs transition-colors"
+                                            className="inline-flex items-center gap-1 rounded-lg bg-[#0c2348] hover:bg-[#143263] px-2.5 py-1 text-[10.5px] font-bold text-white shadow-2xs transition-colors"
                                         >
                                             <Edit size={11} />
                                             <span>Edit</span>
                                         </button>
+                                        {canArchiveRecords && onArchiveStudent && (
+                                            <button
+                                                type="button"
+                                                onClick={() => onArchiveStudent(profileViewStudent)}
+                                                className="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 hover:bg-amber-100 px-2 py-1 text-[10.5px] font-bold text-amber-700 transition-colors"
+                                            >
+                                                <Archive size={11} />
+                                                <span>Archive</span>
+                                            </button>
+                                        )}
                                     </div>
                                 </div>
                             </div>
@@ -324,18 +357,19 @@ const StudentProfileModal = ({
                             <div className="flex items-center gap-1.5 w-max pr-2">
                                 {PROFILE_CATEGORIES.map((cat, i) => {
                                     const isActive = profileCategoryIndex === i;
+                                    const CategoryIcon = getProfileCategoryIcon(cat.key);
                                     return (
                                         <button
                                             type="button"
                                             key={cat.key}
                                             data-mobile-cat-index={i}
                                             onClick={() => setProfileCategoryIndex(i)}
-                                            className={`shrink-0 inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold whitespace-nowrap transition-all ${isActive
-                                                ? 'bg-purple-600 text-white shadow-2xs'
+                                            className={`shrink-0 inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-bold whitespace-nowrap transition-all ${isActive
+                                                ? 'bg-[#0c2348] text-white shadow-2xs'
                                                 : 'bg-white text-slate-600 border border-slate-200/70 hover:text-slate-900'
                                                 }`}
                                         >
-                                            <span className="text-xs leading-none">{cat.icon}</span>
+                                            <CategoryIcon size={12} className="shrink-0" />
                                             <span>{getMobileCategoryLabel(cat)}</span>
                                         </button>
                                     );
@@ -353,8 +387,8 @@ const StudentProfileModal = ({
                                 <>
                                     {/* Department Notes & Risk Flags */}
                                     {profileStudentAnnotations.length > 0 && (
-                                        <div className="rounded-xl border border-purple-100 bg-purple-50/70 p-2.5">
-                                            <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-extrabold text-purple-900">
+                                        <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 p-2.5">
+                                            <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-extrabold text-slate-800">
                                                 <MessageSquareMore size={13} />
                                                 <span>Department Notes &amp; Risk Flags</span>
                                             </div>
@@ -489,19 +523,22 @@ const StudentProfileModal = ({
                     {/* Category Sidebar — horizontal scroll on mobile, vertical sidebar on desktop */}
                     <div className="sm:w-56 bg-slate-50 border-b sm:border-b-0 sm:border-r border-slate-100 overflow-x-auto sm:overflow-x-visible sm:overflow-y-auto shrink-0 py-1 sm:py-2">
                         <div className="flex sm:flex-col gap-0.5 px-1 sm:px-0 min-w-max sm:min-w-0">
-                            {PROFILE_CATEGORIES.map((cat, i) => (
-                                <button type="button"
-                                    key={cat.key}
-                                    onClick={() => setProfileCategoryIndex(i)}
-                                    className={`text-left px-3 sm:px-4 py-2 sm:py-3 flex items-center gap-2 sm:gap-3 text-xs sm:text-sm transition-all whitespace-nowrap sm:whitespace-normal rounded-lg sm:rounded-none sm:w-full ${profileCategoryIndex === i
-                                        ? 'bg-white text-blue-700 font-bold sm:border-r-2 border-blue-600 shadow-sm'
-                                        : 'text-slate-600 hover:bg-white/80 hover:text-slate-900'
-                                        }`}
-                                >
-                                    <span className="text-base sm:text-lg">{cat.icon}</span>
-                                    <span className="truncate">{cat.label}</span>
-                                </button>
-                            ))}
+                            {PROFILE_CATEGORIES.map((cat, i) => {
+                                const CategoryIcon = getProfileCategoryIcon(cat.key);
+                                return (
+                                    <button type="button"
+                                        key={cat.key}
+                                        onClick={() => setProfileCategoryIndex(i)}
+                                        className={`text-left px-3 sm:px-4 py-2 sm:py-3 flex items-center gap-2 sm:gap-3 text-xs sm:text-sm transition-all whitespace-nowrap sm:whitespace-normal rounded-lg sm:rounded-none sm:w-full ${profileCategoryIndex === i
+                                            ? 'bg-white text-slate-900 font-bold border-y border-slate-200/80 shadow-2xs'
+                                            : 'text-slate-600 hover:bg-white/80 hover:text-slate-900'
+                                            }`}
+                                    >
+                                        <CategoryIcon size={16} className="shrink-0 text-slate-500" />
+                                        <span className="truncate">{cat.label}</span>
+                                    </button>
+                                );
+                            })}
                         </div>
                     </div>
 {/* Content */}
@@ -523,17 +560,20 @@ const StudentProfileModal = ({
                                                 <User size={30} className="text-white/90" />
                                             )}
                                         </button>
-                                    ) : (
-                                        <span className={`p-2 rounded-lg bg-gradient-to-br ${PROFILE_CATEGORIES[profileCategoryIndex].gradient} text-white text-lg`}>
-                                            {PROFILE_CATEGORIES[profileCategoryIndex].icon}
-                                        </span>
-                                    )}
+                                    ) : (() => {
+                                        const ActiveCategoryIcon = getProfileCategoryIcon(PROFILE_CATEGORIES[profileCategoryIndex].key);
+                                        return (
+                                            <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200/80 bg-slate-50 text-[#0c2348] shrink-0">
+                                                <ActiveCategoryIcon size={20} />
+                                            </span>
+                                        );
+                                    })()}
                                     <h3 className="text-lg font-bold text-slate-900">{PROFILE_CATEGORIES[profileCategoryIndex].label}</h3>
                                 </div>
                                 {/* Profile picture — shown only inside Personal Information */}
                                 {profileStudentAnnotations.length > 0 && (
-                                    <div className="mb-6 rounded-xl border border-purple-100 bg-purple-50/70 p-4">
-                                        <div className="mb-3 flex items-center gap-2 text-sm font-bold text-purple-900">
+                                    <div className="mb-6 rounded-xl border border-slate-200/80 bg-slate-50/80 p-4">
+                                        <div className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-800">
                                             <MessageSquareMore size={16} />
                                             Department Notes & Risk Flags
                                         </div>

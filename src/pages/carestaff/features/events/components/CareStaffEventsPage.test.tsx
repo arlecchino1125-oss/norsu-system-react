@@ -332,6 +332,9 @@ describe('CareStaffEventsPage reschedule & void UI', () => {
         render(<CareStaffEventsPage functions={{ showToast: vi.fn() }} />);
 
         act(() => {
+            fireEvent.click(screen.getByText('Sample event'));
+        });
+        act(() => {
             fireEvent.click(screen.getByRole('button', { name: 'Reschedule' }));
         });
         const dateInput = screen.getByLabelText('Date') as HTMLInputElement;
@@ -343,7 +346,7 @@ describe('CareStaffEventsPage reschedule & void UI', () => {
             fireEvent.change(dateInput, { target: { value: '2026-07-27' } });
         });
         act(() => {
-            fireEvent.click(screen.getAllByRole('button', { name: 'Reschedule' })[1]); // modal confirm
+            fireEvent.click(screen.getByRole('button', { name: 'Reschedule' })); // modal confirm
         });
 
         expect(handleRescheduleEvent).toHaveBeenCalledWith(
@@ -618,24 +621,29 @@ describe('CareStaffEventsPage visual UI & UX', () => {
         // Counter label for archived tab
         expect(screen.getByText('Archived: 2')).toBeInTheDocument();
 
-        // Announcement card
+        // Compact rows show core identifiers upfront without descriptions
         expect(screen.getByText('Sample notice')).toBeInTheDocument();
-        expect(screen.getByText('Ignore this announcement')).toBeInTheDocument();
-        expect(screen.getByText('Online/General')).toBeInTheDocument();
+        expect(screen.queryByText('Ignore this announcement')).not.toBeInTheDocument();
         expect(screen.getByText('2026-08-28')).toBeInTheDocument();
-
-        // Orientation / Activity card
         expect(screen.getByText('Mental Health Awareness Activity')).toBeInTheDocument();
-        expect(screen.getByText('💙 Theme: "From Stress to Strength: Promoting Mental Wellness Among College Students"')).toBeInTheDocument();
-        expect(screen.getByText('Session details here.')).toBeInTheDocument();
-        expect(screen.getByText('NORSU - Guihulngan Campus Gymnasium')).toBeInTheDocument();
         expect(screen.getByText('2026-08-10')).toBeInTheDocument();
-        expect(screen.getByText('13:00 → 17:00:00')).toBeInTheDocument();
-        expect(screen.getByText('190 Attendees')).toBeInTheDocument();
-        expect(screen.getByText(/4\.8/)).toBeInTheDocument();
-        expect(screen.getByText('All students')).toBeInTheDocument();
 
-        // Action links
+        // Clicking announcement row reveals description inside detail modal
+        fireEvent.click(screen.getByText('Sample notice'));
+        expect(screen.getByText('Ignore this announcement')).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Close event details' }));
+
+        // Clicking activity row reveals theme, description, schedule, audience, and management actions
+        fireEvent.click(screen.getByText('Mental Health Awareness Activity'));
+        expect(screen.getByText('Theme: "From Stress to Strength: Promoting Mental Wellness Among College Students"')).toBeInTheDocument();
+        expect(screen.getByText('Session details here.')).toBeInTheDocument();
+        expect(screen.getAllByText(/NORSU - Guihulngan Campus Gymnasium/).length).toBeGreaterThanOrEqual(1);
+        expect(screen.getByText('13:00 → 17:00:00')).toBeInTheDocument();
+        expect(screen.getByText(/190 Attendees/)).toBeInTheDocument();
+        expect(screen.getAllByText(/4\.8/).length).toBeGreaterThanOrEqual(1);
+        expect(screen.getAllByText('All students').length).toBeGreaterThanOrEqual(1);
+
+        // Action links inside detail modal
         expect(screen.getByRole('button', { name: /Reviews \(10\)/i })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: /Attendees \(190\)/i })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: /Absent/i })).toBeInTheDocument();
@@ -659,7 +667,7 @@ describe('CareStaffEventsPage visual UI & UX', () => {
         render(<CareStaffEventsPage functions={{ showToast: vi.fn() }} />);
 
         // Shows items 1-10 on page 1
-        expect(screen.getByText(/showing/i)).toHaveTextContent('Showing 1–10 of 15');
+        expect(screen.getByText(/showing/i)).toHaveTextContent('Showing 1-10 of 15 items');
         expect(screen.getByText('1 / 2')).toBeInTheDocument();
         expect(screen.getByText('Event 1')).toBeInTheDocument();
         expect(screen.getByText('Event 10')).toBeInTheDocument();
@@ -668,7 +676,7 @@ describe('CareStaffEventsPage visual UI & UX', () => {
         // Navigate to page 2
         fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
 
-        expect(screen.getByText(/showing/i)).toHaveTextContent('Showing 11–15 of 15');
+        expect(screen.getByText(/showing/i)).toHaveTextContent('Showing 11-15 of 15 items');
         expect(screen.getByText('2 / 2')).toBeInTheDocument();
         expect(screen.getByText('Event 11')).toBeInTheDocument();
         expect(screen.queryByText('Event 10')).not.toBeInTheDocument();

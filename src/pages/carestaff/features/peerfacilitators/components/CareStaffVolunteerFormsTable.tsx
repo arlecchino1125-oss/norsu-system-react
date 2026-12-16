@@ -1,12 +1,19 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ChevronDown, ChevronUp, Search } from 'lucide-react';
+import { ChevronDown, ChevronUp, ClipboardList, Search } from '../../../../../components/icons/solarIcons';
 import { supabase } from '../../../../../lib/supabase';
 import { Button } from '../../../../../components/ui/Button';
-import { Card } from '../../../../../components/ui/Card';
 import Modal from '../../../../../components/ui/Modal';
-import PaginationControls from '../../../../../components/PaginationControls';
+import {
+    CARE_TOOLBAR_CARD_CLASS,
+    CareUnifiedList,
+    CareUnifiedListRow,
+    useCareFitPageSize,
+    formatShortDepartment,
+    formatShortProgram,
+    getCareInitials
+} from '../../../components/CareUnifiedList';
 import { toTitleCase } from '../../../../../utils/formatters';
 import { abbreviateCourseName } from '../../population/utils';
 
@@ -45,60 +52,60 @@ const ApplicationReviewModal = ({ application, onClose }: any) => (
             </div>
         )}
     >
-            <div className="space-y-6">
-                <div className="p-4 bg-slate-50 border border-slate-100 rounded-xl">
-                    <h4 className="text-sm font-bold text-slate-900 border-b border-slate-200 pb-2 mb-3">Applicant Details</h4>
-                    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-                        {([
-                            ['Name', toTitleCase([application.students?.first_name, application.students?.middle_name ? `${String(application.students.middle_name).charAt(0)}.` : '', application.students?.last_name, application.students?.suffix].filter(Boolean).join(' '))],
-                            ['Student ID No.', application.student_id],
-                            ['Email', application.students?.email],
-                            ['Age', application.students?.age],
-                            ['Sex', application.students?.sex],
-                            ['College/Department', application.students?.department],
-                            ['Program & Year', (
-                                <>
-                                    <span className="md:hidden">
-                                        {[application.students?.course ? abbreviateCourseName(application.students.course) : null, application.students?.year_level].filter(Boolean).join(' - ') || 'N/A'}
-                                    </span>
-                                    <span className="hidden md:inline">
-                                        {[application.students?.course, application.students?.year_level].filter(Boolean).join(' - ') || 'N/A'}
-                                    </span>
-                                </>
-                            )],
-                            ['Mobile', application.students?.mobile],
-                            ['Form Year', application.school_year]
-                        ] as [string, any][]).map(([label, value]) => (
-                            <div key={label}>
-                                <p className="text-[10px] uppercase font-bold text-slate-400">{label}</p>
-                                <p className="mt-1 text-sm font-bold text-slate-900 break-words">{value || 'N/A'}</p>
-                            </div>
-                        ))}
-                    </div>
+        <div className="space-y-6">
+            <div className="p-4 bg-slate-50 border border-slate-100 rounded-xl">
+                <h4 className="text-sm font-bold text-slate-900 border-b border-slate-200 pb-2 mb-3">Applicant Details</h4>
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                    {([
+                        ['Name', toTitleCase([application.students?.first_name, application.students?.middle_name ? `${String(application.students.middle_name).charAt(0)}.` : '', application.students?.last_name, application.students?.suffix].filter(Boolean).join(' '))],
+                        ['Student ID No.', application.student_id],
+                        ['Email', application.students?.email],
+                        ['Age', application.students?.age],
+                        ['Sex', application.students?.sex],
+                        ['College/Department', application.students?.department],
+                        ['Program & Year', (
+                            <>
+                                <span className="md:hidden">
+                                    {[application.students?.course ? abbreviateCourseName(application.students.course) : null, application.students?.year_level].filter(Boolean).join(' - ') || 'N/A'}
+                                </span>
+                                <span className="hidden md:inline">
+                                    {[application.students?.course, application.students?.year_level].filter(Boolean).join(' - ') || 'N/A'}
+                                </span>
+                            </>
+                        )],
+                        ['Mobile', application.students?.mobile],
+                        ['Form Year', application.school_year]
+                    ] as [string, any][]).map(([label, value]) => (
+                        <div key={label}>
+                            <p className="text-[10px] uppercase font-bold text-slate-400">{label}</p>
+                            <p className="mt-1 text-sm font-bold text-slate-900 break-words">{value || 'N/A'}</p>
+                        </div>
+                    ))}
                 </div>
+            </div>
 
-                <div>
-                    <h4 className="text-sm font-bold text-slate-900 border-b pb-2 mb-3">Submission Information</h4>
-                    <div className="space-y-4">
-                        <div>
-                            <p className="text-[10px] font-black uppercase text-slate-400">Organizations</p>
-                            <p className="mt-1 text-sm text-slate-700">{application.organizations || 'None provided'}</p>
-                        </div>
-                        <div>
-                            <p className="text-[10px] font-black uppercase text-slate-400">Motivation</p>
-                            <p className="mt-1 text-sm text-slate-700 whitespace-pre-wrap">{application.motivation}</p>
-                        </div>
-                        <div>
-                            <p className="text-[10px] font-black uppercase text-slate-400">Skills</p>
-                            <p className="mt-1 text-sm text-slate-700 whitespace-pre-wrap">{application.skills || 'None provided'}</p>
-                        </div>
-                        <div>
-                            <p className="text-[10px] font-black uppercase text-slate-400">Commitment</p>
-                            <p className="mt-1 text-sm text-slate-700">{application.commitment}</p>
-                        </div>
+            <div>
+                <h4 className="text-sm font-bold text-slate-900 border-b pb-2 mb-3">Submission Information</h4>
+                <div className="space-y-4">
+                    <div>
+                        <p className="text-[10px] font-black uppercase text-slate-400">Organizations</p>
+                        <p className="mt-1 text-sm text-slate-700">{application.organizations || 'None provided'}</p>
+                    </div>
+                    <div>
+                        <p className="text-[10px] font-black uppercase text-slate-400">Motivation</p>
+                        <p className="mt-1 text-sm text-slate-700 whitespace-pre-wrap">{application.motivation}</p>
+                    </div>
+                    <div>
+                        <p className="text-[10px] font-black uppercase text-slate-400">Skills</p>
+                        <p className="mt-1 text-sm text-slate-700 whitespace-pre-wrap">{application.skills || 'None provided'}</p>
+                    </div>
+                    <div>
+                        <p className="text-[10px] font-black uppercase text-slate-400">Commitment</p>
+                        <p className="mt-1 text-sm text-slate-700">{application.commitment}</p>
                     </div>
                 </div>
             </div>
+        </div>
     </Modal>
 );
 
@@ -207,9 +214,10 @@ export default function CareStaffVolunteerFormsTable({ functions, refreshSignal 
         return matchesSearch && matchesStatus && matchesYear;
     });
 
-    const totalPages = Math.max(1, Math.ceil(filteredApplications.length / APPLICATIONS_PAGE_SIZE));
+    const { pageSize: applicationsPageSize, onFitPageSize: onFitApplicationsPageSize } = useCareFitPageSize(APPLICATIONS_PAGE_SIZE, page, setPage);
+    const totalPages = Math.max(1, Math.ceil(filteredApplications.length / applicationsPageSize));
     const safePage = Math.min(page, totalPages);
-    const pagedApplications = filteredApplications.slice((safePage - 1) * APPLICATIONS_PAGE_SIZE, safePage * APPLICATIONS_PAGE_SIZE);
+    const pagedApplications = filteredApplications.slice((safePage - 1) * applicationsPageSize, safePage * applicationsPageSize);
 
     const openApplication = (app: any) => {
         setSelectedApplication(app);
@@ -237,7 +245,7 @@ export default function CareStaffVolunteerFormsTable({ functions, refreshSignal 
                     type="button"
                     onClick={() => setShowMobileControls((prev) => !prev)}
                     aria-expanded={showMobileControls}
-                    className="inline-flex items-center gap-1 rounded-md bg-white border border-slate-200 px-2 py-0.5 text-[10px] font-bold text-purple-700 shadow-2xs shrink-0"
+                    className="inline-flex items-center gap-1 rounded-md bg-white border border-slate-200 px-2 py-0.5 text-[10px] font-bold text-[#0c2348] shadow-2xs shrink-0"
                 >
                     <span>{showMobileControls ? 'Hide' : 'Settings'}</span>
                     {showMobileControls ? <ChevronUp size={11} /> : <ChevronDown size={11} />}
@@ -245,7 +253,7 @@ export default function CareStaffVolunteerFormsTable({ functions, refreshSignal 
             </div>
 
             <div className={`${showMobileControls ? 'flex' : 'max-md:hidden flex'} items-center gap-1.5 md:gap-2 max-md:col-span-2 max-md:bg-slate-50/90 max-md:border max-md:border-slate-200/70 max-md:rounded-lg max-md:px-2.5 max-md:py-1.5 max-md:justify-between`}>
-                <label htmlFor="care-volunteer-form-year" className="whitespace-nowrap text-[11px] md:text-xs font-bold text-slate-600 md:text-gray-500">Application year</label>
+                <label htmlFor="care-volunteer-form-year" className="whitespace-nowrap text-[11px] md:text-xs font-bold text-slate-600">Application year</label>
                 <div className="flex items-center gap-1.5 md:gap-2">
                     <input
                         id="care-volunteer-form-year"
@@ -254,11 +262,12 @@ export default function CareStaffVolunteerFormsTable({ functions, refreshSignal 
                         value={yearDraft}
                         onChange={(e) => setYearDraft(e.target.value)}
                         placeholder={activeYear || 'e.g., 2026-2027'}
-                        className="w-24 md:w-28 rounded-lg border border-gray-300 bg-white px-2 md:px-2.5 py-1 md:py-1.5 text-xs md:text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+                        className="w-24 md:w-28 rounded-lg md:rounded-xl border border-slate-200 bg-white px-2 md:px-2.5 py-1 md:py-1.5 text-xs font-medium text-slate-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/15"
                     />
                     <Button
                         variant="primary"
                         size="sm"
+                        className="!rounded-lg md:!rounded-xl !bg-[#0c2348] hover:!bg-[#143263]"
                         onClick={() => yearDraft.trim() && saveYearMutation.mutate(yearDraft.trim())}
                         isLoading={saveYearMutation.isPending}
                         disabled={!yearDraft.trim() || yearDraft.trim() === activeYear}
@@ -268,7 +277,7 @@ export default function CareStaffVolunteerFormsTable({ functions, refreshSignal 
                 </div>
             </div>
             <div className={`${showMobileControls ? 'flex' : 'max-md:hidden flex'} items-center gap-1.5 md:gap-2 max-md:bg-slate-50/90 max-md:border max-md:border-slate-200/70 max-md:rounded-lg max-md:px-2.5 max-md:py-1.5 max-md:justify-between`}>
-                <span className="whitespace-nowrap md:border-l md:border-slate-200 md:pl-3 text-[11px] md:text-xs font-bold text-slate-600 md:text-gray-500">
+                <span className="whitespace-nowrap md:border-l md:border-slate-200 md:pl-3 text-[11px] md:text-xs font-bold text-slate-600">
                     <span className="hidden sm:inline">Application form</span>
                     <span className="sm:hidden">Form</span>
                 </span>
@@ -276,7 +285,7 @@ export default function CareStaffVolunteerFormsTable({ functions, refreshSignal 
                     type="button"
                     onClick={() => toggleApplicationsMutation.mutate(!applicationsOpen)}
                     disabled={toggleApplicationsMutation.isPending}
-                    className={`inline-flex items-center gap-1.5 md:gap-2 rounded-lg border px-2.5 md:px-3 py-1 md:py-1.5 text-[11px] md:text-xs font-bold transition-colors disabled:opacity-60 ${applicationsOpen ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50'}`}
+                    className={`inline-flex items-center gap-1.5 md:gap-2 rounded-lg md:rounded-full border px-2.5 md:px-3 py-1 md:py-1.5 text-[11px] md:text-xs font-bold transition-colors disabled:opacity-60 ${applicationsOpen ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50'}`}
                 >
                     <span className={`h-2 w-2 rounded-full ${applicationsOpen ? 'bg-emerald-500' : 'bg-slate-300'}`} />
                     {applicationsOpen ? 'Open' : 'Closed'}
@@ -284,7 +293,7 @@ export default function CareStaffVolunteerFormsTable({ functions, refreshSignal 
             </div>
             {yearOptions.length > 0 && (
                 <div className={`${showMobileControls ? 'flex' : 'max-md:hidden flex'} items-center gap-1.5 md:gap-2 max-md:bg-slate-50/90 max-md:border max-md:border-slate-200/70 max-md:rounded-lg max-md:px-2.5 max-md:py-1.5 max-md:justify-between`}>
-                    <label htmlFor="care-volunteer-viewing-year" className="whitespace-nowrap text-[11px] md:text-xs font-bold text-slate-600 md:text-gray-500">
+                    <label htmlFor="care-volunteer-viewing-year" className="whitespace-nowrap text-[11px] md:text-xs font-bold text-slate-600">
                         <span className="hidden sm:inline">Viewing window</span>
                         <span className="sm:hidden">Year</span>
                     </label>
@@ -292,7 +301,7 @@ export default function CareStaffVolunteerFormsTable({ functions, refreshSignal 
                         id="care-volunteer-viewing-year"
                         value={selectedYear}
                         onChange={(e) => { setYearFilter(e.target.value); setPage(1); }}
-                        className="rounded-lg border border-gray-300 bg-white px-2 md:px-2.5 py-1 md:py-1.5 text-[11px] md:text-sm font-semibold md:font-normal focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+                        className="rounded-lg md:rounded-xl border border-slate-200 bg-white px-2 md:px-2.5 py-1 md:py-1.5 text-[11px] md:text-xs font-semibold text-slate-800 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/15"
                     >
                         {yearOptions.map((year) => (
                             <option key={year} value={year}>{year}{year === activeYear ? ' (active)' : ''}</option>
@@ -304,30 +313,30 @@ export default function CareStaffVolunteerFormsTable({ functions, refreshSignal 
     );
 
     return (
-        <div className="flex min-h-0 flex-1 flex-col gap-1.5 md:gap-6">
+        <div className="flex min-h-0 flex-1 flex-col gap-2.5 md:gap-4">
             {toolbarHost && createPortal(applicationControls, toolbarHost)}
 
-            <div className="flex flex-row sm:flex-row items-center justify-between gap-1.5 md:gap-4 max-md:bg-white max-md:px-2 max-md:py-1.5 max-md:rounded-xl max-md:border max-md:border-slate-200/80 max-md:shadow-2xs shrink-0">
+            <div className={`flex flex-row items-center justify-between gap-2 md:gap-4 ${CARE_TOOLBAR_CARD_CLASS}`}>
                 <div className="relative flex-1 min-w-0 max-w-md">
                     <label htmlFor="peer-application-search" className="sr-only">Search applications by student name or ID</label>
-                    <Search className="absolute left-2.5 md:left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 md:h-4 md:w-4 text-gray-400" />
+                    <Search className="absolute left-2.5 md:left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
                     <input
                         id="peer-application-search"
                         type="text"
                         placeholder="Search by student name or ID..."
                         value={searchQuery}
                         onChange={(e) => { setSearchQuery(e.target.value); setPage(1); }}
-                        className="w-full pl-7 md:pl-10 pr-2.5 md:pr-4 py-1 md:py-2 border border-slate-200 md:border-gray-300 bg-slate-50/70 md:bg-white rounded-lg text-[11px] md:text-sm focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className="w-full pl-7 md:pl-9 pr-2.5 md:pr-4 py-1 md:py-2 border border-slate-200 bg-slate-50/70 md:bg-white rounded-lg md:rounded-full text-[11px] md:text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/15 focus:border-blue-500 transition-all"
                     />
                 </div>
-                <div className="flex gap-1 md:gap-2 shrink-0">
+                <div className="flex gap-1 md:gap-1.5 shrink-0">
                     {['all', 'pending', 'rejected'].map(status => (
                         <button type="button"
                             key={status}
                             onClick={() => { setStatusFilter(status); setPage(1); }}
-                            className={`px-2 md:px-4 py-1 md:py-2 text-[10.5px] md:text-xs font-bold rounded-lg border capitalize transition-all text-center ${statusFilter === status
-                                ? 'bg-purple-600 md:bg-blue-600 text-white border-purple-600 md:border-blue-600 shadow-2xs'
-                                : 'bg-white text-gray-600 border-gray-200 md:border-gray-300 hover:bg-gray-50'
+                            className={`px-2.5 md:px-4 py-1 md:py-1.5 text-[10.5px] md:text-xs font-bold rounded-full border capitalize transition-all text-center cursor-pointer ${statusFilter === status
+                                ? 'bg-[#0c2348] text-white border-[#0c2348] shadow-2xs'
+                                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'
                                 }`}
                         >
                             {status}
@@ -336,69 +345,78 @@ export default function CareStaffVolunteerFormsTable({ functions, refreshSignal 
                 </div>
             </div>
 
-            <Card className="flex min-h-0 flex-1 flex-col overflow-hidden">
-                <div className="min-h-0 flex-1 overflow-auto">
-                    <table role="table" className="w-full text-sm text-left max-md:block">
-                        <thead className="max-md:hidden bg-gray-50 text-gray-500 uppercase text-xs border-b">
-                            <tr>
-                                <th className="px-6 py-4 font-bold">Student</th>
-                                <th className="px-6 py-4 font-bold">Course & Year</th>
-                                <th className="px-6 py-4 font-bold">Date Applied</th>
-                                <th className="px-6 py-4 font-bold">Status</th>
-                                <th className="px-6 py-4 font-bold text-right">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody className="max-md:block max-md:p-2 max-md:space-y-2 md:divide-y md:divide-gray-100">
-                            {isLoading ? (
-                                <tr className="max-md:block"><td colSpan={5} className="max-md:block px-6 py-8 text-center text-gray-500">Loading applications...</td></tr>
-                            ) : filteredApplications.length === 0 ? (
-                                <tr className="max-md:block"><td colSpan={5} className="max-md:block px-6 py-8 text-center text-gray-500">No applications found.</td></tr>
-                            ) : (
-                                pagedApplications.map(app => (
-                                    <tr key={app.id} className="max-md:block max-md:relative max-md:rounded-xl max-md:border max-md:border-slate-200/85 max-md:bg-white max-md:p-3 max-md:shadow-2xs hover:bg-gray-50/50 transition-colors">
-                                        <td className="max-md:block max-md:p-0 max-md:pr-20 px-6 py-4">
-                                            <div className="font-bold text-gray-900 text-xs md:text-sm">{toTitleCase(`${app.students?.first_name || ''} ${app.students?.last_name || ''}`) || '—'}</div>
-                                            <div className="text-[11px] md:text-xs font-mono md:font-sans text-gray-500">{app.student_id}</div>
-                                        </td>
-                                        <td className="max-md:block max-md:mt-1.5 max-md:rounded-lg max-md:bg-slate-50/90 max-md:border max-md:border-slate-100 max-md:px-2.5 max-md:py-1 max-md:text-[11px] max-md:leading-snug px-6 py-4 text-gray-600">
-                                            <span className="md:hidden">
-                                                {[app.students?.course ? abbreviateCourseName(app.students.course) : null, app.students?.year_level].filter(Boolean).join(' - ') || app.students?.department || 'N/A'}
-                                            </span>
-                                            <span className="hidden md:inline">
-                                                {[app.students?.course, app.students?.year_level].filter(Boolean).join(' - ') || app.students?.department || 'N/A'}
-                                            </span>
-                                        </td>
-                                        <td className="max-md:inline-block max-md:p-0 max-md:mt-2.5 max-md:text-[11px] max-md:font-medium px-6 py-4 text-gray-600">
-                                            <span className="md:hidden text-slate-400 mr-1">Applied:</span>
-                                            {new Date(app.created_at).toLocaleDateString()}
-                                        </td>
-                                        <td className="max-md:block max-md:p-0 max-md:absolute max-md:right-3 max-md:top-3 px-6 py-4">
-                                            <span className={`inline-flex items-center px-2 md:px-2.5 py-0.5 md:py-1 rounded-full text-[10px] font-bold uppercase border ${getStatusStyle(app.status)}`}>
-                                                {app.status}
-                                            </span>
-                                        </td>
-                                        <td className="max-md:inline-block max-md:float-right max-md:p-0 max-md:mt-1.5 px-6 py-4 text-right">
-                                            <Button variant="secondary" size="sm" onClick={() => openApplication(app)}>
-                                                Review
-                                            </Button>
-                                        </td>
-                                    </tr>
-                                ))
-                            )}
-                        </tbody>
-                    </table>
-                </div>
-                {filteredApplications.length > 0 && (
-                    <div className="max-md:pr-14">
-                        <PaginationControls
-                            page={safePage}
-                            pageSize={APPLICATIONS_PAGE_SIZE}
-                            total={filteredApplications.length}
-                            onPageChange={setPage}
+            <CareUnifiedList
+                ariaLabel="Peer facilitator applications list"
+                onFitPageSize={onFitApplicationsPageSize}
+                columns={[
+                    { key: 'applicant', label: 'Applicant' },
+                    { key: 'student_id', label: 'Student ID' },
+                    { key: 'department', label: 'Department' },
+                    { key: 'program', label: 'Program' },
+                    { key: 'year', label: 'Year' },
+                    { key: 'date', label: 'Date Applied' },
+                    { key: 'status', label: 'Status', align: 'right' }
+                ]}
+                isLoading={isLoading}
+                loadingText="Loading applications..."
+                isEmpty={filteredApplications.length === 0}
+                emptyIcon={<ClipboardList size={22} />}
+                emptyTitle="No applications found."
+                pagination={{
+                    page: safePage,
+                    pageSize: applicationsPageSize,
+                    total: filteredApplications.length,
+                    itemLabel: 'applications',
+                    isLoading,
+                    onPageChange: setPage
+                }}
+            >
+                {pagedApplications.map((app: any) => {
+                    const displayName = toTitleCase(`${app.students?.first_name || ''} ${app.students?.last_name || ''}`) || '—';
+                    return (
+                        <CareUnifiedListRow
+                            key={app.id}
+                            leading={getCareInitials(displayName)}
+                            cells={[
+                                { content: displayName },
+                                { content: app.student_id || '—', mono: true, mobileLabel: 'ID', className: 'whitespace-nowrap' },
+                                {
+                                    content: formatShortDepartment(app.students?.department),
+                                    title: app.students?.department || undefined,
+                                    mobileLabel: 'Dept',
+                                    className: 'whitespace-nowrap'
+                                },
+                                {
+                                    content: formatShortProgram(app.students?.course),
+                                    title: app.students?.course || undefined,
+                                    mobileLabel: 'Program',
+                                    className: 'whitespace-nowrap'
+                                },
+                                {
+                                    content: app.students?.year_level || '—',
+                                    mobileLabel: 'Year',
+                                    className: 'whitespace-nowrap'
+                                },
+                                {
+                                    content: new Date(app.created_at).toLocaleDateString(),
+                                    mobileLabel: 'Applied',
+                                    className: 'whitespace-nowrap tabular-nums'
+                                },
+                                {
+                                    content: (
+                                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border ${getStatusStyle(app.status)}`}>
+                                            {app.status}
+                                        </span>
+                                    ),
+                                    isStatus: true,
+                                    align: 'right'
+                                }
+                            ]}
+                            onClick={() => openApplication(app)}
                         />
-                    </div>
-                )}
-            </Card>
+                    );
+                })}
+            </CareUnifiedList>
 
             {showModal && selectedApplication && createPortal(
                 <ApplicationReviewModal

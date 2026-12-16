@@ -11,6 +11,7 @@ import LoadingSkeleton from '../components/ui/LoadingSkeleton';
 import CareStaffHomePage from './carestaff/features/home/components/CareStaffHomePage';
 import { renderCareStaffModals } from './carestaff/modals/CareStaffModals';
 import StaffPortalLayout from '../components/layout/StaffPortalLayout';
+import CareLiquidGlassBackdrop from '../components/ui/CareLiquidGlassBackdrop';
 import { useCareStaffAccountSecurity } from './carestaff/hooks/useCareStaffAccountSecurity';
 import { useCareStaffActions } from './carestaff/hooks/useCareStaffActions';
 import { useCareStaffData } from './carestaff/hooks/useCareStaffData';
@@ -92,8 +93,10 @@ const CareStaffDashboard = () => {
 
     useEffect(() => {
         document.body.dataset.careTheme = 'blue';
+        document.body.dataset.careGlass = 'true';
         return () => {
             delete document.body.dataset.careTheme;
+            delete document.body.dataset.careGlass;
         };
     }, []);
 
@@ -191,7 +194,7 @@ const CareStaffDashboard = () => {
 
         switch (activeTab) {
             case 'home':
-                return <CareStaffHomePage functions={functions} />;
+                return <CareStaffHomePage functions={functions} session={session} />;
             case 'population':
                 return <CareStaffPopulationPage functions={functions} pendingProfileId={pendingProfileId} onProfileOpened={() => setPendingProfileId(null)} refreshSignal={viewRefreshSignal} />;
             case 'dashboard':
@@ -246,10 +249,11 @@ const CareStaffDashboard = () => {
 
     if (permissionsLoading) {
         return (
-            <div data-care-theme="blue" className="min-h-screen flex items-center justify-center bg-slate-50 px-6">
-                <div className="w-full max-w-xl rounded-3xl border border-blue-100 bg-white p-8 text-center shadow-xl">
+            <div data-care-theme="blue" data-care-glass="true" className="relative min-h-screen flex items-center justify-center bg-slate-50 px-6 overflow-hidden">
+                <CareLiquidGlassBackdrop variant="portal" />
+                <div className="care-glass-refract relative z-10 w-full max-w-xl rounded-[2rem] p-8 text-center">
                     <div className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-blue-200 border-t-blue-600" />
-                    <p className="mt-4 text-sm font-semibold text-slate-700">Loading CARE Staff access rules...</p>
+                    <p className="mt-4 text-sm font-semibold text-slate-800">Loading CARE Staff access rules...</p>
                 </div>
             </div>
         );
@@ -257,13 +261,14 @@ const CareStaffDashboard = () => {
 
     if (permissionsError) {
         return (
-            <div data-care-theme="blue" className="min-h-screen flex items-center justify-center bg-slate-50 px-6">
-                <div className="w-full max-w-2xl rounded-3xl border border-rose-200 bg-white p-8 text-center shadow-xl">
+            <div data-care-theme="blue" data-care-glass="true" className="relative min-h-screen flex items-center justify-center bg-slate-50 px-6 overflow-hidden">
+                <CareLiquidGlassBackdrop variant="portal" />
+                <div className="care-glass-refract relative z-10 w-full max-w-2xl rounded-[2rem] p-8 text-center">
                     <h1 className="text-2xl font-bold text-slate-900">Unable to load CARE Staff permissions</h1>
-                    <p className="mt-3 text-sm leading-6 text-slate-500">{permissionsError}</p>
+                    <p className="mt-3 text-sm leading-6 text-slate-600">{permissionsError}</p>
                     <button type="button"
                         onClick={() => window.location.reload()}
-                        className="mt-6 rounded-2xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
+                        className="mt-6 rounded-full bg-[#0c2348] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#163263]"
                     >
                         Reload
                     </button>
@@ -282,6 +287,7 @@ const CareStaffDashboard = () => {
             headerTitle={headerTitle}
             portalLabel="NORSU-G CARE"
             accent="blue"
+            liquidGlass
             onRefresh={refreshAll}
             isRefreshing={isRefreshing}
             refreshLabel="Refresh View"

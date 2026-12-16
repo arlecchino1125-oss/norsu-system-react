@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Calendar, CalendarDays, ChevronLeft, ChevronRight, Clock, Filter, MapPin, MessageSquare, RefreshCw, Search, Users, X } from 'lucide-react';
+import { Calendar, CalendarDays, ChevronLeft, ChevronRight, Clock, Filter, MapPin, MessageSquare, RefreshCw, Search, Users, X } from '../../components/icons/solarIcons';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase';
 import { getDepartmentInterviewQueue } from '../../services/deptService';

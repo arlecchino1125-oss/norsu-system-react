@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from '../../../../../components/icons/solarIcons';
 import { NAT_PAGE_SIZE } from '../constants';
 import { buildPaginationItems, getTotalPages } from '../utils';
 

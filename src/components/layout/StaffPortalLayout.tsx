@@ -1,10 +1,10 @@
 import React, { useState, useCallback, useEffect, useRef, type ReactNode } from 'react';
-import type { LucideIcon } from 'lucide-react';
-import { RefreshCw, Settings, LogOut, User, Shield } from 'lucide-react';
+import { Menu, RefreshCw, LogOut, User, Shield } from '../icons/solarIcons';
 import { Link } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import type { NavSection } from './Sidebar';
 import NotificationBell from '../NotificationBell';
+import CareLiquidGlassBackdrop from '../ui/CareLiquidGlassBackdrop';
 
 interface NotificationItem {
   id?: string | number;
@@ -53,6 +53,9 @@ interface StaffPortalLayoutProps {
 
   /** Portal logo image */
   logoUrl?: string;
+
+  /** Enable CARE Staff Portal Liquid Glass & Optical Refraction theme */
+  liquidGlass?: boolean;
 }
 
 const EMPTY_NOTIFICATIONS: NotificationItem[] = [];
@@ -75,6 +78,7 @@ export default function StaffPortalLayout({
   headerActions,
   children,
   logoUrl = '/carecenter.png',
+  liquidGlass = false,
 }: StaffPortalLayoutProps) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -111,22 +115,26 @@ export default function StaffPortalLayout({
   return (
     <div
       data-care-theme={accent !== 'emerald' ? 'blue' : undefined}
-      className="flex h-[100dvh] overflow-hidden bg-gradient-to-br from-slate-50 via-white to-blue-50/40 font-sans text-gray-800"
+      data-care-glass={liquidGlass ? 'true' : undefined}
+      className="relative flex h-[100dvh] overflow-hidden bg-gradient-to-br from-slate-50 via-white to-blue-50/40 font-sans text-slate-800"
     >
+      {liquidGlass && <CareLiquidGlassBackdrop variant="portal" />}
+
       {/* Mobile sidebar overlay */}
       {sidebarOpen && (
         <button
           type="button"
           aria-label="Close navigation"
-          className="fixed inset-0 z-20 bg-black/20 backdrop-blur-sm lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500"
+          className="fixed inset-0 z-20 bg-slate-950/25 backdrop-blur-sm lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       {/* Sidebar — persistent on desktop, overlay on mobile */}
       <div
-        className={`fixed inset-y-0 left-0 z-30 transition-transform duration-300 ease-out lg:relative lg:translate-x-0 lg:h-full ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
-          }`}
+        className={`fixed inset-y-0 left-0 z-30 transition-transform duration-300 ease-out lg:relative lg:translate-x-0 lg:h-full ${
+          liquidGlass ? 'lg:py-3 lg:pl-3' : ''
+        } ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}
       >
         <Sidebar
           sections={sidebarSections}
@@ -140,24 +148,30 @@ export default function StaffPortalLayout({
           isCollapsed={sidebarCollapsed}
           onToggleCollapse={toggleSidebar}
           onOpenSettings={onOpenSettings}
+          floatingGlass={liquidGlass}
         />
       </div>
 
       {/* Main Content */}
-      <main id="staff-content-region" className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
+      <main id="staff-content-region" className="relative z-10 flex min-w-0 flex-1 flex-col overflow-hidden">
         {/* Header */}
-        <header aria-label={`${headerTitle} page header`} className="relative z-10 flex h-14 sm:h-[4.25rem] shrink-0 items-center justify-between px-3 sm:px-6 lg:px-8 bg-white/70 backdrop-blur-xl border-b border-slate-200/60 shadow-sm transition-all saturate-[1.05]">
+        <header
+          aria-label={`${headerTitle} page header`}
+          className={
+            liquidGlass
+              ? 'care-glass-refract relative z-20 mx-2 mt-1.5 sm:mx-6 sm:mt-2 md:mx-8 flex h-12 sm:h-[3.75rem] shrink-0 items-center justify-between rounded-[1.5rem] px-3 sm:px-5 lg:px-6 transition-all'
+              : 'relative z-10 flex h-14 sm:h-[4.25rem] shrink-0 items-center justify-between px-3 sm:px-6 lg:px-8 bg-white/70 backdrop-blur-xl border-b border-slate-200/60 shadow-sm transition-all saturate-[1.05]'
+          }
+        >
           <div className="flex min-w-0 items-center gap-2 sm:gap-4">
             {/* Mobile hamburger */}
             <button
               type="button"
               aria-label="Open navigation"
               onClick={() => setSidebarOpen(true)}
-              className="rounded-xl p-2.5 text-slate-500 transition-all hover:bg-slate-100 hover:text-slate-800 lg:hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30"
+              className="rounded-2xl p-2.5 text-slate-600 transition-all hover:bg-white/80 hover:text-slate-900 lg:hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/30"
             >
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-                <path d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
+              <Menu size={22} />
             </button>
 
             <div className="min-w-0 flex items-center gap-2 sm:gap-2.5">
@@ -165,11 +179,11 @@ export default function StaffPortalLayout({
               <img
                 src="/carecenter.png"
                 alt="CARE Center"
-                className="hidden sm:block h-10 w-10 rounded-full object-cover bg-white shadow-md ring-2 ring-blue-200/50 shrink-0"
+                className="hidden sm:block h-10 w-10 rounded-full object-cover bg-white shadow-md ring-2 ring-white/90 shrink-0"
               />
-              <span className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-blue-200/80 bg-gradient-to-r from-blue-50 to-sky-50 px-2.5 sm:px-3.5 py-1 sm:py-1.5 text-[11px] sm:text-sm font-extrabold uppercase tracking-wider sm:tracking-[0.14em] text-blue-700">
-                <span className="inline-block h-1.5 w-1.5 sm:h-2 sm:w-2 rounded-full bg-blue-500 shrink-0" />
-                <span className="whitespace-nowrap text-[11px] sm:text-sm">{portalLabel}</span>
+              <span className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-white/90 bg-white/80 px-2.5 sm:px-3.5 py-1 sm:py-1.5 text-[11px] sm:text-sm font-extrabold uppercase tracking-wider sm:tracking-[0.14em] text-[#0c2348] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_2px_8px_rgba(15,38,84,0.06)] backdrop-blur-md">
+                <span className="inline-block h-1.5 w-1.5 sm:h-2 sm:w-2 rounded-full bg-blue-600 shrink-0" />
+                <span className="whitespace-nowrap max-sm:text-[11px] text-sm">{portalLabel}</span>
               </span>
             </div>
           </div>
@@ -183,7 +197,7 @@ export default function StaffPortalLayout({
                 onClick={onRefresh}
                 disabled={isRefreshing}
                 title={refreshLabel}
-                className="inline-flex items-center gap-2 rounded-xl bg-white border border-slate-200 p-2.5 sm:px-4 sm:py-2.5 text-[13px] font-bold text-slate-600 transition-all hover:text-blue-600 hover:border-blue-200 hover:bg-blue-50 hover:shadow-sm disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-full bg-white/85 border border-white/90 p-2.5 sm:px-4 sm:py-2 text-[13px] font-bold text-slate-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.98),0_2px_8px_rgba(15,38,84,0.06)] backdrop-blur-md transition-all hover:text-[#0c2348] hover:bg-white hover:shadow-md disabled:opacity-50"
               >
                 <RefreshCw size={15} className={isRefreshing ? 'animate-spin' : ''} />
                 <span className="hidden md:inline">{isRefreshing ? 'Syncing...' : refreshLabel}</span>
@@ -214,7 +228,7 @@ export default function StaffPortalLayout({
               </button>
 
               {profileOpen && (
-                <div className="absolute right-0 top-[calc(100%+10px)] z-50 w-56 rounded-2xl bg-white border border-slate-200/60 shadow-xl shadow-slate-900/10 py-2 overflow-hidden animate-fade-in">
+                <div className="absolute right-0 top-[calc(100%+10px)] z-50 w-56 rounded-3xl bg-white/95 border border-white/90 shadow-xl shadow-slate-900/12 py-2 overflow-hidden animate-fade-in backdrop-blur-2xl">
                   {/* Header */}
                   <div className="px-4 py-3 border-b border-slate-100">
                     <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-blue-600">{portalLabel}</p>
@@ -256,7 +270,7 @@ export default function StaffPortalLayout({
         </header>
 
         {/* Content */}
-        <div className="page-transition flex-1 min-w-0 overflow-y-auto p-2 sm:p-6 md:p-8 flex flex-col">
+        <div className={`page-transition flex-1 min-w-0 overflow-y-auto ${liquidGlass ? 'px-2 py-2.5 sm:px-6 sm:py-5 md:px-8 md:py-6' : 'p-2 sm:p-6 md:p-8'} flex flex-col`}>
           {children}
         </div>
       </main>

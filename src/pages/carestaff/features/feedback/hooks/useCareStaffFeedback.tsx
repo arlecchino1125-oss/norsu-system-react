@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { Download } from 'lucide-react';
+import { Download } from '../../../../../components/icons/solarIcons';
 import { supabase } from '../../../../../lib/supabase';
 import { exportToExcel } from '../../../../../utils/dashboardUtils';
 import { formatDate, formatDateTime, generateExportFilename } from '../../../../../utils/formatters';
@@ -8,6 +8,7 @@ import PaginationControls from '../../../../../components/PaginationControls';
 import { Button } from '../../../../../components/ui/Button';
 import { Card, CardHeader, CardTitle, CardContent } from '../../../../../components/ui/Card';
 import { useQuery } from '@tanstack/react-query';
+import { useCareFitPageSize } from '../../../components/CareUnifiedList';
 
 export interface CareStaffFeedbackPageProps {
     functions: Pick<CareStaffDashboardFunctions, 'showToast'>;
@@ -17,8 +18,6 @@ export const FEEDBACK_PAGE_SIZE = 12;
 const EVENT_FEEDBACK_COLUMNS = [
     'id',
     'event_id',
-    'student_id',
-    'student_name',
     'sex',
     'college',
     'date_of_activity',
@@ -117,8 +116,6 @@ const computeStats = (list: any[]) => {
 
 const GENERAL_FEEDBACK_COLUMNS = [
     'id',
-    'student_id',
-    'student_name',
     'client_type',
     'sex',
     'age',
@@ -137,7 +134,6 @@ const GENERAL_FEEDBACK_COLUMNS = [
     'sqd7',
     'sqd8',
     'suggestions',
-    'email',
     'created_at'
 ].join(', ');
 
@@ -145,6 +141,7 @@ export function useCareStaffFeedback({ functions }: any) {
     const [currentView, setCurrentView] = useState('General');
     const [eventFilter, setEventFilter] = useState('All Events');
     const [currentPage, setCurrentPage] = useState(1);
+    const { pageSize: feedbackPageSize, onFitPageSize: onFitFeedbackPageSize } = useCareFitPageSize(FEEDBACK_PAGE_SIZE, currentPage, setCurrentPage);
     const [viewingEval, setViewingEval] = useState<any>(null);
     const [viewingCSM, setViewingCSM] = useState<any>(null);
     const printRef = useRef(null);
@@ -163,12 +160,12 @@ export function useCareStaffFeedback({ functions }: any) {
     });
 
     const isEventsView = currentView === 'Events';
-    const from = (currentPage - 1) * FEEDBACK_PAGE_SIZE;
-    const to = from + FEEDBACK_PAGE_SIZE - 1;
+    const from = (currentPage - 1) * feedbackPageSize;
+    const to = from + feedbackPageSize - 1;
 
     // ponytail: cache feedback list by view parameters
     const { data: queryResult, isLoading: loading, refetch: fetchData } = useQuery({
-        queryKey: ['care-staff-feedback', currentView, eventFilter, currentPage],
+        queryKey: ['care-staff-feedback', currentView, eventFilter, currentPage, feedbackPageSize],
         queryFn: async () => {
             if (isEventsView) {
                 let query = supabase
@@ -184,7 +181,7 @@ export function useCareStaffFeedback({ functions }: any) {
                 const eventRows = (data || []) as any[];
                 const items = eventRows.map(d => ({
                     id: d.id,
-                    student: d.student_name,
+                    course: d.college,
                     rating: getEventRating(d),
                     comment: d.open_comments || d.feedback || d.comments || '',
                     date: d.submitted_at,
@@ -205,7 +202,7 @@ export function useCareStaffFeedback({ functions }: any) {
                     const avg = sqdScores.length > 0 ? Math.round(sqdScores.reduce((a, b) => a + b, 0) / sqdScores.length) : 0;
                     return {
                         id: d.id,
-                        student: d.student_name,
+                        client_type: d.client_type,
                         rating: avg,
                         comment: d.suggestions,
                         date: d.created_at,
@@ -267,7 +264,7 @@ export function useCareStaffFeedback({ functions }: any) {
             .eval-header { text-align: center; border-bottom: 2px solid #2563eb; padding-bottom: 16px; margin-bottom: 24px; }
             .eval-header h1 { font-size: 18px; font-weight: 800; color: #1e40af; margin: 0; }
             .eval-header p { font-size: 11px; color: #6b7280; margin: 4px 0 0; }
-            .info-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+            .info-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 24px; }
             .info-item label { display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; color: #9ca3af; margin-bottom: 2px; }
             .info-item p { font-size: 13px; font-weight: 600; margin: 0; }
             table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
@@ -294,6 +291,8 @@ export function useCareStaffFeedback({ functions }: any) {
         setEventFilter,
         currentPage,
         setCurrentPage,
+        feedbackPageSize,
+        onFitFeedbackPageSize,
         feedbackTotal,
         setFeedbackTotal: noop,
         items,
