@@ -260,7 +260,6 @@ const ProfileHeaderCard = ({ personalInfo, isUploadingPhoto, onPickPhoto, onEdit
     const profileStatus = personalInfo.status || 'Active';
     const profileChips = [
         personalInfo.year,
-        personalInfo.section ? `Sec ${personalInfo.section}` : '',
         profileStatus
     ].filter(Boolean);
     const academicSummary = [
@@ -667,7 +666,6 @@ function ProfileViewContent(p: any) {
                             <Field {...fp} label="Citizenship" field="nationality" />
                             <Field {...fp} label="Year Level" field="year" type="select" options={[...new Set([activePersonalInfo.year, ...YEAR_LEVEL_OPTIONS.map(o => o.value)].filter(Boolean))]} />
                             {activePersonalInfo.year === 'Other' && <Field {...fp} label="Specify Year Level" field="yearLevelOther" />}
-                            <Field {...fp} label="Section" field="section" />
                             <Field {...fp} label="College" field="department" readOnly />
                             <Field {...fp} label="Program" field="course" colSpan={2} readOnly type="select" options={[...new Set([activePersonalInfo.course, ...courseOptions].filter(Boolean))]} onChange={handleCourseChange} />
                             <Field {...fp} label="Place of Birth" field="placeOfBirth" />

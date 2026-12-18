@@ -138,6 +138,255 @@
     background: linear-gradient(90deg, transparent, #2563eb, #38bdf8, transparent);
 }
 
+/* ═══════════════════════════════════════════════════════════════════════════
+   CARE STAFF PORTAL ONLY — LIQUID GLASS & OPTICAL REFRACTION DESIGN SYSTEM
+   Strictly scoped to [data-care-glass="true"] so no other portal is affected,
+   and strictly excluding #student-profile-printable-sheet & @media print.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@keyframes careLiquidFloatSlow {
+    0%, 100% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+        transform: translate3d(-18px, 14px, 0) scale(1.04);
+    }
+}
+
+@keyframes careLiquidFloatReverse {
+    0%, 100% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+        transform: translate3d(20px, -16px, 0) scale(1.05);
+    }
+}
+
+[data-care-glass="true"] .care-liquid-orb-1 {
+    animation: careLiquidFloatSlow 22s ease-in-out infinite;
+}
+
+[data-care-glass="true"] .care-liquid-orb-2 {
+    animation: careLiquidFloatReverse 26s ease-in-out infinite;
+}
+
+[data-care-glass="true"] .care-liquid-orb-3 {
+    animation: careLiquidFloatSlow 30s ease-in-out infinite reverse;
+}
+
+/* Primary optical refraction chrome (Header bar, Quick Launch, Login card, Clock, FAB) */
+[data-care-glass="true"] .care-glass-refract {
+    background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.78) 0%,
+        rgba(246, 251, 255, 0.64) 52%,
+        rgba(236, 246, 255, 0.75) 100%
+    );
+    -webkit-backdrop-filter: blur(26px) saturate(185%) brightness(103%);
+    backdrop-filter: url(#care-liquid-refraction) blur(22px) saturate(185%) brightness(103%);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+    box-shadow:
+        inset 0 1.5px 0.5px rgba(255, 255, 255, 0.98),
+        inset 0 -1px 1.5px rgba(148, 163, 184, 0.18),
+        inset 1px 0 0 rgba(255, 255, 255, 0.76),
+        0 14px 36px -12px rgba(15, 38, 84, 0.13),
+        0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+@supports not (backdrop-filter: url(#care-liquid-refraction)) {
+    [data-care-glass="true"] .care-glass-refract {
+        backdrop-filter: blur(26px) saturate(185%) brightness(103%);
+    }
+}
+
+/* Deep sapphire refractive liquid glass (Sidebar dock, Welcome Hero, Section Heroes) */
+[data-care-glass="true"] .care-glass-sapphire {
+    background: linear-gradient(
+        135deg,
+        rgba(10, 28, 64, 0.86) 0%,
+        rgba(17, 46, 98, 0.78) 52%,
+        rgba(8, 21, 48, 0.88) 100%
+    ) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(190%);
+    backdrop-filter: url(#care-liquid-refraction) blur(24px) saturate(190%);
+    border: 1px solid rgba(186, 230, 253, 0.28) !important;
+    box-shadow:
+        inset 0 1.5px 0.5px rgba(255, 255, 255, 0.34),
+        inset 0 -1px 2px rgba(2, 6, 23, 0.42),
+        0 22px 48px -16px rgba(8, 24, 56, 0.34);
+}
+
+@supports not (backdrop-filter: url(#care-liquid-refraction)) {
+    [data-care-glass="true"] .care-glass-sapphire {
+        backdrop-filter: blur(28px) saturate(190%);
+    }
+}
+
+@media screen {
+    /* Upgrade CARE Staff white cards, toolbars, table shells, & dialog panels to Milk-Crystal Liquid Glass */
+    [data-care-glass="true"] #staff-content-region :is(div, section)[class*="bg-white"]:is([class*="rounded-xl"], [class*="rounded-2xl"], [class*="rounded-3xl"], [class*="rounded-["]):not(#student-profile-printable-sheet):not(#student-profile-printable-sheet *):not([class*="z-30"]):not([class*="z-40"]):not([class*="z-50"]):not([role="menu"]):not(:has(.fixed.inset-0)),
+    [data-care-glass="true"] [role="dialog"][class*="bg-white"] {
+        background: linear-gradient(
+            150deg,
+            rgba(255, 255, 255, 0.83) 0%,
+            rgba(247, 251, 255, 0.73) 100%
+        ) !important;
+        -webkit-backdrop-filter: blur(22px) saturate(175%);
+        backdrop-filter: blur(22px) saturate(175%);
+        border-color: rgba(255, 255, 255, 0.9) !important;
+        box-shadow:
+            inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+            inset 0 -1px 0 rgba(148, 163, 184, 0.16),
+            0 12px 30px -12px rgba(15, 38, 84, 0.10),
+            0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    /* High-clarity frosted crystal for floating popovers, dropdown menus, & modals so underlying text never bleeds through */
+    [data-care-glass="true"] :is([role="menu"], [class*="z-30"][class*="bg-white"], [class*="z-40"][class*="bg-white"], [class*="z-50"][class*="bg-white"]):not(#student-profile-printable-sheet *) {
+        background: rgba(255, 255, 255, 0.95) !important;
+        -webkit-backdrop-filter: blur(28px) saturate(185%);
+        backdrop-filter: blur(28px) saturate(185%);
+        border-color: rgba(255, 255, 255, 0.92) !important;
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 1),
+            0 22px 48px -12px rgba(15, 23, 42, 0.18),
+            0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    /* Upgrade dark navy sub-page Hero banners inside CARE Staff to Deep Sapphire Liquid Glass */
+    [data-care-glass="true"] #staff-content-region div[class*="from-[#0a192f]"]:not([class*="max-md:from-"]):is([class*="rounded-xl"], [class*="rounded-2xl"], [class*="rounded-3xl"]),
+    [data-care-glass="true"] #staff-content-region div[style*="linear-gradient(135deg, #0b1d3a"] {
+        background: linear-gradient(
+            135deg,
+            rgba(10, 28, 64, 0.85) 0%,
+            rgba(18, 49, 106, 0.78) 54%,
+            rgba(9, 24, 54, 0.87) 100%
+        ) !important;
+        -webkit-backdrop-filter: blur(26px) saturate(185%);
+        backdrop-filter: url(#care-liquid-refraction) blur(22px) saturate(185%);
+        border: 1px solid rgba(186, 230, 253, 0.28) !important;
+        box-shadow:
+            inset 0 1.5px 0.5px rgba(255, 255, 255, 0.32),
+            inset 0 -1px 1.5px rgba(2, 6, 23, 0.36),
+            0 18px 40px -14px rgba(10, 28, 64, 0.28);
+    }
+
+    /* Soft frosted inner wells for slate-50 / gray-50 sub-cards */
+    [data-care-glass="true"] #staff-content-region :is(div, section)[class*="bg-slate-50"]:is([class*="rounded-xl"], [class*="rounded-2xl"]):not(#student-profile-printable-sheet *),
+    [data-care-glass="true"] #staff-content-region :is(div, section)[class*="bg-gray-50"]:is([class*="rounded-xl"], [class*="rounded-2xl"]):not(#student-profile-printable-sheet *),
+    [data-care-glass="true"] [role="dialog"] :is(div, section)[class*="bg-slate-50"]:is([class*="rounded-xl"], [class*="rounded-2xl"]) {
+        background: linear-gradient(
+            145deg,
+            rgba(248, 252, 255, 0.76) 0%,
+            rgba(240, 247, 255, 0.64) 100%
+        ) !important;
+        border-color: rgba(255, 255, 255, 0.85) !important;
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.92),
+            0 2px 8px rgba(15, 35, 75, 0.04);
+    }
+
+    /* Harmonious organic rounded corners across CARE Staff cards, shells, & modals */
+    [data-care-glass="true"] #staff-content-region :is(div, section, button)[class*="rounded-3xl"]:not(#student-profile-printable-sheet *),
+    [data-care-glass="true"] [role="dialog"][class*="rounded-2xl"] {
+        border-radius: 1.85rem;
+    }
+
+    [data-care-glass="true"] #staff-content-region :is(div, section)[class*="rounded-2xl"]:not(#student-profile-printable-sheet *) {
+        border-radius: 1.5rem;
+    }
+
+    [data-care-glass="true"] #staff-content-region :is(div, section)[class*="rounded-xl"]:not(#student-profile-printable-sheet *) {
+        border-radius: 1.15rem;
+    }
+
+    /* Crisp, high-contrast typography over translucent glass surfaces */
+    [data-care-glass="true"] #staff-content-region:not(#student-profile-printable-sheet *),
+    [data-care-glass="true"] [role="dialog"] {
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+    }
+
+    [data-care-glass="true"] #staff-content-region :is(.text-slate-400, .text-gray-400):not(svg):not(#student-profile-printable-sheet *) {
+        color: #52637a;
+    }
+
+    [data-care-glass="true"] #staff-content-region :is(.text-slate-500, .text-gray-500):not(svg):not(#student-profile-printable-sheet *) {
+        color: #3e5068;
+    }
+
+    /* Crystal-clear, recessed, tactile form inputs, selects, & textareas */
+    [data-care-glass="true"] :is(
+        input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"]):not(.bg-transparent):not(.border-0):not(.text-white),
+        textarea:not(.bg-transparent):not(.border-0),
+        select:not(.bg-transparent):not(.border-0):not(.text-white)
+    ):not(#student-profile-printable-sheet *) {
+        background-color: rgba(255, 255, 255, 0.95) !important;
+        border: 1px solid rgba(148, 163, 184, 0.54) !important;
+        border-radius: 1rem;
+        color: #0f172a !important;
+        box-shadow:
+            inset 0 1px 2px rgba(15, 23, 42, 0.05),
+            0 1px 0 rgba(255, 255, 255, 0.95);
+        transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    [data-care-glass="true"] :is(
+        input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"]):not(.bg-transparent):not(.border-0):not(.text-white),
+        textarea:not(.bg-transparent):not(.border-0),
+        select:not(.bg-transparent):not(.border-0):not(.text-white)
+    ):not(#student-profile-printable-sheet *)::placeholder {
+        color: #64748b !important;
+        opacity: 1;
+    }
+
+    [data-care-glass="true"] :is(
+        input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"]):not(.bg-transparent):not(.border-0):not(.text-white),
+        textarea:not(.bg-transparent):not(.border-0),
+        select:not(.bg-transparent):not(.border-0):not(.text-white)
+    ):not(#student-profile-printable-sheet *):hover:not(:disabled) {
+        background-color: #ffffff !important;
+        border-color: rgba(100, 116, 139, 0.68) !important;
+    }
+
+    [data-care-glass="true"] :is(
+        input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"]):not(.bg-transparent):not(.border-0):not(.text-white),
+        textarea:not(.bg-transparent):not(.border-0),
+        select:not(.bg-transparent):not(.border-0):not(.text-white)
+    ):not(#student-profile-printable-sheet *):focus {
+        background-color: #ffffff !important;
+        border-color: rgba(37, 99, 235, 0.8) !important;
+        box-shadow:
+            0 0 0 4px rgba(56, 189, 248, 0.24),
+            inset 0 1px 1px rgba(255, 255, 255, 1) !important;
+        outline: none;
+    }
+
+    /* Translucent glass selects embedded inside dark sapphire hero headers */
+    [data-care-glass="true"] select.text-white {
+        background-color: rgba(255, 255, 255, 0.14) !important;
+        border: 1px solid rgba(255, 255, 255, 0.28) !important;
+        border-radius: 1rem;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
+        backdrop-filter: blur(14px);
+    }
+}
+
+@media print {
+    [data-care-glass="true"] * {
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-care-glass="true"] .care-liquid-orb-1,
+    [data-care-glass="true"] .care-liquid-orb-2,
+    [data-care-glass="true"] .care-liquid-orb-3 {
+        animation: none !important;
+    }
+}
+
 /* For non-default colleges, green + teal follow the emerald override (one source of truth). */
 [data-dept-accent="green"],
 [data-dept-accent="red"],

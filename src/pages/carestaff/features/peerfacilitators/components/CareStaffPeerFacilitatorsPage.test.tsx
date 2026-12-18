@@ -85,7 +85,7 @@ describe('CareStaffPeerFacilitatorsPage layout', () => {
         expect(applicationsTable.parentElement).toHaveClass('min-h-0', 'flex-1', 'overflow-auto');
         expect(applicationsTable.parentElement?.parentElement).toHaveClass('flex', 'min-h-0', 'flex-1', 'flex-col');
 
-        fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+        fireEvent.click(screen.getByText('Reynel Repaso'));
         expectFullRegionDialog('Application Details');
     });
 
@@ -94,7 +94,7 @@ describe('CareStaffPeerFacilitatorsPage layout', () => {
     it('offers no approve or reject action on an application', () => {
         renderPage();
 
-        fireEvent.click(screen.getByRole('button', { name: 'Review' }));
+        fireEvent.click(screen.getByText('Reynel Repaso'));
         const dialog = expectFullRegionDialog('Application Details');
         expect(within(dialog).queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument();
         expect(within(dialog).queryByRole('button', { name: 'Reject' })).not.toBeInTheDocument();
@@ -120,7 +120,7 @@ describe('CareStaffPeerFacilitatorsPage layout', () => {
     it('anchors daily time record details to the content region', () => {
         renderPage();
         fireEvent.click(screen.getByRole('tab', { name: 'Facilitator Hours' }));
-        fireEvent.click(screen.getByRole('button', { name: 'Reynel Repaso' }));
+        fireEvent.click(screen.getByText('Reynel Repaso'));
 
         const dialog = expectFullRegionDialog('Reynel Repaso');
         expect(within(dialog).getByText('Total for the day')).toBeInTheDocument();

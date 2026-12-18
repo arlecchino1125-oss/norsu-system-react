@@ -1,13 +1,11 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import Modal from '../../../../../components/ui/Modal';
-import { m } from 'framer-motion';
 import {
-    CheckCircle, Send,
     Filter, GraduationCap, XCircle, Download, Paperclip, RefreshCw,
-    Edit, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Search, X, Users
-} from 'lucide-react';
+    ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Search, X, Users,
+    Send, CheckCircle
+} from '../../../../../components/icons/solarIcons';
 import StatusBadge from '../../../../../components/StatusBadge';
-import LoadingSkeleton from '../../../../../components/ui/LoadingSkeleton';
 import { formatDate, toTitleCase } from '../../../../../utils/formatters';
 import { buildStudentAddress } from '../../../../../utils/studentFields';
 import {
@@ -17,23 +15,15 @@ import {
 } from '../../../../../utils/storageAssets';
 import { SUPPORT_STATUS } from '../../../../../utils/workflow';
 import { Button } from '../../../../../components/ui/Button';
+import {
+    CareUnifiedList,
+    CareUnifiedListRow,
+    formatShortDepartment
+} from '../../../components/CareUnifiedList';
 import { useCareStaffSupport } from '../hooks/useCareStaffSupport';
 import type { CareStaffSupportPageProps } from '../hooks/useCareStaffSupport';
 import { SUPPORT_REQUESTS_PAGE_SIZE } from '../supportData';
 import { SUPPORT_DOCUMENT_ACCEPT } from '../../../../../utils/inputSecurity';
-
-const staggerContainer = {
-    hidden: { opacity: 0 },
-    show: {
-        opacity: 1,
-        transition: { staggerChildren: 0.04 }
-    }
-};
-
-const itemReveal = {
-    hidden: { opacity: 0, y: 10 },
-    show: { opacity: 1, y: 0, transition: { duration: 0.2 } }
-};
 
 const getInitials = (name?: string | null) => {
     if (!name) return 'ST';
@@ -188,15 +178,15 @@ const SupportRequestModal = ({
 
                         {/* CARE Staff Endorsement (read-only) */}
                         {hasCarePayload && (
-                            <section className="bg-amber-50/60 p-5 rounded-xl border border-amber-200">
-                                <h4 className="font-bold text-sm text-amber-700 mb-4 uppercase tracking-widest flex items-center gap-2">
+                            <section className="bg-slate-50/90 p-5 rounded-xl border border-slate-200/80">
+                                <h4 className="font-bold text-sm text-slate-800 mb-4 uppercase tracking-widest flex items-center gap-2">
                                     <Paperclip size={16} /> CARE Staff Endorsement
                                 </h4>
                                 <div className="text-sm text-gray-800 space-y-3">
                                     {carePayload.notes ? (
                                         <div>
                                             <p className="text-[10px] font-bold text-gray-500 uppercase mb-1">Notes Sent to the College Designate</p>
-                                            <p className="whitespace-pre-wrap bg-white border border-amber-100 p-3 rounded-lg">{carePayload.notes}</p>
+                                            <p className="whitespace-pre-wrap bg-white border border-slate-200/80 p-3 rounded-lg">{carePayload.notes}</p>
                                         </div>
                                     ) : (
                                         <p className="text-sm italic text-gray-500">No notes were added for this endorsement.</p>
@@ -260,13 +250,13 @@ const SupportRequestModal = ({
                                 const deptUpdate = parseDeptNotes(request.dept_notes);
                                 return (
                                     <div className="space-y-4">
-                                        <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
-                                            <p className="text-xs font-bold text-blue-700 uppercase mb-1">Department Visit Scheduled</p>
-                                            <p className="text-sm text-blue-900">
+                                        <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-4">
+                                            <p className="text-xs font-bold text-slate-700 uppercase mb-1">Department Visit Scheduled</p>
+                                            <p className="text-sm text-slate-900">
                                                 {deptUpdate?.scheduled_date || 'Schedule pending'}
                                             </p>
                                             {deptUpdate?.approval_notes && (
-                                                <p className="text-sm text-blue-800 mt-2 whitespace-pre-wrap">{deptUpdate.approval_notes}</p>
+                                                <p className="text-sm text-slate-700 mt-2 whitespace-pre-wrap">{deptUpdate.approval_notes}</p>
                                             )}
                                         </div>
                                         <div className="text-center text-sm text-gray-500 italic py-2">
@@ -293,8 +283,8 @@ const SupportRequestModal = ({
                                 try { referral = JSON.parse(request.dept_notes); } catch { /* not JSON */ }
                                 return (
                                     <div>
-                                        <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-5 mb-4">
-                                            <h5 className="text-xs font-bold text-emerald-700 uppercase tracking-wider mb-3 flex items-center gap-2">
+                                        <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-5 mb-4">
+                                            <h5 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3 flex items-center gap-2">
                                                 <Send size={14} /> Department Referral Report
                                             </h5>
                                             {referral ? (
@@ -354,6 +344,8 @@ const CareStaffSupportPage = ({ functions, refreshSignal = 0 }: CareStaffSupport
         supportTotal,
         currentPage,
         setCurrentPage,
+        supportPageSize,
+        onFitSupportPageSize,
         supportLoading,
         supportTab,
         setSupportTab,
@@ -381,10 +373,6 @@ const CareStaffSupportPage = ({ functions, refreshSignal = 0 }: CareStaffSupport
         handlePrintSupport,
         renderDetailedDescription
     } = useCareStaffSupport({ functions, refreshSignal });
-
-    const totalPages = Math.max(1, Math.ceil(supportTotal / SUPPORT_REQUESTS_PAGE_SIZE));
-    const startItem = supportTotal === 0 ? 0 : (currentPage - 1) * SUPPORT_REQUESTS_PAGE_SIZE + 1;
-    const endItem = Math.min(currentPage * SUPPORT_REQUESTS_PAGE_SIZE, supportTotal);
 
     const [isMobileHeroSummaryOpen, setIsMobileHeroSummaryOpen] = useState(false);
     const [mobileSearchTerm, setMobileSearchTerm] = useState('');
@@ -504,7 +492,7 @@ const CareStaffSupportPage = ({ functions, refreshSignal = 0 }: CareStaffSupport
                 {/* Header Toolbar (Dark Gradient: Compact on Mobile, Unchanged on Desktop) */}
                 <div
                     style={{ background: 'linear-gradient(135deg, #0b1d3a 0%, #1e3a8a 100%)' }}
-                    className="bg-gradient-to-r from-[#0a192f] via-[#112a5c] to-[#0a192f] rounded-xl md:rounded-3xl px-3 py-2.5 sm:p-5 md:p-6 text-white shadow-md border border-purple-900/40 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2 md:gap-4 shrink-0"
+                    className="bg-gradient-to-r from-[#0a192f] via-[#112a5c] to-[#0a192f] rounded-xl md:rounded-3xl px-3 py-2.5 sm:p-5 md:p-6 text-white shadow-md border border-white/10 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2 md:gap-4 shrink-0"
                 >
                     <div className="flex items-center justify-between md:block gap-2">
                         <div className="min-w-0">
@@ -595,35 +583,35 @@ const CareStaffSupportPage = ({ functions, refreshSignal = 0 }: CareStaffSupport
                     </button>
                 </div>
 
-                {/* White Toolbar: Mobile Search + Category Filter Row & Horizontally Scrollable Status Tabs */}
-                <div className="bg-white rounded-xl md:rounded-3xl border border-slate-200/80 p-2 md:px-6 md:py-3 shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-1.5 md:gap-3 shrink-0 w-full min-w-0 overflow-hidden">
-                    {/* Mobile Search + Shared Category Filter (Top row on Mobile, Far-right on Desktop) */}
-                    <div className="order-1 md:order-2 flex items-center gap-1.5 w-full md:w-auto shrink-0">
-                        <div className="relative flex-1 min-w-0 md:hidden">
-                            <Search size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                {/* White Toolbar: Unified Search + Category Filter Row & Horizontally Scrollable Status Tabs */}
+                <div className="bg-white rounded-xl md:rounded-3xl border border-slate-200/85 p-2 md:px-4 md:py-2.5 shadow-2xs flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2 shrink-0 w-full min-w-0 overflow-hidden">
+                    {/* Search + Shared Category Filter (Top row on Mobile, Far-right on Desktop) */}
+                    <div className="order-1 xl:order-2 flex items-center gap-1.5 md:gap-2 w-full xl:w-auto shrink-0">
+                        <div className="relative flex-1 xl:w-56 min-w-0">
+                            <Search size={13} className="pointer-events-none absolute left-2.5 md:left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                             <input
                                 type="text"
                                 value={mobileSearchTerm}
                                 onChange={(e) => setMobileSearchTerm(e.target.value)}
                                 placeholder="Search student, ID, or category..."
                                 aria-label="Search support requests"
-                                className="w-full rounded-lg border border-slate-200 bg-slate-50/70 pl-7 pr-6 py-1 text-[11px] font-medium text-slate-800 placeholder:text-slate-400 focus:border-purple-400 focus:bg-white focus:outline-none"
+                                className="w-full rounded-lg md:rounded-full border border-slate-200 bg-slate-50/70 md:bg-white pl-7 md:pl-9 pr-6 md:pr-8 py-1 md:py-1.5 text-[11px] md:text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/15"
                             />
                             {mobileSearchTerm && (
                                 <button
                                     type="button"
                                     onClick={() => setMobileSearchTerm('')}
                                     aria-label="Clear search"
-                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                                    className="absolute right-2 md:right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                                 >
                                     <X size={12} />
                                 </button>
                             )}
                         </div>
 
-                        {/* Category filter dropdown (Compact pill on mobile next to search, standard on desktop far-right) */}
-                        <label className="inline-flex items-center gap-1.5 md:gap-2 rounded-lg md:rounded-xl border border-slate-200 md:border-gray-200 bg-slate-50/80 md:bg-white px-2 py-1 md:px-3 md:py-1.5 shadow-2xs md:shadow-xs hover:border-gray-300 transition-colors shrink-0 max-w-[152px] md:max-w-none">
-                            <Filter size={12} className="text-purple-600 md:text-gray-400 shrink-0 md:w-[14px] md:h-[14px]" />
+                        {/* Category filter dropdown */}
+                        <label className="inline-flex items-center gap-1.5 md:gap-2 rounded-lg md:rounded-full border border-slate-200 bg-slate-50/80 md:bg-white px-2 py-1 md:px-3.5 md:py-1.5 hover:border-slate-300 transition-colors shrink-0 max-w-[152px] md:max-w-[220px]">
+                            <Filter size={12} className="text-[#0c2348] shrink-0 md:w-[13px] md:h-[13px]" />
                             <span className="sr-only">Support category</span>
                             <select
                                 aria-label="Filter support requests by category"
@@ -632,7 +620,7 @@ const CareStaffSupportPage = ({ functions, refreshSignal = 0 }: CareStaffSupport
                                     setSupportCategory(e.target.value);
                                     setCurrentPage(1);
                                 }}
-                                className="cursor-pointer bg-transparent text-[11px] md:text-xs font-bold md:font-medium text-slate-700 md:text-gray-700 focus:outline-none pr-1 truncate w-full"
+                                className="cursor-pointer bg-transparent text-[11px] md:text-xs font-bold text-slate-700 focus:outline-none pr-1 truncate w-full"
                             >
                                 {['All', 'Working Student Support', 'Indigenous Persons Support', 'Orphan Support', 'Financial Hardship'].map((c) => (
                                     <option key={c} value={c}>{c}</option>
@@ -642,13 +630,13 @@ const CareStaffSupportPage = ({ functions, refreshSignal = 0 }: CareStaffSupport
                     </div>
 
                     {/* Status pills (Horizontally Scrollable Strip with Chevrons, Drag & Touch Momentum) */}
-                    <div className="order-2 md:order-1 relative flex items-center w-full md:w-auto min-w-0 flex-1">
+                    <div className="order-2 xl:order-1 relative flex items-center w-full xl:w-auto min-w-0 flex-1">
                         {canScrollLeft && (
                             <button
                                 type="button"
                                 onClick={() => handleScrollTabs('left')}
                                 aria-label="Scroll tabs left"
-                                className="absolute left-0.5 md:left-1 z-10 flex h-6 w-6 md:h-7 md:w-7 items-center justify-center rounded-full bg-white/95 text-slate-600 shadow-md border border-slate-200 hover:bg-slate-50 hover:text-purple-600 transition-all shrink-0 cursor-pointer"
+                                className="absolute left-0.5 md:left-1 z-10 flex h-6 w-6 md:h-7 md:w-7 items-center justify-center rounded-full bg-white/95 text-slate-600 shadow-md border border-slate-200 hover:bg-slate-50 hover:text-[#0c2348] transition-all shrink-0 cursor-pointer"
                             >
                                 <ChevronLeft size={14} />
                             </button>
@@ -669,8 +657,8 @@ const CareStaffSupportPage = ({ functions, refreshSignal = 0 }: CareStaffSupport
                             {supportTabs.map((tab) => {
                                 const isActive = supportTab === tab.id;
                                 const activeStyle = TAB_ACTIVE_STYLES[tab.id] || {
-                                    pill: 'bg-purple-600 text-white border-purple-600 shadow-xs',
-                                    badge: 'bg-purple-800 text-white'
+                                    pill: 'bg-[#0c2348] text-white border-[#0c2348] shadow-xs',
+                                    badge: 'bg-white/20 text-white'
                                 };
                                 return (
                                     <button
@@ -682,10 +670,10 @@ const CareStaffSupportPage = ({ functions, refreshSignal = 0 }: CareStaffSupport
                                             setSupportTab(tab.id);
                                             setCurrentPage(1);
                                         }}
-                                        className={`inline-flex items-center gap-1.5 md:gap-2 rounded-full px-2.5 py-1 md:px-4 md:py-1.5 text-[10.5px] md:text-xs font-semibold border transition-all duration-150 shrink-0 select-none whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ${
+                                        className={`inline-flex items-center gap-1.5 md:gap-2 rounded-full px-2.5 py-1 md:px-4 md:py-1.5 text-[10.5px] md:text-xs font-semibold border transition-all duration-150 shrink-0 select-none whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                                             isActive
                                                 ? activeStyle.pill
-                                                : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
+                                                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'
                                         }`}
                                     >
                                         <span>{tab.label}</span>
@@ -693,7 +681,7 @@ const CareStaffSupportPage = ({ functions, refreshSignal = 0 }: CareStaffSupport
                                             className={`inline-flex items-center justify-center min-w-[1.1rem] md:min-w-[1.25rem] h-4 md:h-5 px-1 md:px-1.5 rounded-full text-[9.5px] md:text-[11px] font-bold ${
                                                 isActive
                                                     ? activeStyle.badge
-                                                    : 'bg-gray-100 text-gray-500'
+                                                    : 'bg-slate-100 text-slate-500'
                                             }`}
                                         >
                                             {tab.count}
@@ -708,7 +696,7 @@ const CareStaffSupportPage = ({ functions, refreshSignal = 0 }: CareStaffSupport
                                 type="button"
                                 onClick={() => handleScrollTabs('right')}
                                 aria-label="Scroll tabs right"
-                                className="absolute right-0.5 md:right-1 z-10 flex h-6 w-6 md:h-7 md:w-7 items-center justify-center rounded-full bg-white/95 text-slate-600 shadow-md border border-slate-200 hover:bg-slate-50 hover:text-purple-600 transition-all shrink-0 cursor-pointer"
+                                className="absolute right-0.5 md:right-1 z-10 flex h-6 w-6 md:h-7 md:w-7 items-center justify-center rounded-full bg-white/95 text-slate-600 shadow-md border border-slate-200 hover:bg-slate-50 hover:text-[#0c2348] transition-all shrink-0 cursor-pointer"
                             >
                                 <ChevronRight size={14} />
                             </button>
@@ -716,186 +704,107 @@ const CareStaffSupportPage = ({ functions, refreshSignal = 0 }: CareStaffSupport
                     </div>
                 </div>
 
-                {/* Main Content Area (White Card) */}
-                <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl md:rounded-3xl border border-slate-200/80 bg-white shadow-sm">
-                    {/* Mobile Section Header with Active Stage & Quick Counters (Matches Student Population & Counseling) */}
-                    <div className="flex md:hidden items-center justify-between gap-2 px-3 py-2 border-b border-slate-100 bg-slate-50/40 shrink-0">
-                        <div className="min-w-0">
-                            <div className="flex items-center gap-1.5">
-                                <h2 className="text-xs font-extrabold text-slate-900 truncate">
-                                    {activeTabObj?.label || 'Support Requests'}
-                                </h2>
-                                {supportCategory !== 'All' && (
-                                    <span className="shrink-0 rounded-md bg-purple-50 border border-purple-200/70 px-1.5 py-0.5 text-[9px] font-bold text-purple-700 truncate max-w-[110px]">
-                                        {supportCategory}
-                                    </span>
-                                )}
-                            </div>
-                            <p className="text-[10px] font-medium text-slate-500">
-                                {filteredSupportReqs.length} {filteredSupportReqs.length === 1 ? 'record' : 'records'} shown
-                            </p>
-                        </div>
-                        <div className="flex items-center gap-1.5 shrink-0">
-                            <div className="rounded-lg border border-amber-200/80 bg-[#fffbeb] px-2 py-0.5 text-center min-w-[54px]">
-                                <span className="block text-[8px] font-extrabold uppercase tracking-wider text-amber-600">Action</span>
-                                <span className="block text-[11px] font-black text-amber-800 leading-tight">{actionNeededCount}</span>
-                            </div>
-                            <div className="rounded-lg border border-sky-200/80 bg-[#eff6ff] px-2 py-0.5 text-center min-w-[54px]">
-                                <span className="block text-[8px] font-extrabold uppercase tracking-wider text-sky-600">College</span>
-                                <span className="block text-[11px] font-black text-sky-800 leading-tight">{inCollegeCount}</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    {supportLoading ? (
-                        <div className="p-3 md:p-6">
-                            <LoadingSkeleton type="table" count={5} />
-                        </div>
-                    ) : filteredSupportReqs.length > 0 ? (
-                        <div className="min-h-0 flex-1 overflow-auto" style={{ scrollbarWidth: 'thin' }}>
-                            <m.table
-                                variants={staggerContainer}
-                                initial="hidden"
-                                animate="show"
-                                aria-label="Support requests"
-                                className="w-full text-left border-collapse block md:table"
+                {/* Unified Headerless Stacked Row List Card */}
+                <CareUnifiedList
+                    ariaLabel="Support requests"
+                    onFitPageSize={onFitSupportPageSize}
+                    columns={[
+                        { key: 'student', label: 'Student' },
+                        { key: 'student_id', label: 'Student ID' },
+                        { key: 'department', label: 'Department' },
+                        { key: 'category', label: 'Support Category' },
+                        { key: 'date', label: 'Date Filed' },
+                        { key: 'status', label: 'Status', align: 'right' }
+                    ]}
+                    isLoading={supportLoading}
+                    loadingText="Loading support requests..."
+                    isEmpty={filteredSupportReqs.length === 0}
+                    emptyIcon={<Users size={24} />}
+                    emptyTitle="No requests found"
+                    emptyHint={
+                        mobileSearchTerm.trim()
+                            ? `No requests match "${mobileSearchTerm.trim()}".`
+                            : 'No records currently match this filter.'
+                    }
+                    emptyAction={
+                        mobileSearchTerm.trim() ? (
+                            <button
+                                type="button"
+                                onClick={() => setMobileSearchTerm('')}
+                                className="rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-bold text-[#0c2348] hover:bg-slate-100 cursor-pointer"
                             >
-                                <thead className="hidden md:table-header-group sticky top-0 z-10 border-b border-slate-100 bg-slate-50/95 text-[11px] font-bold uppercase tracking-widest text-slate-400 backdrop-blur-sm">
-                                    <tr>
-                                        <th scope="col" className="px-6 py-3.5 w-[28%]">Student</th>
-                                        <th scope="col" className="px-6 py-3.5 w-[28%]">Support Categories</th>
-                                        <th scope="col" className="px-6 py-3.5 w-[18%]">Date Filed</th>
-                                        <th scope="col" className="px-6 py-3.5 w-[16%]">Status</th>
-                                        <th scope="col" className="px-6 py-3.5 w-[100px] text-right">Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="block md:table-row-group p-2 md:p-0 space-y-2 md:space-y-0 md:divide-y md:divide-slate-100 text-sm font-medium text-slate-700">
-                                    {filteredSupportReqs.map((req) => (
-                                        <m.tr
-                                            variants={itemReveal}
-                                            key={req.id}
-                                            className="block md:table-row relative rounded-xl md:rounded-none border border-slate-200/85 md:border-0 bg-white p-2.5 md:p-0 shadow-2xs md:shadow-none transition-colors hover:bg-purple-50/20"
-                                        >
-                                            {/* Student Info (Top-Left of Mobile Card, Column 1 on Desktop) */}
-                                            <td className="block md:table-cell p-0 pr-28 md:pr-6 md:px-6 md:py-4 min-w-0">
-                                                <div className="flex items-center gap-2.5 md:gap-3">
-                                                    <div className="flex h-8 w-8 md:h-9 md:w-9 shrink-0 items-center justify-center rounded-full bg-purple-100 font-bold text-[11px] md:text-xs text-purple-600">
-                                                        {getInitials(req.student_name)}
-                                                    </div>
-                                                    <div className="min-w-0">
-                                                        <p className="font-bold text-xs md:text-sm text-slate-900 leading-snug truncate">
-                                                            {toTitleCase(req.student_name, '—')}
-                                                        </p>
-                                                        <p className="font-mono text-[11px] md:text-xs text-slate-400 truncate">
-                                                            {req.student_id}
-                                                        </p>
-                                                    </div>
-                                                </div>
-                                            </td>
-
-                                            {/* Support Categories (Tinted Slate Box on Mobile, Column 2 on Desktop) */}
-                                            <td className="block md:table-cell mt-2 md:mt-0 rounded-lg md:rounded-none bg-slate-50/90 md:bg-transparent border border-slate-100 md:border-0 px-2.5 py-1.5 md:px-6 md:py-4">
-                                                <span className="md:hidden block text-[9px] font-extrabold uppercase tracking-wider text-purple-600 mb-1">
-                                                    Support Categories
-                                                </span>
-                                                <div className="flex max-w-md flex-wrap gap-1 md:gap-1.5">
-                                                    {req.support_type ? req.support_type.split(', ').map((cat: string) => (
-                                                        <span
-                                                            key={cat}
-                                                            className="inline-flex items-center rounded-md md:rounded-lg border border-purple-200/70 md:border-gray-200 bg-white md:bg-gray-100 px-2 py-0.5 md:px-2.5 md:py-1 text-[10.5px] md:text-xs font-semibold md:font-medium text-purple-900 md:text-gray-600"
-                                                        >
-                                                            {cat}
-                                                        </span>
-                                                    )) : (
-                                                        <span className="text-[11px] md:text-xs text-gray-400">None specified</span>
-                                                    )}
-                                                </div>
-                                            </td>
-
-                                            {/* Date Filed (Bottom-Left Meta on Mobile Card, Column 3 on Desktop) */}
-                                            <td className="inline-flex md:table-cell items-center gap-1 mt-2 pt-2 border-t border-slate-100 md:border-0 md:mt-0 md:pt-0 p-0 md:px-6 md:py-4 w-1/2 md:w-auto align-middle whitespace-nowrap text-[11px] md:text-sm text-slate-500 md:text-slate-600">
-                                                <span className="md:hidden font-bold uppercase tracking-wider text-[9.5px] text-slate-400">
-                                                    Filed:
-                                                </span>
-                                                {formatDate(req.created_at)}
-                                            </td>
-
-                                            {/* Status Badge (Pinned Top-Right on Mobile Card, Column 4 on Desktop) */}
-                                            <td className="absolute right-2.5 top-2.5 md:static md:table-cell p-0 md:px-6 md:py-4 whitespace-nowrap">
-                                                <span className={`inline-flex items-center px-2 py-0.5 md:px-3 md:py-1 rounded-full text-[9.5px] md:text-xs font-bold border ${getStatusBadgeClass(req.status)}`}>
-                                                    {req.status}
-                                                </span>
-                                            </td>
-
-                                            {/* Action Button (Bottom-Right Action on Mobile Card, Column 5 on Desktop) */}
-                                            <td className="inline-flex md:table-cell justify-end items-center mt-2 pt-2 border-t border-slate-100 md:border-0 md:mt-0 md:pt-0 p-0 md:px-6 md:py-4 w-1/2 md:w-auto align-middle whitespace-nowrap text-right">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => openSupportModal(req)}
-                                                    className="inline-flex items-center gap-1 md:gap-1.5 px-2.5 py-1 md:px-3 md:py-1.5 rounded-lg md:rounded-xl border border-purple-200 md:border-slate-200 bg-purple-50/70 md:bg-white text-[11px] md:text-xs font-bold md:font-semibold text-purple-700 md:text-slate-700 shadow-2xs transition-all hover:border-purple-300 hover:text-purple-700 cursor-pointer"
-                                                >
-                                                    <Edit size={12} className="shrink-0 md:w-[13px] md:h-[13px]" />
-                                                    <span>Manage</span>
-                                                </button>
-                                            </td>
-                                        </m.tr>
-                                    ))}
-                                </tbody>
-                            </m.table>
-                        </div>
-                    ) : (
-                        <div className="flex min-h-0 flex-1 flex-col items-center justify-center p-6 md:p-12 text-center">
-                            <div className="flex h-12 w-12 md:h-14 md:w-14 items-center justify-center rounded-2xl bg-gray-100 text-gray-400 mb-2.5 md:mb-3">
-                                <Users size={24} />
+                                Clear search
+                            </button>
+                        ) : undefined
+                    }
+                    mobileHeader={(
+                        <div className="flex md:hidden items-center justify-between gap-2 px-3 py-2 border-b border-slate-100 bg-slate-50/40 shrink-0">
+                            <div className="min-w-0">
+                                <div className="flex items-center gap-1.5">
+                                    <h2 className="text-xs font-extrabold text-slate-900 truncate">
+                                        {activeTabObj?.label || 'Support Requests'}
+                                    </h2>
+                                    {supportCategory !== 'All' && (
+                                        <span className="shrink-0 rounded-md bg-blue-50 border border-blue-200/70 px-1.5 py-0.5 text-[9px] font-bold text-[#0c2348] truncate max-w-[110px]">
+                                            {supportCategory}
+                                        </span>
+                                    )}
+                                </div>
+                                <p className="text-[10px] font-medium text-slate-500">
+                                    {filteredSupportReqs.length} {filteredSupportReqs.length === 1 ? 'record' : 'records'} shown
+                                </p>
                             </div>
-                            <p className="text-sm md:text-base font-bold text-slate-800">No requests found</p>
-                            <p className="mt-1 text-xs text-slate-400 max-w-[240px] md:max-w-none">
-                                {mobileSearchTerm.trim()
-                                    ? `No requests match "${mobileSearchTerm.trim()}".`
-                                    : 'No records currently match this filter.'}
-                            </p>
-                            {mobileSearchTerm.trim() && (
-                                <button
-                                    type="button"
-                                    onClick={() => setMobileSearchTerm('')}
-                                    className="mt-2.5 md:hidden rounded-lg border border-purple-200 bg-purple-50 px-3 py-1 text-[11px] font-bold text-purple-700 hover:bg-purple-100"
-                                >
-                                    Clear search
-                                </button>
-                            )}
+                            <div className="flex items-center gap-1.5 shrink-0">
+                                <div className="rounded-lg border border-amber-200/80 bg-[#fffbeb] px-2 py-0.5 text-center min-w-[54px]">
+                                    <span className="block text-[8px] font-extrabold uppercase tracking-wider text-amber-600">Action</span>
+                                    <span className="block text-[11px] font-black text-amber-800 leading-tight">{actionNeededCount}</span>
+                                </div>
+                                <div className="rounded-lg border border-sky-200/80 bg-[#eff6ff] px-2 py-0.5 text-center min-w-[54px]">
+                                    <span className="block text-[8px] font-extrabold uppercase tracking-wider text-sky-600">College</span>
+                                    <span className="block text-[11px] font-black text-sky-800 leading-tight">{inCollegeCount}</span>
+                                </div>
+                            </div>
                         </div>
                     )}
-
-                    {/* Sticky Pagination Footer (FAB-safe pr-14 on mobile, unchanged on desktop) */}
-                    <div className="sticky bottom-0 z-10 mt-auto bg-white/95 md:bg-gray-50/50 backdrop-blur-md border-t border-slate-100 md:border-gray-100 rounded-b-xl md:rounded-b-3xl px-3 py-2 pr-14 md:px-6 md:py-3 flex items-center justify-between text-[11px] md:text-xs text-slate-500 md:text-gray-500 shrink-0">
-                        <div>
-                            Showing <span className="font-bold text-gray-900">{supportTotal === 0 ? 0 : `${startItem}–${endItem}`}</span> of <span className="font-bold text-gray-900">{supportTotal}</span>
-                        </div>
-                        <div className="flex items-center gap-1.5 md:gap-2">
-                            <button
-                                type="button"
-                                onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-                                disabled={supportLoading || isRefreshingData || currentPage <= 1}
-                                className="inline-flex h-6 w-6 md:h-7 md:w-7 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 disabled:cursor-not-allowed disabled:opacity-40 transition-colors shadow-2xs cursor-pointer"
-                                aria-label="Previous page"
-                            >
-                                <ChevronLeft size={14} />
-                            </button>
-                            <span className="text-[11px] md:text-xs font-semibold text-gray-700 px-1">
-                                {currentPage} / {totalPages}
-                            </span>
-                            <button
-                                type="button"
-                                onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-                                disabled={supportLoading || isRefreshingData || currentPage >= totalPages}
-                                className="inline-flex h-6 w-6 md:h-7 md:w-7 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 hover:text-gray-800 disabled:cursor-not-allowed disabled:opacity-40 transition-colors shadow-2xs cursor-pointer"
-                                aria-label="Next page"
-                            >
-                                <ChevronRight size={14} />
-                            </button>
-                        </div>
-                    </div>
-                </div>
+                    pagination={{
+                        page: currentPage,
+                        pageSize: supportPageSize ?? SUPPORT_REQUESTS_PAGE_SIZE,
+                        total: supportTotal,
+                        itemLabel: 'requests',
+                        isLoading: supportLoading,
+                        disabled: isRefreshingData,
+                        onPageChange: setCurrentPage
+                    }}
+                >
+                    {filteredSupportReqs.map((req) => (
+                        <CareUnifiedListRow
+                            key={req.id}
+                            onClick={() => openSupportModal(req)}
+                            leading={getInitials(req.student_name)}
+                            cells={[
+                                { content: toTitleCase(req.student_name, '—') },
+                                { content: req.student_id || '—', mono: true, mobileLabel: 'ID', className: 'whitespace-nowrap' },
+                                {
+                                    content: formatShortDepartment(req.department),
+                                    title: req.department || undefined,
+                                    mobileLabel: 'Dept',
+                                    className: 'whitespace-nowrap'
+                                },
+                                { content: req.support_type || 'General Support', mobileLabel: 'Category' },
+                                { content: formatDate(req.created_at), mobileLabel: 'Filed', className: 'whitespace-nowrap tabular-nums' },
+                                {
+                                    content: (
+                                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${getStatusBadgeClass(req.status)}`}>
+                                            {req.status}
+                                        </span>
+                                    ),
+                                    isStatus: true,
+                                    align: 'right'
+                                }
+                            ]}
+                        />
+                    ))}
+                </CareUnifiedList>
             </div>
 
             {/* Support Modal - Anchored full-region overlay (matches attendees list) */}

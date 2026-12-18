@@ -1,13 +1,24 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Plus, ClipboardList, Trash2, XCircle, Download, UploadCloud, Archive, Eye, Pencil, Copy, RotateCcw, Search, X, ChevronDown, ChevronUp, MoreVertical } from 'lucide-react';
+import { Plus, ClipboardList, Trash2, XCircle, Download, UploadCloud, Archive, Eye, Pencil, Copy, RotateCcw, Search, X, ChevronDown, ChevronUp } from '../../../../../components/icons/solarIcons';
 import { usePermissions } from '../../../../../hooks/usePermissions';
 import { supabase } from '../../../../../lib/supabase';
 import { managedArchiveService } from '../../../../../services/managedArchiveService';
 import { managedDeleteService } from '../../../../../services/managedDeleteService';
 import { Button } from '../../../../../components/ui/Button';
-import { Card, CardContent } from '../../../../../components/ui/Card';
+import { Card } from '../../../../../components/ui/Card';
+import {
+    CARE_PAGE_SHELL_CLASS,
+    CARE_TOOLBAR_CARD_CLASS,
+    CareDetailField,
+    CareDetailSection,
+    CareUnifiedList,
+    CareUnifiedListRow,
+    useCareFitPageSize
+} from '../../../components/CareUnifiedList';
 import type { CareStaffDashboardFunctions } from '../../../types';
+
+const FORMS_PAGE_SIZE = 10;
 
 interface CareStaffFormsPageProps {
     functions: Pick<CareStaffDashboardFunctions, 'showToast'>;
@@ -30,127 +41,92 @@ const handleDownloadTemplate = () => {
     window.URL.revokeObjectURL(url);
 };
 
-const FormCard = ({ form, canArchiveRecords, onEdit, onPreview, onDuplicate, onDeactivate }: any) => {
-    const [isMenuOpen, setIsMenuOpen] = useState(false);
-    const menuRef = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-        if (!isMenuOpen) return;
-        const handleClickOutside = (event: MouseEvent) => {
-            if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-                setIsMenuOpen(false);
-            }
-        };
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, [isMenuOpen]);
-
-    return (
-        <Card className={`h-full transition-shadow duration-200 hover:shadow-md max-md:!rounded-xl max-md:!border-slate-200/85 ${isMenuOpen ? 'relative z-20' : ''}`}>
-            <CardContent className="flex h-full flex-col !p-3.5 md:!p-5">
-                <div className="mb-2 md:mb-3 flex items-center md:items-start justify-between gap-2 md:gap-3">
-                    <div className="flex items-center gap-2">
-                        <div className="flex h-8 w-8 md:h-10 md:w-10 shrink-0 items-center justify-center rounded-lg bg-purple-100 text-purple-600">
-                            <ClipboardList size={18} className="md:w-5 md:h-5" />
-                        </div>
-                        <span className="md:hidden inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
-                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                            Active
-                        </span>
+const FormDetailModal = ({ form, canArchiveRecords, onEdit, onPreview, onDuplicate, onDeactivate, onClose }: any) => (
+    <div className="absolute max-md:fixed inset-x-0 bottom-0 top-[4.25rem] max-md:top-[3.15rem] z-20 max-md:z-[45] flex bg-slate-950/30 p-1.5 sm:p-3 backdrop-blur-[2px]">
+        <Card className="relative flex h-full w-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xl">
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-100 px-4 py-3 md:px-6 md:py-5 gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-slate-200/80 bg-slate-50 text-[#0c2348]">
+                        <ClipboardList size={18} />
                     </div>
-                    <div className="flex items-center gap-1.5">
-                        <span className="text-right text-[11px] md:text-xs font-bold md:font-medium text-purple-700 md:text-gray-500 max-md:rounded-lg max-md:bg-purple-50/80 max-md:border max-md:border-purple-100 max-md:px-2 max-md:py-0.5">
-                            {form.responses ?? 0} response{(form.responses ?? 0) === 1 ? '' : 's'}
-                            <span className="block text-[9.5px] md:text-[11px] font-normal text-slate-400 md:text-gray-400">Updated {form.lastUpdated}</span>
-                        </span>
-                        <div ref={menuRef} className="relative md:hidden">
-                            <button
-                                type="button"
-                                onClick={() => setIsMenuOpen((prev) => !prev)}
-                                aria-expanded={isMenuOpen}
-                                aria-haspopup="menu"
-                                aria-label={`Actions for ${form.title}`}
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-50/80 text-slate-600 hover:border-purple-200 hover:bg-purple-50 hover:text-purple-700 transition-colors"
-                            >
-                                <MoreVertical size={15} />
-                            </button>
-                            {isMenuOpen && (
-                                <div
-                                    role="menu"
-                                    aria-label={`Actions menu for ${form.title}`}
-                                    className="absolute right-0 top-full mt-1.5 w-40 rounded-xl border border-slate-200/90 bg-white p-1 shadow-xl z-30"
-                                >
-                                    <button
-                                        type="button"
-                                        role="menuitem"
-                                        onClick={() => {
-                                            setIsMenuOpen(false);
-                                            onEdit();
-                                        }}
-                                        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-bold text-purple-700 hover:bg-purple-50 transition-colors"
-                                    >
-                                        <Pencil size={13} className="shrink-0" />
-                                        <span>Edit</span>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        role="menuitem"
-                                        onClick={() => {
-                                            setIsMenuOpen(false);
-                                            onPreview();
-                                        }}
-                                        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
-                                    >
-                                        <Eye size={13} className="shrink-0 text-slate-500" />
-                                        <span>Preview</span>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        role="menuitem"
-                                        onClick={() => {
-                                            setIsMenuOpen(false);
-                                            onDuplicate();
-                                        }}
-                                        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
-                                    >
-                                        <Copy size={13} className="shrink-0 text-slate-500" />
-                                        <span>Duplicate</span>
-                                    </button>
-                                    {canArchiveRecords && (
-                                        <button
-                                            type="button"
-                                            role="menuitem"
-                                            onClick={() => {
-                                                setIsMenuOpen(false);
-                                                onDeactivate();
-                                            }}
-                                            className="mt-0.5 flex w-full items-center gap-2 border-t border-slate-100 rounded-b-lg px-2.5 py-2 text-left text-xs font-semibold text-amber-700 hover:bg-amber-50 transition-colors"
-                                        >
-                                            <Archive size={13} className="shrink-0" />
-                                            <span>Deactivate</span>
-                                        </button>
-                                    )}
-                                </div>
-                            )}
+                    <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="font-bold text-sm md:text-lg text-slate-900 truncate">{form.title}</h3>
+                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                                Active
+                            </span>
                         </div>
+                        <p className="text-xs text-slate-500 mt-0.5">Assessment form overview &amp; management</p>
                     </div>
                 </div>
-                <h3 className="mb-1 md:mb-4 flex-1 text-sm md:text-base font-extrabold md:font-bold text-slate-900 md:text-gray-900 leading-snug">{form.title}</h3>
-                {form.description ? (
-                    <p className="md:hidden text-[11px] text-slate-500 line-clamp-2">{form.description}</p>
-                ) : null}
-                <div className="max-md:hidden flex flex-wrap gap-2 border-t border-gray-100 pt-4">
-                    <Button variant="primary" size="sm" className="flex-1 whitespace-nowrap" leftIcon={<Pencil size={14} />} onClick={onEdit}>Edit</Button>
-                    <Button variant="secondary" size="sm" className="flex-1 whitespace-nowrap" leftIcon={<Eye size={14} />} onClick={onPreview}>Preview</Button>
-                    <Button variant="secondary" size="sm" className="flex-1 whitespace-nowrap" leftIcon={<Copy size={14} />} onClick={onDuplicate} title="Re-run this assessment later with the same questions">Duplicate</Button>
+                <Button variant="ghost" size="sm" aria-label="Close form details" onClick={onClose}><XCircle size={20} /></Button>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 md:px-6 md:py-5 space-y-4 bg-slate-50/40">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <CareDetailField label="Status" value="Active (Live in Student Portal)" />
+                    <CareDetailField
+                        label="Collected Submissions"
+                        value={`${form.responses ?? 0} response${(form.responses ?? 0) === 1 ? '' : 's'}`}
+                    />
+                    <CareDetailField label="Last Updated" value={form.lastUpdated || '—'} />
+                </div>
+                <CareDetailSection title="Description & Purpose">
+                    <p className="whitespace-pre-wrap text-xs md:text-sm text-slate-700">
+                        {form.description || 'No description provided for this assessment form.'}
+                    </p>
+                </CareDetailSection>
+            </div>
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-white px-4 py-3 max-md:pr-14 md:px-6 md:py-4">
+                <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                        variant="primary"
+                        size="sm"
+                        className="whitespace-nowrap !rounded-xl !bg-[#0c2348] hover:!bg-[#143263]"
+                        leftIcon={<Pencil size={14} />}
+                        onClick={onEdit}
+                    >
+                        Edit
+                    </Button>
+                    <Button
+                        variant="secondary"
+                        size="sm"
+                        className="whitespace-nowrap !rounded-xl"
+                        leftIcon={<Eye size={14} />}
+                        onClick={onPreview}
+                    >
+                        Preview
+                    </Button>
+                    <Button
+                        variant="secondary"
+                        size="sm"
+                        className="whitespace-nowrap !rounded-xl"
+                        leftIcon={<Copy size={14} />}
+                        onClick={onDuplicate}
+                        title="Re-run this assessment later with the same questions"
+                    >
+                        Duplicate
+                    </Button>
                     {canArchiveRecords && (
-                        <Button variant="ghost" size="sm" className="flex-1 whitespace-nowrap text-amber-700 hover:bg-amber-50 hover:text-amber-800" leftIcon={<Archive size={14} />} onClick={onDeactivate} aria-label="Deactivate Form">Deactivate</Button>
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            className="whitespace-nowrap !rounded-xl text-amber-700 hover:bg-amber-50 hover:text-amber-800"
+                            leftIcon={<Archive size={14} />}
+                            onClick={onDeactivate}
+                            aria-label="Deactivate Form"
+                        >
+                            Deactivate
+                        </Button>
                     )}
                 </div>
-            </CardContent>
+                <Button variant="secondary" size="sm" className="!rounded-xl" onClick={onClose}>
+                    Close
+                </Button>
+            </div>
         </Card>
-    );
-};
+    </div>
+);
 
 const isTextQuestion = (question: any) => question?.question_type === 'text' || question?.question_type === 'open_ended';
 
@@ -426,6 +402,7 @@ const CareStaffFormsPage = ({ functions, refreshSignal = 0 }: CareStaffFormsPage
         await Promise.all([refetchActive(), refetchInactive()]);
     }, [refetchActive, refetchInactive]);
 
+    const [detailForm, setDetailForm] = useState<any>(null);
     const [editingForm, setEditingForm] = useState(null);
     const [editingQuestions, setEditingQuestions] = useState<any[]>([]);
     const [showEditor, setShowEditor] = useState(false);
@@ -437,6 +414,7 @@ const CareStaffFormsPage = ({ functions, refreshSignal = 0 }: CareStaffFormsPage
     const [isDeletingQuestion, setIsDeletingQuestion] = useState(false);
     const [showInactiveModal, setShowInactiveModal] = useState(false);
     const [mobileSearchTerm, setMobileSearchTerm] = useState('');
+    const [formsPage, setFormsPage] = useState(1);
     const [isMobileSummaryOpen, setIsMobileSummaryOpen] = useState(false);
 
     const totalActiveResponses = useMemo(
@@ -452,6 +430,14 @@ const CareStaffFormsPage = ({ functions, refreshSignal = 0 }: CareStaffFormsPage
             || String(f?.description || '').toLowerCase().includes(q)
         );
     }, [forms, mobileSearchTerm]);
+
+    const { pageSize: formsPageSize, onFitPageSize: onFitFormsPageSize } = useCareFitPageSize(FORMS_PAGE_SIZE, formsPage, setFormsPage);
+    const totalFormPages = Math.max(1, Math.ceil(filteredForms.length / formsPageSize));
+    const safeFormsPage = Math.min(formsPage, totalFormPages);
+    const paginatedForms = useMemo(
+        () => filteredForms.slice((safeFormsPage - 1) * formsPageSize, safeFormsPage * formsPageSize),
+        [filteredForms, safeFormsPage, formsPageSize]
+    );
 
     useEffect(() => {
         if (refreshSignal === lastExternalRefreshSignalRef.current) return;
@@ -709,158 +695,240 @@ const CareStaffFormsPage = ({ functions, refreshSignal = 0 }: CareStaffFormsPage
     };
 
     return (
-        <div className="space-y-2.5 md:space-y-6">
-            <div className="flex flex-col gap-2.5 md:gap-4 md:flex-row md:items-end md:justify-between max-md:bg-gradient-to-r max-md:from-[#0a192f] max-md:via-[#112a5c] max-md:to-[#0a192f] max-md:rounded-xl max-md:px-3.5 max-md:py-3 max-md:text-white max-md:shadow-sm max-md:border max-md:border-purple-900/40">
-                <div className="flex items-start justify-between gap-2 min-w-0">
-                    <div className="min-w-0">
-                        <h1 className="text-base md:text-2xl font-extrabold md:font-bold text-white md:text-gray-900 tracking-tight leading-tight">Needs Assessments</h1>
-                        <p className="mt-0.5 md:mt-1 text-[10.5px] md:text-sm text-purple-200/80 md:text-gray-500 truncate">Manage needs assessment forms.</p>
-                    </div>
-                    <button
-                        type="button"
-                        onClick={() => setIsMobileSummaryOpen((prev) => !prev)}
-                        aria-expanded={isMobileSummaryOpen}
-                        aria-label="Toggle assessment summary"
-                        className="md:hidden inline-flex items-center gap-1 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 px-2.5 py-1 text-[10px] font-bold text-purple-100 shrink-0 transition"
-                    >
-                        <span>{forms.length} Active</span>
-                        {isMobileSummaryOpen ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
-                    </button>
-                </div>
-
-                {isMobileSummaryOpen && (
-                    <div className="md:hidden grid grid-cols-3 gap-1.5 pt-1.5 border-t border-white/10">
-                        <div className="rounded-lg bg-white/10 border border-white/10 px-2.5 py-1.5">
-                            <p className="text-[9px] font-bold uppercase tracking-wider text-emerald-300 truncate">Active</p>
-                            <p className="text-xs font-black text-white leading-tight mt-0.5">{forms.length}</p>
+        <div className={CARE_PAGE_SHELL_CLASS}>
+            <div className="care-glass-sapphire relative overflow-hidden rounded-xl md:rounded-3xl bg-gradient-to-r from-[#0a192f] via-[#112a5c] to-[#0f2952] px-3.5 py-2.5 sm:p-5 md:p-6 text-white shadow-sm border border-white/15 shrink-0">
+                <div className="flex flex-col gap-2.5 md:gap-4 md:flex-row md:items-center md:justify-between">
+                    <div className="flex items-start justify-between gap-2 min-w-0">
+                        <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2.5">
+                                <h1 className="text-base md:text-2xl font-extrabold tracking-tight text-white leading-tight">Needs Assessments</h1>
+                                <span className="max-md:hidden inline-flex items-center gap-1.5 rounded-full bg-white/12 border border-white/20 px-2.5 py-0.5 text-xs font-bold text-blue-100 tabular-nums">
+                                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                                    {forms.length} active
+                                </span>
+                            </div>
+                            <p className="mt-0.5 md:mt-1 text-[10.5px] md:text-sm text-blue-100/80 truncate">
+                                Manage needs assessment forms, student intake questions, and response cycles.
+                            </p>
                         </div>
                         <button
                             type="button"
-                            onClick={() => setShowInactiveModal(true)}
-                            className="rounded-lg bg-white/10 border border-white/10 px-2.5 py-1.5 text-left hover:bg-white/15 transition"
+                            onClick={() => setIsMobileSummaryOpen((prev) => !prev)}
+                            aria-expanded={isMobileSummaryOpen}
+                            aria-label="Toggle assessment summary"
+                            className="md:hidden inline-flex items-center gap-1 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 px-2.5 py-1 text-[10px] font-bold text-blue-100 shrink-0 transition"
                         >
-                            <p className="text-[9px] font-bold uppercase tracking-wider text-purple-200 truncate">Inactive</p>
-                            <p className="text-xs font-black text-white leading-tight mt-0.5">{inactiveForms.length}</p>
+                            <span>{forms.length} Active</span>
+                            {isMobileSummaryOpen ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
                         </button>
-                        <div className="rounded-lg bg-white/10 border border-white/10 px-2.5 py-1.5">
-                            <p className="text-[9px] font-bold uppercase tracking-wider text-amber-200 truncate">Responses</p>
-                            <p className="text-xs font-black text-white leading-tight mt-0.5">{totalActiveResponses}</p>
-                        </div>
                     </div>
-                )}
 
-                <div className="max-md:grid max-md:grid-cols-2 max-md:gap-2 flex flex-wrap items-center gap-2">
-                    <Button
-                        variant="secondary"
-                        leftIcon={<Archive size={14} className="md:w-4 md:h-4" />}
-                        onClick={() => setShowInactiveModal(true)}
-                        className="max-md:w-full max-md:!bg-white/10 max-md:hover:!bg-white/20 max-md:!text-white max-md:!border-white/20 max-md:!px-2.5 max-md:!py-1.5 max-md:!text-[11px] max-md:!rounded-lg"
-                    >
-                        Inactive Forms ({inactiveForms.length})
-                    </Button>
-                    <Button
-                        variant="primary"
-                        leftIcon={<Plus size={14} className="md:w-4 md:h-4" />}
-                        onClick={handleCreate}
-                        className="max-md:w-full max-md:!bg-purple-600 max-md:hover:!bg-purple-500 max-md:!text-white max-md:!border-purple-500 max-md:!px-2.5 max-md:!py-1.5 max-md:!text-[11px] max-md:!rounded-lg"
-                    >
-                        Create New Form
-                    </Button>
+                    {isMobileSummaryOpen && (
+                        <div className="md:hidden grid grid-cols-3 gap-1.5 pt-1.5 border-t border-white/10">
+                            <div className="rounded-lg bg-white/10 border border-white/10 px-2.5 py-1.5">
+                                <p className="text-[9px] font-bold uppercase tracking-wider text-emerald-300 truncate">Active</p>
+                                <p className="text-xs font-black text-white leading-tight mt-0.5">{forms.length}</p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setShowInactiveModal(true)}
+                                className="rounded-lg bg-white/10 border border-white/10 px-2.5 py-1.5 text-left hover:bg-white/15 transition"
+                            >
+                                <p className="text-[9px] font-bold uppercase tracking-wider text-blue-200 truncate">Inactive</p>
+                                <p className="text-xs font-black text-white leading-tight mt-0.5">{inactiveForms.length}</p>
+                            </button>
+                            <div className="rounded-lg bg-white/10 border border-white/10 px-2.5 py-1.5">
+                                <p className="text-[9px] font-bold uppercase tracking-wider text-amber-200 truncate">Responses</p>
+                                <p className="text-xs font-black text-white leading-tight mt-0.5">{totalActiveResponses}</p>
+                            </div>
+                        </div>
+                    )}
+
+                    <div className="max-md:grid max-md:grid-cols-2 max-md:gap-2 flex flex-wrap items-center gap-2 shrink-0">
+                        <Button
+                            variant="secondary"
+                            leftIcon={<Archive size={14} className="md:w-4 md:h-4" />}
+                            onClick={() => setShowInactiveModal(true)}
+                            className="!bg-white/12 hover:!bg-white/20 !text-white !border-white/20 !rounded-lg md:!rounded-full max-md:w-full max-md:!px-2.5 max-md:!py-1.5 max-md:!text-[11px]"
+                        >
+                            Inactive Forms ({inactiveForms.length})
+                        </Button>
+                        <Button
+                            variant="primary"
+                            leftIcon={<Plus size={14} className="md:w-4 md:h-4" />}
+                            onClick={handleCreate}
+                            className="!bg-white hover:!bg-blue-50 !text-[#0a192f] !border-white/80 !font-bold !rounded-lg md:!rounded-full shadow-xs max-md:w-full max-md:!px-2.5 max-md:!py-1.5 max-md:!text-[11px]"
+                        >
+                            Create New Form
+                        </Button>
+                    </div>
                 </div>
             </div>
 
-            <div className="md:hidden flex items-center justify-between gap-2 rounded-xl border border-slate-200/85 bg-white p-2 shadow-2xs">
-                <div className="relative flex-1 min-w-0">
-                    <Search size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <div className={`flex items-center justify-between gap-2 md:gap-3 ${CARE_TOOLBAR_CARD_CLASS}`}>
+                <div className="relative flex-1 min-w-0 md:max-w-md">
+                    <Search size={13} className="pointer-events-none absolute left-2.5 md:left-3.5 top-1/2 -translate-y-1/2 text-slate-400 md:w-3.5 md:h-3.5" />
                     <input
                         type="text"
                         value={mobileSearchTerm}
-                        onChange={(e) => setMobileSearchTerm(e.target.value)}
+                        onChange={(e) => {
+                            setMobileSearchTerm(e.target.value);
+                            setFormsPage(1);
+                        }}
                         placeholder="Search assessment form title..."
                         aria-label="Search assessment forms"
-                        className="w-full rounded-lg border border-slate-200 bg-slate-50/70 pl-7 pr-6 py-1 text-[11px] font-medium text-slate-800 placeholder:text-slate-400 focus:border-purple-400 focus:bg-white focus:outline-none"
+                        className="w-full rounded-lg md:rounded-full border border-slate-200 bg-slate-50/70 md:bg-white pl-7 md:pl-9 pr-6 md:pr-8 py-1 md:py-2 text-[11px] md:text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/15 transition-all"
                     />
                     {mobileSearchTerm && (
                         <button
                             type="button"
-                            onClick={() => setMobileSearchTerm('')}
+                            onClick={() => {
+                                setMobileSearchTerm('');
+                                setFormsPage(1);
+                            }}
                             aria-label="Clear form search"
-                            className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                            className="absolute right-2 md:right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                         >
                             <X size={12} />
                         </button>
                     )}
                 </div>
-                <span className="rounded-lg bg-purple-50/80 border border-purple-200/60 px-2.5 py-1 text-[10px] font-bold text-purple-700 shrink-0 tabular-nums">
-                    {filteredForms.length} active
-                </span>
+                <div className="flex items-center gap-2 shrink-0">
+                    <span className="max-md:hidden rounded-full bg-emerald-50/90 border border-emerald-200/70 px-3 py-1 text-xs font-bold text-emerald-700 tabular-nums">
+                        {totalActiveResponses} total response{totalActiveResponses === 1 ? '' : 's'}
+                    </span>
+                    <span className="rounded-lg md:rounded-full bg-slate-100/90 border border-slate-200/80 px-2.5 md:px-3 py-1 text-[10px] md:text-xs font-bold text-[#0c2348] shrink-0 tabular-nums">
+                        {filteredForms.length} active
+                    </span>
+                </div>
             </div>
 
-            <>
-                    {loading ? <div className="text-center py-12 text-gray-500">Loading forms...</div> : filteredForms.length === 0 ? (
-                        <div className="rounded-xl border border-dashed border-slate-200 bg-white py-8 text-center text-xs md:text-sm text-slate-500">
-                            No assessment forms match your search.
-                        </div>
-                    ) : (
-                        <div className="grid grid-cols-1 gap-2.5 md:gap-4 md:grid-cols-2 xl:grid-cols-3 max-md:pb-12">
-                            {filteredForms.map(form => (
-                                <FormCard
-                                    key={form.id}
-                                    form={form}
-                                    canArchiveRecords={canArchiveRecords}
-                                    onEdit={() => handleEdit(form)}
-                                    onPreview={() => handlePreview(form)}
-                                    onDuplicate={() => handleDuplicate(form)}
-                                    onDeactivate={() => setDeleteConfirm(form)}
-                                />
-                            ))}
-                        </div>
-                    )}
+            <CareUnifiedList
+                ariaLabel="Needs assessment forms list"
+                onFitPageSize={onFitFormsPageSize}
+                columns={[
+                    { key: 'title', label: 'Form Title' },
+                    { key: 'responses', label: 'Submissions' },
+                    { key: 'updated', label: 'Last Updated' },
+                    { key: 'status', label: 'Status', align: 'right' }
+                ]}
+                isLoading={loading}
+                loadingText="Loading forms..."
+                isEmpty={filteredForms.length === 0}
+                emptyIcon={<ClipboardList size={22} />}
+                emptyTitle="No assessment forms match your search."
+                pagination={{
+                    page: safeFormsPage,
+                    pageSize: formsPageSize,
+                    total: filteredForms.length,
+                    itemLabel: 'forms',
+                    isLoading: loading,
+                    onPageChange: setFormsPage
+                }}
+            >
+                {paginatedForms.map((form: any) => (
+                    <CareUnifiedListRow
+                        key={form.id}
+                        leading={<ClipboardList size={16} />}
+                        cells={[
+                            { content: form.title },
+                            {
+                                content: `${form.responses ?? 0} response${(form.responses ?? 0) === 1 ? '' : 's'}`,
+                                mobileLabel: 'Submissions',
+                                className: 'whitespace-nowrap tabular-nums'
+                            },
+                            {
+                                content: form.lastUpdated || '—',
+                                mobileLabel: 'Updated',
+                                className: 'whitespace-nowrap tabular-nums'
+                            },
+                            {
+                                content: (
+                                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                                        Active
+                                    </span>
+                                ),
+                                isStatus: true,
+                                align: 'right'
+                            }
+                        ]}
+                        onClick={() => setDetailForm(form)}
+                    />
+                ))}
+            </CareUnifiedList>
 
-                    {showEditor && editingForm && (
-                        <FormEditorModal
-                            form={editingForm}
-                            setForm={setEditingForm}
-                            questions={editingQuestions}
-                            canDeleteRecords={canDeleteRecords}
-                            onQuestionChange={handleQuestionChange}
-                            onQuestionTypeChange={handleQuestionTypeChange}
-                            onQuestionRequiredChange={handleQuestionRequiredChange}
-                            onAddQuestion={addQuestion}
-                            onRemoveQuestion={removeQuestion}
-                            onBulkUpload={handleBulkQuestionsUpload}
-                            onClose={() => setShowEditor(false)}
-                            onSave={handleSaveForm}
-                        />
-                    )}
+            {detailForm && (
+                <FormDetailModal
+                    form={detailForm}
+                    canArchiveRecords={canArchiveRecords}
+                    onClose={() => setDetailForm(null)}
+                    onEdit={() => {
+                        const target = detailForm;
+                        setDetailForm(null);
+                        void handleEdit(target);
+                    }}
+                    onPreview={() => {
+                        const target = detailForm;
+                        setDetailForm(null);
+                        void handlePreview(target);
+                    }}
+                    onDuplicate={() => {
+                        const target = detailForm;
+                        setDetailForm(null);
+                        void handleDuplicate(target);
+                    }}
+                    onDeactivate={() => {
+                        const target = detailForm;
+                        setDetailForm(null);
+                        setDeleteConfirm(target);
+                    }}
+                />
+            )}
 
-                    {questionDeleteConfirm && (
-                        <QuestionDeleteConfirmModal
-                            questionText={questionDeleteConfirm.questionText}
-                            answerCount={questionDeleteConfirm.answerCount}
-                            isDeleting={isDeletingQuestion}
-                            onCancel={() => setQuestionDeleteConfirm(null)}
-                            onConfirm={handleConfirmQuestionDelete}
-                        />
-                    )}
+            {showEditor && editingForm && (
+                <FormEditorModal
+                    form={editingForm}
+                    setForm={setEditingForm}
+                    questions={editingQuestions}
+                    canDeleteRecords={canDeleteRecords}
+                    onQuestionChange={handleQuestionChange}
+                    onQuestionTypeChange={handleQuestionTypeChange}
+                    onQuestionRequiredChange={handleQuestionRequiredChange}
+                    onAddQuestion={addQuestion}
+                    onRemoveQuestion={removeQuestion}
+                    onBulkUpload={handleBulkQuestionsUpload}
+                    onClose={() => setShowEditor(false)}
+                    onSave={handleSaveForm}
+                />
+            )}
 
-                    {showPreview && previewForm && (
-                        <FormPreviewModal form={previewForm} onClose={() => setShowPreview(false)} />
-                    )}
+            {questionDeleteConfirm && (
+                <QuestionDeleteConfirmModal
+                    questionText={questionDeleteConfirm.questionText}
+                    answerCount={questionDeleteConfirm.answerCount}
+                    isDeleting={isDeletingQuestion}
+                    onCancel={() => setQuestionDeleteConfirm(null)}
+                    onConfirm={handleConfirmQuestionDelete}
+                />
+            )}
 
-                    {deleteConfirm && canArchiveRecords && (
-                        <DeactivateFormModal
-                            form={deleteConfirm}
-                            isDeleting={isDeleting}
-                            onCancel={() => setDeleteConfirm(null)}
-                            onConfirm={handleDeleteForm}
-                        />
-                    )}
+            {showPreview && previewForm && (
+                <FormPreviewModal form={previewForm} onClose={() => setShowPreview(false)} />
+            )}
 
-                    {showInactiveModal && (
-                        <InactiveFormsModal forms={inactiveForms} canRestoreRecords={canRestoreRecords} onReactivate={handleReactivate} onClose={() => setShowInactiveModal(false)} />
-                    )}
-                </>
+            {deleteConfirm && canArchiveRecords && (
+                <DeactivateFormModal
+                    form={deleteConfirm}
+                    isDeleting={isDeleting}
+                    onCancel={() => setDeleteConfirm(null)}
+                    onConfirm={handleDeleteForm}
+                />
+            )}
+
+            {showInactiveModal && (
+                <InactiveFormsModal forms={inactiveForms} canRestoreRecords={canRestoreRecords} onReactivate={handleReactivate} onClose={() => setShowInactiveModal(false)} />
+            )}
         </div>
     );
 };

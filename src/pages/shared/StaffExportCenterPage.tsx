@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Download, FileText, Loader2, Printer } from 'lucide-react';
+import { Download, FileText, Loader2, Printer } from '../../components/icons/solarIcons';
 import { supabase } from '../../lib/supabase';
 import { getDepartmentInterviewQueue } from '../../services/deptService';
 import { generateExportFilename, toTitleCase } from '../../utils/formatters';
@@ -29,16 +29,16 @@ const ACCENT_STYLES = {
         active: 'bg-emerald-600 text-white border-emerald-600'
     },
     purple: {
-        icon: 'text-blue-600',
-        card: 'border-blue-100',
-        button: 'border-blue-200 hover:border-blue-300 hover:text-blue-700',
-        active: 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white border-blue-600'
+        icon: 'text-[#0c2348]',
+        card: 'border-slate-200/80 hover:border-slate-300 transition-colors',
+        button: 'border-slate-200 hover:border-slate-300 hover:text-slate-900',
+        active: 'bg-[#0c2348] hover:bg-[#163263] text-white border-[#0c2348]'
     },
     blue: {
-        icon: 'text-blue-600',
-        card: 'border-blue-100',
-        button: 'border-blue-200 hover:border-blue-300 hover:text-blue-700',
-        active: 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white border-blue-600'
+        icon: 'text-[#0c2348]',
+        card: 'border-slate-200/80 hover:border-slate-300 transition-colors',
+        button: 'border-slate-200 hover:border-slate-300 hover:text-slate-900',
+        active: 'bg-[#0c2348] hover:bg-[#163263] text-white border-[#0c2348]'
     }
 } as const;
 
@@ -663,16 +663,33 @@ const StaffExportCenterPage = ({
     ]);
 
     return (
-        <div className="space-y-6 animate-fade-in">
-            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                <div>
-                    <h1 className="text-2xl font-bold text-gray-900">Export Center</h1>
-                    <p className="mt-1 text-sm text-gray-500">
-                        Simple CSV and PDF exports by module.
-                    </p>
+        <div className="space-y-4 md:space-y-6 animate-fade-in">
+            {scope === 'care' ? (
+                <div className="care-glass-sapphire relative overflow-hidden rounded-xl md:rounded-3xl bg-gradient-to-r from-[#0a192f] via-[#112a5c] to-[#0f2952] px-3.5 py-3 sm:p-5 md:p-6 text-white shadow-sm border border-white/15">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <div className="flex items-center gap-2.5">
+                                <h1 className="text-base sm:text-2xl font-extrabold tracking-tight text-white">Export Center</h1>
+                                <span className="inline-flex items-center rounded-full bg-white/12 border border-white/20 px-2.5 py-0.5 text-xs font-bold text-blue-100 tabular-nums">
+                                    {modules.length} modules
+                                </span>
+                            </div>
+                            <p className="mt-0.5 md:mt-1 text-[11px] md:text-sm text-blue-100/80">
+                                Export standardized CSV and PDF reports across CARE portal modules.
+                            </p>
+                        </div>
+                    </div>
                 </div>
-
-            </div>
+            ) : (
+                <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                    <div>
+                        <h1 className="text-2xl font-bold text-gray-900">Export Center</h1>
+                        <p className="mt-1 text-sm text-gray-500">
+                            Simple CSV and PDF exports by module.
+                        </p>
+                    </div>
+                </div>
+            )}
 
             {pageError && (
                 <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useCareFitPageSize } from '../../../components/CareUnifiedList';
 import { exportToExcel } from '../../../../../utils/dashboardUtils';
 import { formatDate, formatDateTime, generateExportFilename } from '../../../../../utils/formatters';
 import { createDeferredChannelCleanup } from '../../../../../lib/realtime';
@@ -11,7 +12,7 @@ import CalendarView from '../../../../../components/CalendarView';
 import {
     Users, FileText, Clock, CheckCircle, Calendar,
     User, Eye, Send, Download, XCircle, RefreshCw
-} from 'lucide-react';
+} from '../../../../../components/icons/solarIcons';
 import { Button } from '../../../../../components/ui/Button';
 import type { CareStaffDashboardFunctions } from '../../../types';
 import {
@@ -31,7 +32,8 @@ import PaginationControls from '../../../../../components/PaginationControls';
 import {
     applyCounselingTabFilter as applyTabFilter,
     fetchCounselingCounts,
-    fetchCounselingListPage
+    fetchCounselingListPage,
+    COUNSELING_REQUESTS_PAGE_SIZE
 } from '../counselingData';
 
 export interface CareStaffCounselingPageProps {
@@ -60,6 +62,7 @@ export function useCareStaffCounseling({ functions, refreshSignal = 0 }: any) {
     const [counselingTotal, setCounselingTotal] = useState(0);
     const [counselingCounts, setCounselingCounts] = useState<Record<string, number>>({});
     const [currentPage, setCurrentPage] = useState(1);
+    const { pageSize: counselingPageSize, onFitPageSize: onFitCounselingPageSize } = useCareFitPageSize(COUNSELING_REQUESTS_PAGE_SIZE, currentPage, setCurrentPage);
     const [refreshTick, setRefreshTick] = useState(0);
     const [counselingTab, setCounselingTab] = useState<string>(COUNSELING_STATUS.SUBMITTED);
     const [isRefreshingData, setIsRefreshingData] = useState(false);
@@ -91,8 +94,8 @@ export function useCareStaffCounseling({ functions, refreshSignal = 0 }: any) {
     // List for the selected tab. Tab + page are in the key, so this legitimately
     // refetches on a tab/page change; refreshTick busts it on realtime writes.
     const { data: listData, isFetching: loading, refetch: refetchList } = useQuery({
-        queryKey: ['care_staff_counseling_list', counselingTab, currentPage, refreshTick],
-        queryFn: () => fetchCounselingListPage(counselingTab, currentPage),
+        queryKey: ['care_staff_counseling_list', counselingTab, currentPage, counselingPageSize, refreshTick],
+        queryFn: () => fetchCounselingListPage(counselingTab, currentPage, counselingPageSize),
         staleTime: 60000
     });
 
@@ -435,6 +438,8 @@ export function useCareStaffCounseling({ functions, refreshSignal = 0 }: any) {
         setCounselingCounts,
         currentPage,
         setCurrentPage,
+        counselingPageSize,
+        onFitCounselingPageSize,
         refreshTick,
         setRefreshTick,
         loading,

@@ -75,15 +75,19 @@ describe('CareStaffSupportPage', () => {
         expect(screen.getByRole('button', { name: /forwarded to college/i })).toBeInTheDocument();
         expect(screen.getByRole('combobox', { name: /filter support requests by category/i })).toBeInTheDocument();
 
-        // Student row
+        // Student row (compact headerless row opens detail modal on click)
         expect(screen.getByText('JG')).toBeInTheDocument();
         expect(screen.getByText('Junemi Gelacio')).toBeInTheDocument();
         expect(screen.getByText('420133853')).toBeInTheDocument();
         expect(screen.getAllByText('Working Student Support').length).toBeGreaterThanOrEqual(1);
-        expect(screen.getByRole('button', { name: /manage/i })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /manage/i })).not.toBeInTheDocument();
+
+        fireEvent.click(screen.getByText('Junemi Gelacio'));
+        const hookReturn = mockUseCareStaffSupport.mock.results.at(-1)?.value;
+        expect(hookReturn.openSupportModal).toHaveBeenCalledWith(sampleRequest);
 
         // Pagination
-        expect(screen.getByText(/showing/i)).toBeInTheDocument();
+        expect(screen.getByText('Showing 1-1 of 1 request')).toBeInTheDocument();
         expect(screen.getByText('1 / 1')).toBeInTheDocument();
     });
 

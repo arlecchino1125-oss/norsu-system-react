@@ -10,32 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
-  }
-  graphql_public: {
-    Tables: {
-      [_ in never]: never
-    }
-    Views: {
-      [_ in never]: never
-    }
-    Functions: {
-      graphql: {
-        Args: {
-          extensions?: Json
-          operationName?: string
-          query?: string
-          variables?: Json
-        }
-        Returns: Json
-      }
-    }
-    Enums: {
-      [_ in never]: never
-    }
-    CompositeTypes: {
-      [_ in never]: never
-    }
+    PostgrestVersion: "14.1"
   }
   public: {
     Tables: {
@@ -46,16 +21,17 @@ export type Database = {
           id: number
           is_active: boolean | null
           slots: number | null
-          time_windows: Json
+          time_windows: NonNullable<Json>
           venue: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date: string
           id?: number
           is_active?: boolean | null
           slots?: number | null
-          time_windows?: Json
+          time_windows?: NonNullable<Json>
           venue?: string | null
         }
         Update: {
@@ -64,7 +40,7 @@ export type Database = {
           id?: number
           is_active?: boolean | null
           slots?: number | null
-          time_windows?: Json
+          time_windows?: NonNullable<Json>
           venue?: string | null
         }
         Relationships: []
@@ -116,6 +92,7 @@ export type Database = {
           username: string | null
           zip_code: string | null
         }
+        ComputedFields: never
         Insert: {
           activated_course?: string | null
           activated_student_id?: string | null
@@ -252,6 +229,7 @@ export type Database = {
           username: string
           zip_code: string | null
         }
+        ComputedFields: never
         Insert: {
           age?: number | null
           alt_course_1?: string | null
@@ -378,6 +356,7 @@ export type Database = {
           id: number
           user_name: string | null
         }
+        ComputedFields: never
         Insert: {
           action?: string | null
           actor_department?: string | null
@@ -416,6 +395,7 @@ export type Database = {
           remarks: string | null
           speakers: string | null
         }
+        ComputedFields: never
         Insert: {
           action_taken: string
           activity_type: string
@@ -459,6 +439,7 @@ export type Database = {
           student_id: string
           submitted_at: string | null
         }
+        ComputedFields: never
         Insert: {
           id?: string
           month: string
@@ -497,6 +478,7 @@ export type Database = {
           question_id: number
           response_id: number
         }
+        ComputedFields: never
         Insert: {
           answer_text?: string | null
           answer_value?: number | null
@@ -538,6 +520,7 @@ export type Database = {
           is_global: boolean
           title: string
         }
+        ComputedFields: never
         Insert: {
           counseling_request_id?: number | null
           created_at?: string
@@ -580,6 +563,7 @@ export type Database = {
           scale_min: number | null
           scale_min_label: string | null
         }
+        ComputedFields: never
         Insert: {
           choices?: string[]
           form_id: number
@@ -628,6 +612,7 @@ export type Database = {
           submitted_at: string
           year_level: string | null
         }
+        ComputedFields: never
         Insert: {
           counseling_request_id?: number | null
           course?: string | null
@@ -702,6 +687,7 @@ export type Database = {
           student_id: string | null
           student_name: string | null
         }
+        ComputedFields: never
         Insert: {
           actions_made?: string | null
           confidential_notes?: string | null
@@ -790,6 +776,7 @@ export type Database = {
           name: string
           status: string | null
         }
+        ComputedFields: never
         Insert: {
           application_limit?: number | null
           capacity?: number | null
@@ -826,6 +813,7 @@ export type Database = {
           is_archived: boolean
           name: string
         }
+        ComputedFields: never
         Insert: {
           archive_note?: string | null
           archived_at?: string | null
@@ -854,6 +842,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -904,6 +893,7 @@ export type Database = {
           updated_at: string
           window_starts_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at: string
@@ -936,6 +926,7 @@ export type Database = {
           student_id: string
           year_level: string | null
         }
+        ComputedFields: never
         Insert: {
           assigned_to_email?: string | null
           course?: string | null
@@ -978,6 +969,7 @@ export type Database = {
           time_in: string | null
           time_out: string | null
         }
+        ComputedFields: never
         Insert: {
           checked_in_at?: string | null
           department?: string | null
@@ -1036,6 +1028,7 @@ export type Database = {
           question_id: number
           response_id: number
         }
+        ComputedFields: never
         Insert: {
           answer_text?: string | null
           answer_value?: number | null
@@ -1076,6 +1069,7 @@ export type Database = {
           is_active: boolean
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -1116,6 +1110,7 @@ export type Database = {
           scale_min: number | null
           scale_min_label: string | null
         }
+        ComputedFields: never
         Insert: {
           choices?: string[]
           form_id: number
@@ -1163,6 +1158,7 @@ export type Database = {
           submitted_at: string
           year_level: string | null
         }
+        ComputedFields: never
         Insert: {
           course?: string | null
           department?: string | null
@@ -1223,6 +1219,7 @@ export type Database = {
           student_name: string | null
           submitted_at: string | null
         }
+        ComputedFields: never
         Insert: {
           college?: string | null
           date_of_activity?: string | null
@@ -1300,6 +1297,7 @@ export type Database = {
           updated_at: string
           year_level: string | null
         }
+        ComputedFields: never
         Insert: {
           cancelled_at?: string | null
           course?: string | null
@@ -1377,7 +1375,14 @@ export type Database = {
           require_photo: boolean
           title: string
           type: string
+          public_event_window: {
+            checkin_close: string
+            end_at: string
+            start_at: string
+            timeout_close: string
+          } | null
         }
+        ComputedFields: "public_event_window"
         Insert: {
           allow_walk_ins?: boolean
           archived_at?: string | null
@@ -1466,6 +1471,7 @@ export type Database = {
           student_name: string
           suggestions: string | null
         }
+        ComputedFields: never
         Insert: {
           age?: number | null
           cc1?: number | null
@@ -1535,6 +1541,7 @@ export type Database = {
           id: string
           token_hash: string
         }
+        ComputedFields: never
         Insert: {
           application_id: string
           browser_id_hash: string
@@ -1568,6 +1575,7 @@ export type Database = {
           is_active: boolean
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: never
@@ -1591,6 +1599,7 @@ export type Database = {
           question_id: number | null
           submission_id: number | null
         }
+        ComputedFields: never
         Insert: {
           answer_text?: string | null
           answer_value?: number | null
@@ -1633,6 +1642,7 @@ export type Database = {
           source_form_id: number | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -1671,6 +1681,7 @@ export type Database = {
           scale_max: number | null
           scale_min: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           form_id?: number | null
@@ -1710,6 +1721,7 @@ export type Database = {
           student_id: string | null
           submitted_at: string | null
         }
+        ComputedFields: never
         Insert: {
           form_id?: number | null
           id?: number
@@ -1747,6 +1759,7 @@ export type Database = {
           message: string
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: number
@@ -1778,6 +1791,7 @@ export type Database = {
           is_active: boolean | null
           reason: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: number
@@ -1802,6 +1816,7 @@ export type Database = {
           time_in: string | null
           time_out: string | null
         }
+        ComputedFields: never
         Insert: {
           id?: number
           reason?: string | null
@@ -1849,6 +1864,7 @@ export type Database = {
           status: string
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           commitment?: string | null
           created_at?: string
@@ -1888,6 +1904,7 @@ export type Database = {
           time_in: string
           time_out: string | null
         }
+        ComputedFields: never
         Insert: {
           id?: number
           student_id: string
@@ -1925,6 +1942,7 @@ export type Database = {
           referred: boolean
           remarks: string | null
         }
+        ComputedFields: never
         Insert: {
           action_taken: string
           activity_type: string
@@ -1981,6 +1999,7 @@ export type Database = {
           student_id: string
           submitted_at: string | null
         }
+        ComputedFields: never
         Insert: {
           id?: string
           month: string
@@ -2019,6 +2038,7 @@ export type Database = {
           time_in_enabled: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           applications_open?: boolean
           id?: number
@@ -2046,6 +2066,7 @@ export type Database = {
           source: string
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           added_by?: string | null
           application_id?: string | null
@@ -2090,6 +2111,7 @@ export type Database = {
           id: number
           throttle_key: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           attempted_at?: string
@@ -2101,6 +2123,77 @@ export type Database = {
           attempted_at?: string
           id?: number
           throttle_key?: string
+        }
+        Relationships: []
+      }
+      public_push_notifications: {
+        Row: {
+          body: string
+          category: string
+          created_at: string
+          created_by: string | null
+          id: number
+          tag: string
+          title: string
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          id?: number
+          tag: string
+          title: string
+          url?: string
+        }
+        Update: {
+          body?: string
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          id?: number
+          tag?: string
+          title?: string
+          url?: string
+        }
+        Relationships: []
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          is_active: boolean
+          p256dh: string
+          student_id: string | null
+          updated_at: string
+          user_agent: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          is_active?: boolean
+          p256dh: string
+          student_id?: string | null
+          updated_at?: string
+          user_agent?: string | null
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          is_active?: boolean
+          p256dh?: string
+          student_id?: string | null
+          updated_at?: string
+          user_agent?: string | null
         }
         Relationships: []
       }
@@ -2118,6 +2211,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: number | null
@@ -2162,6 +2256,7 @@ export type Database = {
           status: string | null
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: number
@@ -2203,6 +2298,7 @@ export type Database = {
           requirements: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           deadline?: string | null
@@ -2237,6 +2333,7 @@ export type Database = {
           purpose: string
           target_email: string
         }
+        ComputedFields: never
         Insert: {
           account_type: string
           attempt_count?: number
@@ -2279,6 +2376,7 @@ export type Database = {
           role: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           archive_note?: string | null
           archived_at?: string | null
@@ -2322,6 +2420,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           id?: number
           require_enrollment_key?: boolean
@@ -2335,6 +2434,594 @@ export type Database = {
           updated_by?: string | null
         }
         Relationships: []
+      }
+      student_profile_activities: {
+        Row: {
+          extracurricular_activities: string | null
+          holds_public_service_position: boolean | null
+          organizations_memberships: string | null
+          other_talents: string | null
+          public_service_position: string | null
+          sports_skills: string | null
+          student_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          extracurricular_activities?: string | null
+          holds_public_service_position?: boolean | null
+          organizations_memberships?: string | null
+          other_talents?: string | null
+          public_service_position?: string | null
+          sports_skills?: string | null
+          student_id: string
+          updated_at?: string
+        }
+        Update: {
+          extracurricular_activities?: string | null
+          holds_public_service_position?: boolean | null
+          organizations_memberships?: string | null
+          other_talents?: string | null
+          public_service_position?: string | null
+          sports_skills?: string | null
+          student_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_profile_activities_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: true
+            referencedRelation: "students"
+            referencedColumns: ["student_id"]
+          },
+        ]
+      }
+      student_profile_education: {
+        Row: {
+          college_school: string | null
+          college_year_graduated: string | null
+          elem_school: string | null
+          elem_year_graduated: string | null
+          eligibility_acquired: string | null
+          honors_awards: string | null
+          junior_high_school: string | null
+          junior_high_year_graduated: string | null
+          senior_high_school: string | null
+          senior_high_year_graduated: string | null
+          special_trainings_attended: string | null
+          student_id: string
+          tesda_nc2_acquired: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          college_school?: string | null
+          college_year_graduated?: string | null
+          elem_school?: string | null
+          elem_year_graduated?: string | null
+          eligibility_acquired?: string | null
+          honors_awards?: string | null
+          junior_high_school?: string | null
+          junior_high_year_graduated?: string | null
+          senior_high_school?: string | null
+          senior_high_year_graduated?: string | null
+          special_trainings_attended?: string | null
+          student_id: string
+          tesda_nc2_acquired?: string | null
+          updated_at?: string
+        }
+        Update: {
+          college_school?: string | null
+          college_year_graduated?: string | null
+          elem_school?: string | null
+          elem_year_graduated?: string | null
+          eligibility_acquired?: string | null
+          honors_awards?: string | null
+          junior_high_school?: string | null
+          junior_high_year_graduated?: string | null
+          senior_high_school?: string | null
+          senior_high_year_graduated?: string | null
+          special_trainings_attended?: string | null
+          student_id?: string
+          tesda_nc2_acquired?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_profile_education_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: true
+            referencedRelation: "students"
+            referencedColumns: ["student_id"]
+          },
+        ]
+      }
+      student_profile_emergency: {
+        Row: {
+          emergency_address: string | null
+          emergency_name: string | null
+          emergency_number: string | null
+          emergency_relationship: string | null
+          student_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          emergency_address?: string | null
+          emergency_name?: string | null
+          emergency_number?: string | null
+          emergency_relationship?: string | null
+          student_id: string
+          updated_at?: string
+        }
+        Update: {
+          emergency_address?: string | null
+          emergency_name?: string | null
+          emergency_number?: string | null
+          emergency_relationship?: string | null
+          student_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_profile_emergency_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: true
+            referencedRelation: "students"
+            referencedColumns: ["student_id"]
+          },
+        ]
+      }
+      student_profile_family: {
+        Row: {
+          birth_order: string | null
+          birth_order_other: string | null
+          children_names_birthdates: string | null
+          currently_pregnant: string | null
+          father_address: string | null
+          father_contact: string | null
+          father_given_name: string | null
+          father_last_name: string | null
+          father_middle_name: string | null
+          father_occupation: string | null
+          father_status: string | null
+          mother_address: string | null
+          mother_contact: string | null
+          mother_given_name: string | null
+          mother_last_name: string | null
+          mother_middle_name: string | null
+          mother_occupation: string | null
+          mother_status: string | null
+          num_children: string | null
+          parents_num_children: string | null
+          spouse_contact: string | null
+          spouse_employer_address: string | null
+          spouse_employer_name: string | null
+          spouse_name: string | null
+          spouse_occupation: string | null
+          student_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          birth_order?: string | null
+          birth_order_other?: string | null
+          children_names_birthdates?: string | null
+          currently_pregnant?: string | null
+          father_address?: string | null
+          father_contact?: string | null
+          father_given_name?: string | null
+          father_last_name?: string | null
+          father_middle_name?: string | null
+          father_occupation?: string | null
+          father_status?: string | null
+          mother_address?: string | null
+          mother_contact?: string | null
+          mother_given_name?: string | null
+          mother_last_name?: string | null
+          mother_middle_name?: string | null
+          mother_occupation?: string | null
+          mother_status?: string | null
+          num_children?: string | null
+          parents_num_children?: string | null
+          spouse_contact?: string | null
+          spouse_employer_address?: string | null
+          spouse_employer_name?: string | null
+          spouse_name?: string | null
+          spouse_occupation?: string | null
+          student_id: string
+          updated_at?: string
+        }
+        Update: {
+          birth_order?: string | null
+          birth_order_other?: string | null
+          children_names_birthdates?: string | null
+          currently_pregnant?: string | null
+          father_address?: string | null
+          father_contact?: string | null
+          father_given_name?: string | null
+          father_last_name?: string | null
+          father_middle_name?: string | null
+          father_occupation?: string | null
+          father_status?: string | null
+          mother_address?: string | null
+          mother_contact?: string | null
+          mother_given_name?: string | null
+          mother_last_name?: string | null
+          mother_middle_name?: string | null
+          mother_occupation?: string | null
+          mother_status?: string | null
+          num_children?: string | null
+          parents_num_children?: string | null
+          spouse_contact?: string | null
+          spouse_employer_address?: string | null
+          spouse_employer_name?: string | null
+          spouse_name?: string | null
+          spouse_occupation?: string | null
+          student_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_profile_family_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: true
+            referencedRelation: "students"
+            referencedColumns: ["student_id"]
+          },
+        ]
+      }
+      student_profile_guardian: {
+        Row: {
+          guardian_address: string | null
+          guardian_contact: string | null
+          guardian_name: string | null
+          guardian_relation: string | null
+          student_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          guardian_address?: string | null
+          guardian_contact?: string | null
+          guardian_name?: string | null
+          guardian_relation?: string | null
+          student_id: string
+          updated_at?: string
+        }
+        Update: {
+          guardian_address?: string | null
+          guardian_contact?: string | null
+          guardian_name?: string | null
+          guardian_relation?: string | null
+          student_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_profile_guardian_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: true
+            referencedRelation: "students"
+            referencedColumns: ["student_id"]
+          },
+        ]
+      }
+      student_profile_legacy: {
+        Row: {
+          address: string | null
+          age: number | null
+          alt_course_1: string | null
+          alt_course_2: string | null
+          emergency_contact: string | null
+          father_name: string | null
+          is_safe_in_community: boolean | null
+          mother_name: string | null
+          num_brothers: string | null
+          num_sisters: string | null
+          parent_address: string | null
+          priority_course: string | null
+          school_last_attended: string | null
+          section: string | null
+          student_id: string
+          updated_at: string
+          witnessed_conflict: boolean | null
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string | null
+          age?: number | null
+          alt_course_1?: string | null
+          alt_course_2?: string | null
+          emergency_contact?: string | null
+          father_name?: string | null
+          is_safe_in_community?: boolean | null
+          mother_name?: string | null
+          num_brothers?: string | null
+          num_sisters?: string | null
+          parent_address?: string | null
+          priority_course?: string | null
+          school_last_attended?: string | null
+          section?: string | null
+          student_id: string
+          updated_at?: string
+          witnessed_conflict?: boolean | null
+        }
+        Update: {
+          address?: string | null
+          age?: number | null
+          alt_course_1?: string | null
+          alt_course_2?: string | null
+          emergency_contact?: string | null
+          father_name?: string | null
+          is_safe_in_community?: boolean | null
+          mother_name?: string | null
+          num_brothers?: string | null
+          num_sisters?: string | null
+          parent_address?: string | null
+          priority_course?: string | null
+          school_last_attended?: string | null
+          section?: string | null
+          student_id?: string
+          updated_at?: string
+          witnessed_conflict?: boolean | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_profile_legacy_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: true
+            referencedRelation: "students"
+            referencedColumns: ["student_id"]
+          },
+        ]
+      }
+      student_profile_legal: {
+        Row: {
+          crime_conviction_details: string | null
+          criminal_charge_details: string | null
+          has_been_convicted_of_crime: boolean | null
+          has_been_criminally_charged: boolean | null
+          student_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          crime_conviction_details?: string | null
+          criminal_charge_details?: string | null
+          has_been_convicted_of_crime?: boolean | null
+          has_been_criminally_charged?: boolean | null
+          student_id: string
+          updated_at?: string
+        }
+        Update: {
+          crime_conviction_details?: string | null
+          criminal_charge_details?: string | null
+          has_been_convicted_of_crime?: boolean | null
+          has_been_criminally_charged?: boolean | null
+          student_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_profile_legal_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: true
+            referencedRelation: "students"
+            referencedColumns: ["student_id"]
+          },
+        ]
+      }
+      student_profile_personal: {
+        Row: {
+          city: string | null
+          civil_status: string | null
+          dob: string | null
+          facebook_url: string | null
+          gender_identity: string | null
+          mobile: string | null
+          nationality: string | null
+          place_of_birth: string | null
+          province: string | null
+          region: string | null
+          region_other: string | null
+          religion: string | null
+          sex: string | null
+          street: string | null
+          student_id: string
+          updated_at: string
+          zip_code: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          city?: string | null
+          civil_status?: string | null
+          dob?: string | null
+          facebook_url?: string | null
+          gender_identity?: string | null
+          mobile?: string | null
+          nationality?: string | null
+          place_of_birth?: string | null
+          province?: string | null
+          region?: string | null
+          region_other?: string | null
+          religion?: string | null
+          sex?: string | null
+          street?: string | null
+          student_id: string
+          updated_at?: string
+          zip_code?: string | null
+        }
+        Update: {
+          city?: string | null
+          civil_status?: string | null
+          dob?: string | null
+          facebook_url?: string | null
+          gender_identity?: string | null
+          mobile?: string | null
+          nationality?: string | null
+          place_of_birth?: string | null
+          province?: string | null
+          region?: string | null
+          region_other?: string | null
+          religion?: string | null
+          sex?: string | null
+          street?: string | null
+          student_id?: string
+          updated_at?: string
+          zip_code?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_profile_personal_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: true
+            referencedRelation: "students"
+            referencedColumns: ["student_id"]
+          },
+        ]
+      }
+      student_profile_scholarships: {
+        Row: {
+          scholarships_availed: string | null
+          student_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          scholarships_availed?: string | null
+          student_id: string
+          updated_at?: string
+        }
+        Update: {
+          scholarships_availed?: string | null
+          student_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_profile_scholarships_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: true
+            referencedRelation: "students"
+            referencedColumns: ["student_id"]
+          },
+        ]
+      }
+      student_profile_socio_economic: {
+        Row: {
+          disability_cause: string | null
+          employer_address: string | null
+          employer_name: string | null
+          four_ps_document_url: string | null
+          indigenous_group: string | null
+          indigenous_group_other: string | null
+          ip_document_url: string | null
+          is_child_of_solo_parent: boolean | null
+          is_four_ps_member: boolean | null
+          is_homeless_citizen: boolean | null
+          is_indigenous: boolean | null
+          is_orphan: boolean | null
+          is_pwd: boolean | null
+          is_rebel_returnee: boolean | null
+          is_senior_citizen: boolean | null
+          is_solo_parent: boolean | null
+          is_working_student: boolean | null
+          orphan_cause: string | null
+          orphan_cause_other: string | null
+          pwd_document_url: string | null
+          pwd_number: string | null
+          pwd_type: string | null
+          pwd_type_other: string | null
+          senior_citizen_document_url: string | null
+          solo_parent_document_url: string | null
+          student_id: string
+          supporter: string | null
+          supporter_contact: string | null
+          updated_at: string
+          work_experiences: string | null
+          working_student_type: string | null
+          working_student_type_other: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          disability_cause?: string | null
+          employer_address?: string | null
+          employer_name?: string | null
+          four_ps_document_url?: string | null
+          indigenous_group?: string | null
+          indigenous_group_other?: string | null
+          ip_document_url?: string | null
+          is_child_of_solo_parent?: boolean | null
+          is_four_ps_member?: boolean | null
+          is_homeless_citizen?: boolean | null
+          is_indigenous?: boolean | null
+          is_orphan?: boolean | null
+          is_pwd?: boolean | null
+          is_rebel_returnee?: boolean | null
+          is_senior_citizen?: boolean | null
+          is_solo_parent?: boolean | null
+          is_working_student?: boolean | null
+          orphan_cause?: string | null
+          orphan_cause_other?: string | null
+          pwd_document_url?: string | null
+          pwd_number?: string | null
+          pwd_type?: string | null
+          pwd_type_other?: string | null
+          senior_citizen_document_url?: string | null
+          solo_parent_document_url?: string | null
+          student_id: string
+          supporter?: string | null
+          supporter_contact?: string | null
+          updated_at?: string
+          work_experiences?: string | null
+          working_student_type?: string | null
+          working_student_type_other?: string | null
+        }
+        Update: {
+          disability_cause?: string | null
+          employer_address?: string | null
+          employer_name?: string | null
+          four_ps_document_url?: string | null
+          indigenous_group?: string | null
+          indigenous_group_other?: string | null
+          ip_document_url?: string | null
+          is_child_of_solo_parent?: boolean | null
+          is_four_ps_member?: boolean | null
+          is_homeless_citizen?: boolean | null
+          is_indigenous?: boolean | null
+          is_orphan?: boolean | null
+          is_pwd?: boolean | null
+          is_rebel_returnee?: boolean | null
+          is_senior_citizen?: boolean | null
+          is_solo_parent?: boolean | null
+          is_working_student?: boolean | null
+          orphan_cause?: string | null
+          orphan_cause_other?: string | null
+          pwd_document_url?: string | null
+          pwd_number?: string | null
+          pwd_type?: string | null
+          pwd_type_other?: string | null
+          senior_citizen_document_url?: string | null
+          solo_parent_document_url?: string | null
+          student_id?: string
+          supporter?: string | null
+          supporter_contact?: string | null
+          updated_at?: string
+          work_experiences?: string | null
+          working_student_type?: string | null
+          working_student_type_other?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_profile_socio_economic_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: true
+            referencedRelation: "students"
+            referencedColumns: ["student_id"]
+          },
+        ]
       }
       students: {
         Row: {
@@ -2355,7 +3042,7 @@ export type Database = {
           college_school: string | null
           college_year_graduated: string | null
           course: string | null
-          course_year_archive: Json
+          course_year_archive: NonNullable<Json>
           course_year_confirmed_at: string | null
           course_year_profile_edited: boolean | null
           course_year_update_required: boolean
@@ -2483,6 +3170,7 @@ export type Database = {
           year_level_other: string | null
           zip_code: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           age?: number | null
@@ -2501,7 +3189,7 @@ export type Database = {
           college_school?: string | null
           college_year_graduated?: string | null
           course?: string | null
-          course_year_archive?: Json
+          course_year_archive?: NonNullable<Json>
           course_year_confirmed_at?: string | null
           course_year_profile_edited?: boolean | null
           course_year_update_required?: boolean
@@ -2647,7 +3335,7 @@ export type Database = {
           college_school?: string | null
           college_year_graduated?: string | null
           course?: string | null
-          course_year_archive?: Json
+          course_year_archive?: NonNullable<Json>
           course_year_confirmed_at?: string | null
           course_year_profile_edited?: boolean | null
           course_year_update_required?: boolean
@@ -2815,6 +3503,7 @@ export type Database = {
           student_name: string | null
           support_type: string | null
         }
+        ComputedFields: never
         Insert: {
           care_documents_url?: string | null
           care_notes?: string | null
@@ -2923,6 +3612,7 @@ export type Database = {
           year_level: string | null
           zip_code: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }
@@ -2956,7 +3646,7 @@ export type Database = {
           college_school: string | null
           college_year_graduated: string | null
           course: string | null
-          course_year_archive: Json
+          course_year_archive: NonNullable<Json>
           course_year_confirmed_at: string | null
           course_year_profile_edited: boolean | null
           course_year_update_required: boolean
@@ -3091,7 +3781,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      auto_timeout_records: { Args: never; Returns: undefined }
+      auto_timeout_records: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       cancel_student_event_registration: {
         Args: { p_event_id: number }
         Returns: {
@@ -3195,7 +3888,10 @@ export type Database = {
           retry_after_seconds: number
         }[]
       }
-      current_staff_account_id: { Args: never; Returns: string }
+      current_staff_account_id: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       current_staff_audit_entity_label: {
         Args: { row_data: Json }
         Returns: string
@@ -3204,12 +3900,21 @@ export type Database = {
         Args: { row_data: Json }
         Returns: string
       }
-      current_staff_department: { Args: never; Returns: string }
-      current_staff_email: { Args: never; Returns: string }
-      current_staff_full_name: { Args: never; Returns: string }
-      current_staff_role: { Args: never; Returns: string }
-      current_staff_username: { Args: never; Returns: string }
-      current_student_id: { Args: never; Returns: string }
+      current_staff_department: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      current_staff_email: { Args: Record<PropertyKey, never>; Returns: string }
+      current_staff_full_name: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      current_staff_role: { Args: Record<PropertyKey, never>; Returns: string }
+      current_staff_username: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      current_student_id: { Args: Record<PropertyKey, never>; Returns: string }
       department_evaluate_peer_application: {
         Args: { p_application_id: string; p_status: string }
         Returns: undefined
@@ -3276,7 +3981,7 @@ export type Database = {
         }
       }
       get_care_student_course_year_counts: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           course: string
           student_count: number
@@ -3284,7 +3989,7 @@ export type Database = {
         }[]
       }
       get_care_student_population_overview: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           active_students: number
           archived_students: number
@@ -3293,7 +3998,7 @@ export type Database = {
         }[]
       }
       get_counseling_status_counts: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           count: number
           status: string
@@ -3358,7 +4063,7 @@ export type Database = {
         }[]
       }
       get_students_directory_rows: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           address: string
           age: number
@@ -3419,13 +4124,13 @@ export type Database = {
         }[]
       }
       get_support_status_counts: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           count: number
           status: string
         }[]
       }
-      is_admin: { Args: never; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       needs_assessment_answer_stats: {
         Args: { p_course?: string; p_department?: string; p_form_id: number }
         Returns: {
@@ -3434,6 +4139,7 @@ export type Database = {
           responses: number
         }[]
       }
+      peer_shift_end: { Args: { p_at: string }; Returns: string }
       public_counseling_evaluate: {
         Args: { p_answers: Json; p_request_id: number; p_student_id: string }
         Returns: Json
@@ -3479,7 +4185,12 @@ export type Database = {
         Returns: Json
       }
       public_event_window: {
-        Args: { p_event: Database["public"]["Tables"]["events"]["Row"] }
+        Args: {
+          p_event: Omit<
+            Database["public"]["Tables"]["events"]["Row"],
+            Database["public"]["Tables"]["events"]["ComputedFields"]
+          >
+        }
         Returns: {
           checkin_close: string
           end_at: string
@@ -3553,7 +4264,10 @@ export type Database = {
         Args: { p_event_id: number }
         Returns: Json
       }
-      public_get_office_visit_reasons: { Args: never; Returns: Json }
+      public_get_office_visit_reasons: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       public_get_peer_attendance: {
         Args: { p_student_id: string }
         Returns: Json
@@ -3562,6 +4276,25 @@ export type Database = {
       public_get_peer_logbook: {
         Args: { p_logbook_type: string; p_month: string; p_student_id: string }
         Returns: Json
+      }
+      public_get_recent_push_notifications: {
+        Args: { p_since?: string }
+        Returns: {
+          body: string
+          category: string
+          created_at: string
+          created_by: string | null
+          id: number
+          tag: string
+          title: string
+          url: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "public_push_notifications"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       public_get_student_event_status: {
         Args: { p_student_id: string }
@@ -3594,6 +4327,10 @@ export type Database = {
       }
       public_peer_time_in: { Args: { p_student_id: string }; Returns: Json }
       public_peer_time_out: { Args: { p_student_id: string }; Returns: Json }
+      public_remove_push_subscription: {
+        Args: { p_endpoint: string }
+        Returns: Json
+      }
       public_resolve_student: {
         Args: { p_student_id: string }
         Returns: {
@@ -3614,7 +4351,7 @@ export type Database = {
           college_school: string | null
           college_year_graduated: string | null
           course: string | null
-          course_year_archive: Json
+          course_year_archive: NonNullable<Json>
           course_year_confirmed_at: string | null
           course_year_profile_edited: boolean | null
           course_year_update_required: boolean
@@ -3759,6 +4496,16 @@ export type Database = {
         }
         Returns: Json
       }
+      public_save_push_subscription: {
+        Args: {
+          p_auth: string
+          p_endpoint: string
+          p_p256dh: string
+          p_student_id?: string
+          p_user_agent?: string
+        }
+        Returns: Json
+      }
       public_search_students_for_peer: {
         Args: { p_student_id: string; p_term?: string }
         Returns: Json
@@ -3888,7 +4635,7 @@ export type Database = {
           college_school: string | null
           college_year_graduated: string | null
           course: string | null
-          course_year_archive: Json
+          course_year_archive: NonNullable<Json>
           course_year_confirmed_at: string | null
           course_year_profile_edited: boolean | null
           course_year_update_required: boolean
@@ -4115,8 +4862,18 @@ export type Database = {
         Args: { target_role?: string }
         Returns: number
       }
-      seed_student_role_permissions: { Args: never; Returns: number }
-      student_has_completed_counseling: { Args: never; Returns: boolean }
+      seed_student_role_permissions: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      staff_run_auto_timeouts: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      student_has_completed_counseling: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       student_in_current_staff_department: {
         Args: { p_student_id: number }
         Returns: boolean
@@ -4265,9 +5022,6 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
-  graphql_public: {
-    Enums: {},
-  },
   public: {
     Enums: {},
   },

@@ -45,7 +45,7 @@ export const exportLogbookPdf = async ({
     doc.text('CARE Center-Peer Facilitator Logbook (Peer Support)', 14, 27);
     doc.setFontSize(10);
     doc.text(`Peer Facilitator Name: ${peerName}`, 14, 35);
-    doc.text(`Program/Year/Section: ${programYearSection}`, 14, 40);
+    doc.text(`Program/Year: ${programYearSection}`, 14, 40);
     doc.text(`Month Covered: ${monthLabelOf(monthKey)}`, 14, 45);
 
     autoTable(doc, {

@@ -36,13 +36,18 @@ vi.mock('@tanstack/react-query', () => ({
 }));
 
 describe('CareStaffAuditLogsPage', () => {
-    it('renders audit logs, mobile search, and role filters', () => {
+    it('renders audit log rows without upfront details, opens detail modal on click, and filters by search and role', () => {
         render(<CareStaffAuditLogsPage />);
 
         expect(screen.getByText('System Audit Logs')).toBeInTheDocument();
         expect(screen.getByText('Cejie Bustamante')).toBeInTheDocument();
-        expect(screen.getByText('Archived Orientation Event')).toBeInTheDocument();
+        expect(screen.queryByText('Archived Orientation Event')).not.toBeInTheDocument();
         expect(screen.getByText('Dr. Maria Santos')).toBeInTheDocument();
+
+        fireEvent.click(screen.getByText('Cejie Bustamante'));
+        expect(screen.getByRole('dialog')).toBeInTheDocument();
+        expect(screen.getByText('Archived Orientation Event')).toBeInTheDocument();
+        fireEvent.click(screen.getAllByRole('button', { name: 'Close' }).at(-1)!);
 
         fireEvent.click(screen.getByRole('button', { name: 'Dept Head' }));
         expect(screen.queryByText('Cejie Bustamante')).not.toBeInTheDocument();

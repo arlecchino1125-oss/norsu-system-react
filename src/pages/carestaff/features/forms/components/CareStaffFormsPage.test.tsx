@@ -48,11 +48,18 @@ describe('CareStaffFormsPage', () => {
         ));
     });
 
-    it('keeps every form action while opening all modals as full content-region panels', async () => {
+    it('keeps every form action inside the detail modal while opening all modals as full content-region panels', async () => {
         render(<CareStaffFormsPage functions={{ showToast: vi.fn() }} />);
 
+        expect(screen.queryByRole('button', { name: 'Preview' })).not.toBeInTheDocument();
+
+        fireEvent.click(screen.getByText('System Satisfaction Survey'));
+        const detailShell = screen.getByRole('heading', { name: 'System Satisfaction Survey' }).closest('.absolute');
+        expect(detailShell).toHaveClass('inset-x-0', 'bottom-0', 'top-[4.25rem]');
+        expect(detailShell?.firstElementChild).toHaveClass('h-full', 'w-full', 'rounded-2xl');
         expect(screen.getByRole('button', { name: 'Preview' })).toHaveTextContent('Preview');
         expect(screen.getByRole('button', { name: 'Deactivate Form' })).toHaveTextContent('Deactivate');
+        fireEvent.click(screen.getByRole('button', { name: 'Close form details' }));
 
         fireEvent.click(screen.getByRole('button', { name: 'Create New Form' }));
         const editorShell = screen.getByRole('heading', { name: 'Create Form' }).closest('.absolute');
@@ -68,11 +75,13 @@ describe('CareStaffFormsPage', () => {
         expect(inactiveShell).toHaveClass('inset-x-0', 'bottom-0', 'top-[4.25rem]');
         fireEvent.click(screen.getByRole('button', { name: 'Close inactive forms' }));
 
+        fireEvent.click(screen.getByText('System Satisfaction Survey'));
         fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
         const previewHeading = await screen.findByRole('heading', { name: 'Preview: System Satisfaction Survey' });
         expect(previewHeading.closest('.absolute')).toHaveClass('inset-x-0', 'bottom-0', 'top-[4.25rem]');
         fireEvent.click(screen.getByRole('button', { name: 'Close Preview' }));
 
+        fireEvent.click(screen.getByText('System Satisfaction Survey'));
         fireEvent.click(screen.getByRole('button', { name: 'Deactivate Form' }));
         const deactivateShell = screen.getByRole('heading', { name: 'Deactivate Form' }).closest<HTMLElement>('.absolute');
         expect(deactivateShell).toHaveClass('inset-x-0', 'bottom-0', 'top-[4.25rem]');
@@ -104,6 +113,7 @@ describe('CareStaffFormsPage', () => {
     it('duplicates a form with its questions so a later run stays comparable', async () => {
         render(<CareStaffFormsPage functions={{ showToast: vi.fn() }} />);
 
+        fireEvent.click(screen.getByText('System Satisfaction Survey'));
         fireEvent.click(screen.getByRole('button', { name: 'Duplicate' }));
 
         expect(await screen.findByDisplayValue('System Satisfaction Survey (Copy)')).toBeInTheDocument();
@@ -113,6 +123,7 @@ describe('CareStaffFormsPage', () => {
     it('warns before deleting a question that already has recorded answers', async () => {
         render(<CareStaffFormsPage functions={{ showToast: vi.fn() }} />);
 
+        fireEvent.click(screen.getByText('System Satisfaction Survey'));
         fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
         fireEvent.click(await screen.findByRole('button', { name: 'Remove question 1' }));
 
@@ -124,7 +135,7 @@ describe('CareStaffFormsPage', () => {
         expect(screen.queryByRole('heading', { name: 'Delete question?' })).not.toBeInTheDocument();
     });
 
-    it('supports mobile search filtering and collapsible summary toggle', () => {
+    it('supports mobile search filtering, collapsible summary toggle, and row click detail actions', () => {
         render(<CareStaffFormsPage functions={{ showToast: vi.fn() }} />);
 
         const summaryBtn = screen.getByRole('button', { name: 'Toggle assessment summary' });
@@ -139,15 +150,12 @@ describe('CareStaffFormsPage', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Clear form search' }));
         expect(screen.getByText('System Satisfaction Survey')).toBeInTheDocument();
 
-        const actionsTrigger = screen.getByRole('button', { name: 'Actions for System Satisfaction Survey' });
-        fireEvent.click(actionsTrigger);
-        const menu = screen.getByRole('menu', { name: 'Actions menu for System Satisfaction Survey' });
-        expect(within(menu).getByRole('menuitem', { name: 'Edit' })).toBeInTheDocument();
-        expect(within(menu).getByRole('menuitem', { name: 'Preview' })).toBeInTheDocument();
-        expect(within(menu).getByRole('menuitem', { name: 'Duplicate' })).toBeInTheDocument();
-        expect(within(menu).getByRole('menuitem', { name: 'Deactivate' })).toBeInTheDocument();
+        fireEvent.click(screen.getByText('System Satisfaction Survey'));
+        expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Preview' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Duplicate' })).toBeInTheDocument();
 
-        fireEvent.click(within(menu).getByRole('menuitem', { name: 'Deactivate' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Deactivate Form' }));
         expect(screen.getByRole('heading', { name: 'Deactivate Form' })).toBeInTheDocument();
     });
 });

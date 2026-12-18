@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Bell, ChevronDown, UserRoundCheck, X } from 'lucide-react';
+import { Bell, ChevronDown, UserRoundCheck, X } from './icons/solarIcons';
 
 interface NotificationItem {
     id?: string | number;

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Plus, Trash2 } from '../../../../../components/icons/solarIcons';
 
 import Modal from '../../../../../components/ui/Modal';
 import { Button } from '../../../../../components/ui/Button';

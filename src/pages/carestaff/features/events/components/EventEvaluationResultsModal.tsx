@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, ChevronDown, Download, Users, XCircle } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Download, Users, XCircle } from '../../../../../components/icons/solarIcons';
 
 import { Button } from '../../../../../components/ui/Button';
 import PaginationControls from '../../../../../components/PaginationControls';
@@ -345,25 +345,25 @@ export default function EventEvaluationResultsModal({
                                     <div className="space-y-1.5">
                                         <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Sex Assigned at Birth</p>
                                         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                                            <div className="flex items-center justify-between rounded-xl border border-rose-100/80 bg-rose-50/60 p-2.5">
+                                            <div className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/80 p-2.5">
                                                 <div>
                                                     <p className="text-[11px] font-semibold text-slate-600">Female</p>
-                                                    <p className="mt-0.5 text-sm font-black tabular-nums leading-tight text-rose-700">
+                                                    <p className="mt-0.5 text-sm font-black tabular-nums leading-tight text-slate-900">
                                                         {demographics.sexCounts.female.toLocaleString()}
                                                     </p>
                                                 </div>
-                                                <span className="rounded-md border border-rose-100 bg-white/80 px-1.5 py-0.5 text-[10px] font-bold text-rose-600/80">
+                                                <span className="rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-bold text-slate-600">
                                                     {demographics.total > 0 ? ((demographics.sexCounts.female / demographics.total) * 100).toFixed(1) : 0}%
                                                 </span>
                                             </div>
-                                            <div className="flex items-center justify-between rounded-xl border border-sky-100/80 bg-sky-50/60 p-2.5">
+                                            <div className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/80 p-2.5">
                                                 <div>
                                                     <p className="text-[11px] font-semibold text-slate-600">Male</p>
-                                                    <p className="mt-0.5 text-sm font-black tabular-nums leading-tight text-sky-700">
+                                                    <p className="mt-0.5 text-sm font-black tabular-nums leading-tight text-slate-900">
                                                         {demographics.sexCounts.male.toLocaleString()}
                                                     </p>
                                                 </div>
-                                                <span className="rounded-md border border-sky-100 bg-white/80 px-1.5 py-0.5 text-[10px] font-bold text-sky-600/80">
+                                                <span className="rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-bold text-slate-600">
                                                     {demographics.total > 0 ? ((demographics.sexCounts.male / demographics.total) * 100).toFixed(1) : 0}%
                                                 </span>
                                             </div>
@@ -387,36 +387,36 @@ export default function EventEvaluationResultsModal({
                                     <div className="space-y-1.5">
                                         <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Gender Identity</p>
                                         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                                            <div className="flex items-center justify-between rounded-xl border border-purple-100/80 bg-purple-50/60 p-2.5">
+                                            <div className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/80 p-2.5">
                                                 <div className="min-w-0">
                                                     <p className="truncate text-[11px] font-semibold text-slate-600" title="CIS Gender">CIS Gender</p>
-                                                    <p className="mt-0.5 text-sm font-black tabular-nums leading-tight text-purple-700">
+                                                    <p className="mt-0.5 text-sm font-black tabular-nums leading-tight text-slate-900">
                                                         {demographics.genderCounts.cisgender.toLocaleString()}
                                                     </p>
                                                 </div>
-                                                <span className="ml-1 shrink-0 rounded-md border border-purple-100 bg-white/80 px-1.5 py-0.5 text-[10px] font-bold text-purple-600/80">
+                                                <span className="ml-1 shrink-0 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-bold text-slate-600">
                                                     {demographics.total > 0 ? ((demographics.genderCounts.cisgender / demographics.total) * 100).toFixed(1) : 0}%
                                                 </span>
                                             </div>
-                                            <div className="flex items-center justify-between rounded-xl border border-indigo-100/80 bg-indigo-50/60 p-2.5">
+                                            <div className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/80 p-2.5">
                                                 <div className="min-w-0">
                                                     <p className="truncate text-[11px] font-semibold text-slate-600" title="Transgender">Transgender</p>
-                                                    <p className="mt-0.5 text-sm font-black tabular-nums leading-tight text-indigo-700">
+                                                    <p className="mt-0.5 text-sm font-black tabular-nums leading-tight text-slate-900">
                                                         {demographics.genderCounts.transgender.toLocaleString()}
                                                     </p>
                                                 </div>
-                                                <span className="ml-1 shrink-0 rounded-md border border-indigo-100 bg-white/80 px-1.5 py-0.5 text-[10px] font-bold text-indigo-600/80">
+                                                <span className="ml-1 shrink-0 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-bold text-slate-600">
                                                     {demographics.total > 0 ? ((demographics.genderCounts.transgender / demographics.total) * 100).toFixed(1) : 0}%
                                                 </span>
                                             </div>
-                                            <div className="flex items-center justify-between rounded-xl border border-amber-100/80 bg-amber-50/60 p-2.5">
+                                            <div className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/80 p-2.5">
                                                 <div className="min-w-0">
                                                     <p className="truncate text-[11px] font-semibold text-slate-600" title="Non-binary gender">Non-binary</p>
-                                                    <p className="mt-0.5 text-sm font-black tabular-nums leading-tight text-amber-700">
+                                                    <p className="mt-0.5 text-sm font-black tabular-nums leading-tight text-slate-900">
                                                         {demographics.genderCounts.nonBinary.toLocaleString()}
                                                     </p>
                                                 </div>
-                                                <span className="ml-1 shrink-0 rounded-md border border-amber-100 bg-white/80 px-1.5 py-0.5 text-[10px] font-bold text-amber-600/80">
+                                                <span className="ml-1 shrink-0 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-bold text-slate-600">
                                                     {demographics.total > 0 ? ((demographics.genderCounts.nonBinary / demographics.total) * 100).toFixed(1) : 0}%
                                                 </span>
                                             </div>

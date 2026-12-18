@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
     Plus, Calendar, Clock, MapPin, Users, Star, XCircle, Download, CheckCircle, Archive, RefreshCw
-} from 'lucide-react';
+} from '../../../../../components/icons/solarIcons';
 import { usePermissions } from '../../../../../hooks/usePermissions';
 import { managedArchiveService } from '../../../../../services/managedArchiveService';
 import { supabase } from '../../../../../lib/supabase';
+import { flattenStudentProfileRow } from '../../../../../lib/studentProfileRecord';
 import { exportToExcel } from '../../../../../utils/dashboardUtils';
 import { Button } from '../../../../../components/ui/Button';
 import { Card, CardContent, CardHeader } from '../../../../../components/ui/Card';
@@ -13,7 +14,6 @@ import { SystemEvent } from '../../../../../types/models';
 import { getCoursesWithDepartments, getDepartments } from '../../../../../services/careStaffService';
 import {
     EVENT_ACTIVITY_TYPES,
-    SECTION_OPTIONS,
     YEAR_LEVEL_OPTIONS,
     applyEventAudienceQuery,
     cleanAudienceValues,
@@ -125,14 +125,12 @@ export const getAudienceBulletItems = (event: SystemEvent) => {
     const departments = getAudienceValues(event, 'audience_departments');
     const courses = getAudienceValues(event, 'audience_courses');
     const yearLevels = getAudienceValues(event, 'audience_year_levels');
-    const sections = getAudienceValues(event, 'audience_sections');
 
     if (audienceType === 'peer_facilitators') items.push('Peer Facilitators only');
     if (audienceType === 'graduating_students') items.push('Graduating students');
     if (departments.length > 0) items.push(`Departments: ${departments.join(', ')}`);
     if (courses.length > 0) items.push(`Courses: ${courses.join(', ')}`);
     if (yearLevels.length > 0) items.push(`Year levels: ${yearLevels.join(', ')}`);
-    if (sections.length > 0) items.push(`Sections: ${sections.join(', ')}`);
 
     return items.length > 0 ? items : ['Selected students'];
 };
@@ -417,7 +415,7 @@ export function useCareStaffEvents({ functions }: any) {
                 audience_departments: audienceType === 'all_students' ? [] : cleanAudienceValues(newEvent.audience_departments || []),
                 audience_courses: audienceType === 'all_students' ? [] : cleanAudienceValues(newEvent.audience_courses || []),
                 audience_year_levels: audienceType === 'all_students' ? [] : cleanAudienceValues(newEvent.audience_year_levels || []),
-                audience_sections: audienceType === 'all_students' ? [] : cleanAudienceValues(newEvent.audience_sections || []),
+                audience_sections: [],
                 attendance_required: isAttendanceActivity ? Boolean(newEvent.attendance_required) : false,
                 allow_walk_ins: participationMode === 'registration_required' ? Boolean(newEvent.allow_walk_ins) : true,
                 capacity: participationMode === 'registration_required' && Number.isFinite(capacityValue) && capacityValue > 0
@@ -589,18 +587,20 @@ export function useCareStaffEvents({ functions }: any) {
             const { data, error } = await supabase.from('event_attendance').select(EVENT_ATTENDANCE_COLUMNS).eq('event_id', item.id).order('time_in', { ascending: false });
             if (error) throw error;
 
-            // Enrich with year_level, section, course, department, sex, gender_identity from students table
+            // Enrich with year_level, course, department, sex, gender_identity from students table
             let enriched = data || [];
             if (enriched.length > 0) {
                 const studentIds = [...new Set(enriched.flatMap((a: any) => a.student_id ? [a.student_id] : []))];
                 if (studentIds.length > 0) {
-                    const { data: studs } = await supabase.from('students').select('student_id, year_level, section, course, department, sex, gender_identity').in('student_id', studentIds);
+                    const { data: studs } = await supabase.from('students').select('student_id, year_level, course, department, student_profile_personal(sex, gender_identity)').in('student_id', studentIds);
                     const stuMap: any = {};
-                    (studs || []).forEach((s: any) => { stuMap[s.student_id] = s; });
+                    (studs || []).forEach((s: any) => {
+                        const flattened = flattenStudentProfileRow(s);
+                        if (flattened) stuMap[flattened.student_id] = flattened;
+                    });
                     enriched = enriched.map((a: any) => ({
                         ...a,
                         year_level: stuMap[a.student_id]?.year_level || '',
-                        section: stuMap[a.student_id]?.section || '',
                         course: a.course || stuMap[a.student_id]?.course || '',
                         department: stuMap[a.student_id]?.department || '',
                         sex: stuMap[a.student_id]?.sex || '',
@@ -618,7 +618,7 @@ export function useCareStaffEvents({ functions }: any) {
                 for (let from = 0; ; from += pageSize) {
                     let expectedQuery: any = supabase
                         .from('students')
-                        .select('student_id, first_name, middle_name, last_name, suffix, email, department, course, year_level, section, status, sex, gender_identity')
+                        .select('student_id, first_name, middle_name, last_name, suffix, email, department, course, year_level, status, student_profile_personal(sex, gender_identity)')
                         .eq('is_archived', false)
                         .eq('status', 'Active');
                     expectedQuery = applyEventAudienceQuery(expectedQuery, item);
@@ -626,7 +626,7 @@ export function useCareStaffEvents({ functions }: any) {
                         .order('last_name', { ascending: true })
                         .range(from, from + pageSize - 1);
                     if (expectedError) throw expectedError;
-                    expected = expected.concat(expectedData || []);
+                    expected = expected.concat((expectedData || []).map((row: any) => flattenStudentProfileRow(row)));
                     if (!expectedData || expectedData.length < pageSize) break;
                 }
             }

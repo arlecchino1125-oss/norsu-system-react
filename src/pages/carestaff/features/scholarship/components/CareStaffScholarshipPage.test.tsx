@@ -104,11 +104,11 @@ describe('CareStaffScholarshipPage', () => {
         expect(screen.getByText('Click "Add Scholarship" to create one.')).toBeInTheDocument();
     });
 
-    it('renders card with actions for view applicants, edit, and export', () => {
+    it('renders unified row and detail modal actions for view applicants, edit, and export', () => {
         render(<CareStaffScholarshipPage functions={{ showToast: vi.fn() }} />);
 
         expect(screen.getByText('Active Scholarship')).toBeInTheDocument();
-        expect(screen.getByText('Open')).toBeInTheDocument();
+        expect(screen.getAllByText('Open').length).toBeGreaterThanOrEqual(1);
         expect(screen.getByRole('button', { name: /View Applicants/i })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: /^Edit$/i })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: /^Export$/i })).toBeInTheDocument();

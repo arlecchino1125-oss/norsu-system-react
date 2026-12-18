@@ -305,25 +305,52 @@ const deleteNatCourse = async (adminClient: any, actor: any, body: Record<string
         if (error) throw error;
     }
 
-    const studentRowIds = await collectIdsByEqualityColumns(
-        adminClient,
-        'students',
-        'id',
-        ['course', 'priority_course', 'alt_course_1', 'alt_course_2'],
-        courseName
+    const { data: courseStudentRows, error: courseStudentsError } = await adminClient
+        .from('students')
+        .select('id, student_id')
+        .eq('course', courseName);
+    if (courseStudentsError) throw courseStudentsError;
+
+    const studentRowIds = (courseStudentRows || []).map((row: any) => row.id);
+    const affectedStudentIds = new Set<string>(
+        (courseStudentRows || []).map((row: any) => String(row.student_id || '').trim()).filter(Boolean)
     );
 
     if (studentRowIds.length > 0) {
         const { error } = await adminClient
             .from('students')
-            .update({
-                course: null,
-                priority_course: null,
-                alt_course_1: null,
-                alt_course_2: null
-            })
+            .update({ course: null })
             .in('id', studentRowIds);
         if (error) throw error;
+    }
+
+    const legacyStudentIds = await collectIdsByEqualityColumns(
+        adminClient,
+        'student_profile_legacy',
+        'student_id',
+        ['priority_course', 'alt_course_1', 'alt_course_2'],
+        courseName
+    );
+    legacyStudentIds.forEach((id) => affectedStudentIds.add(String(id)));
+
+    if (legacyStudentIds.length > 0) {
+        const nowIso = new Date().toISOString();
+        const legacyResults = await Promise.all([
+            adminClient
+                .from('student_profile_legacy')
+                .update({ priority_course: null, updated_at: nowIso })
+                .eq('priority_course', courseName),
+            adminClient
+                .from('student_profile_legacy')
+                .update({ alt_course_1: null, updated_at: nowIso })
+                .eq('alt_course_1', courseName),
+            adminClient
+                .from('student_profile_legacy')
+                .update({ alt_course_2: null, updated_at: nowIso })
+                .eq('alt_course_2', courseName)
+        ]);
+        const legacyError = legacyResults.find((res) => res.error)?.error;
+        if (legacyError) throw legacyError;
     }
 
     const { error: deleteCourseError } = await adminClient
@@ -341,7 +368,7 @@ const deleteNatCourse = async (adminClient: any, actor: any, body: Record<string
             courseName,
             deletedApplicationCount: applicationIds.length,
             deletedEnrollmentKeyCount: enrollmentKeyCount,
-            updatedStudentCount: studentRowIds.length
+            updatedStudentCount: affectedStudentIds.size
         }
     });
 

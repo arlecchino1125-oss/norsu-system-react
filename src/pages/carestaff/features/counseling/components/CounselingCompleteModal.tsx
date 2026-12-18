@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle2, Lock, MessageSquare, XCircle } from 'lucide-react';
+import { CheckCircle2, Lock, MessageSquare, XCircle } from '../../../../../components/icons/solarIcons';
 import { toTitleCase } from '../../../../../utils/formatters';
 
 export interface CounselingCompleteModalProps {

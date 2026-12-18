@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { supabase } from '../../../../../lib/supabase';
 import { invokeEdgeFunction } from '../../../../../lib/invokeEdgeFunction';
+import { FULL_STUDENT_PROFILE_SELECT, flattenStudentProfileRow } from '../../../../../lib/studentProfileRecord';
 import { joinNameParts } from '../../../../../utils/nameUtils';
 import { getStoredAssetPath, openStoredAsset } from '../../../../../utils/storageAssets';
 import { TEXT_INPUT_RULES } from '../../../../../utils/inputSecurity';
@@ -810,14 +811,14 @@ function useProfileCompletionForm({
             if (!updatedStudent && fallbackStudentId) {
                 const { data: fallbackStudent, error: fallbackStudentError } = await supabase
                     .from('students')
-                    .select('*')
+                    .select(FULL_STUDENT_PROFILE_SELECT)
                     .eq('student_id', fallbackStudentId)
                     .maybeSingle();
 
                 if (fallbackStudentError) {
                     console.warn('Unable to fetch fallback student profile after completion.', fallbackStudentError);
                 } else {
-                    updatedStudent = fallbackStudent;
+                    updatedStudent = flattenStudentProfileRow(fallbackStudent);
                 }
             }
 

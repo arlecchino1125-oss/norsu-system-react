@@ -8,7 +8,7 @@ import {
     Download, RefreshCw, Settings, Flag, MessageSquareMore,
     Users2, X, Check, Filter, XCircle, Loader2, MoreHorizontal,
     ChevronDown, ChevronUp
-} from 'lucide-react';
+} from '../../../../../components/icons/solarIcons';
 import { AsyncButton } from '../../../../../components/ui/Button';
 import type { CareStaffDashboardFunctions } from '../../../types';
 import { useCareStaffPopulation } from '../hooks/useCareStaffPopulation';
@@ -20,7 +20,8 @@ import StudentProfileModal from './StudentProfileModal';
 import IdSwapModal from './IdSwapModal';
 import CareStaffStudentProfileExportPage from '../../export/components/CareStaffStudentProfileExportPage';
 import { STUDENT_BACKGROUND_FILTERS } from '../constants';
-import { renderCareStudentPaddingRows, getArchivedSnapshotForSchoolYear, abbreviateCourseName } from '../utils';
+import { getArchivedSnapshotForSchoolYear, abbreviateCourseName } from '../utils';
+import { formatShortDepartment, useCareFitRowsObserver } from '../../../components/CareUnifiedList';
 import { toTitleCase } from '../../../../../utils/formatters';
 
 interface CareStaffPopulationPageProps {
@@ -43,7 +44,7 @@ const PopulationHeader = ({
             initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35, ease: 'easeOut' }}
-            className="bg-gradient-to-r from-[#0a192f] via-[#112a5c] to-[#0a192f] rounded-xl md:rounded-3xl px-3 py-2.5 sm:p-5 md:p-6 text-white shadow-md border border-purple-900/40 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2 md:gap-4 shrink-0"
+            className="bg-gradient-to-r from-[#0a192f] via-[#112a5c] to-[#0a192f] rounded-xl md:rounded-3xl px-3 py-2.5 sm:p-5 md:p-6 text-white shadow-md border border-white/10 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2 md:gap-4 shrink-0"
         >
             <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
@@ -142,7 +143,7 @@ const PopulationHeader = ({
                             onClick={() => setShowEnrollmentModal(true)}
                             aria-label="Settings"
                             title="System Settings"
-                            className="inline-flex items-center justify-center min-h-8 px-1.5 py-1.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] border border-purple-400/80 text-white shadow-sm transition-all duration-200"
+                            className="inline-flex items-center justify-center min-h-8 px-1.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-white shadow-sm transition-all duration-200"
                         >
                             <Settings size={14} className="shrink-0" />
                         </button>
@@ -211,7 +212,7 @@ const PopulationHeader = ({
                     onClick={() => setShowEnrollmentModal(true)}
                     aria-label="System Settings"
                     title="System Settings"
-                    className="inline-flex items-center justify-center p-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] border border-purple-400/80 text-white shadow-sm transition-all duration-200 hover:shadow-md hover:shadow-purple-500/20"
+                    className="inline-flex items-center justify-center p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white shadow-sm transition-all duration-200"
                 >
                     <Settings size={15} />
                 </button>
@@ -288,29 +289,29 @@ const PopulationToolbar = ({
                 />
             </div>
 
-            {/* Tinted Stat Cards */}
+            {/* Stat Cards */}
             <div className="grid grid-cols-2 gap-2 flex-1 min-w-0 max-w-sm">
                 {/* Active Students */}
-                <div className="flex items-center gap-2 md:gap-2.5 px-3 py-1.5 md:py-2 rounded-xl bg-[#f0fdf4] border border-emerald-100/80 min-w-0">
-                    <div className="w-7 h-7 md:w-8 md:h-8 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-600 shrink-0">
+                <div className="flex items-center gap-2 md:gap-2.5 px-3 py-1.5 md:py-2 rounded-xl bg-slate-50/80 border border-slate-200/80 min-w-0">
+                    <div className="w-7 h-7 md:w-8 md:h-8 rounded-lg bg-white border border-slate-200/80 flex items-center justify-center text-[#0c2348] shrink-0">
                         <CheckCircle2 size={15} />
                     </div>
                     <div className="min-w-0">
                         <p className="text-[9px] md:text-[9.5px] font-bold uppercase tracking-wider text-slate-400 truncate">ACTIVE STUDENTS</p>
-                        <p className="text-sm md:text-base font-extrabold text-emerald-900 leading-tight">
+                        <p className="text-sm md:text-base font-extrabold text-slate-900 leading-tight">
                             {overviewLoading ? '...' : (populationOverview.activeStudents || 0).toLocaleString()}
                         </p>
                     </div>
                 </div>
 
                 {/* Archived Students */}
-                <div className="flex items-center gap-2 md:gap-2.5 px-3 py-1.5 md:py-2 rounded-xl bg-[#fffbeb] border border-amber-100/80 min-w-0">
-                    <div className="w-7 h-7 md:w-8 md:h-8 rounded-lg bg-amber-100 flex items-center justify-center text-amber-600 shrink-0">
+                <div className="flex items-center gap-2 md:gap-2.5 px-3 py-1.5 md:py-2 rounded-xl bg-slate-50/80 border border-slate-200/80 min-w-0">
+                    <div className="w-7 h-7 md:w-8 md:h-8 rounded-lg bg-white border border-slate-200/80 flex items-center justify-center text-[#0c2348] shrink-0">
                         <Archive size={15} />
                     </div>
                     <div className="min-w-0">
                         <p className="text-[9px] md:text-[9.5px] font-bold uppercase tracking-wider text-slate-400 truncate">ARCHIVED STUDENTS</p>
-                        <p className="text-sm md:text-base font-extrabold text-amber-900 leading-tight">
+                        <p className="text-sm md:text-base font-extrabold text-slate-900 leading-tight">
                             {overviewLoading ? '...' : (populationOverview.archivedStudents || 0).toLocaleString()}
                         </p>
                     </div>
@@ -344,9 +345,9 @@ const FilterDrawer = ({
     isOpen, onClose, departmentFilter, setDepartmentFilter,
     courseFilter, setCourseFilter, yearFilter, setYearFilter,
     statusFilter, setStatusFilter, schoolYearFilter, setSchoolYearFilter,
-    sectionFilter, setSectionFilter, hasNoteFilter, setHasNoteFilter,
+    setSectionFilter, hasNoteFilter, setHasNoteFilter,
     atRiskFilter, setAtRiskFilter, backgroundFilter, setBackgroundFilter,
-    departmentNames, filteredCourseOptions, schoolYearOptions, availableSections,
+    departmentNames, filteredCourseOptions, schoolYearOptions,
     setCurrentPage
 }: any) => {
     // Local draft state for explicit confirm / clear
@@ -355,7 +356,6 @@ const FilterDrawer = ({
     const [draftYear, setDraftYear] = useState(yearFilter);
     const [draftStatus, setDraftStatus] = useState(statusFilter);
     const [draftSchoolYear, setDraftSchoolYear] = useState(schoolYearFilter);
-    const [draftSection, setDraftSection] = useState(sectionFilter);
     const [draftHasNote, setDraftHasNote] = useState(hasNoteFilter);
     const [draftAtRisk, setDraftAtRisk] = useState(atRiskFilter);
     const [draftBackground, setDraftBackground] = useState<string[]>(backgroundFilter);
@@ -368,12 +368,11 @@ const FilterDrawer = ({
             setDraftYear(yearFilter);
             setDraftStatus(statusFilter);
             setDraftSchoolYear(schoolYearFilter);
-            setDraftSection(sectionFilter);
             setDraftHasNote(hasNoteFilter);
             setDraftAtRisk(atRiskFilter);
             setDraftBackground(backgroundFilter);
         }
-    }, [isOpen, departmentFilter, courseFilter, yearFilter, statusFilter, schoolYearFilter, sectionFilter, hasNoteFilter, atRiskFilter, backgroundFilter]);
+    }, [isOpen, departmentFilter, courseFilter, yearFilter, statusFilter, schoolYearFilter, hasNoteFilter, atRiskFilter, backgroundFilter]);
 
     const handleApply = () => {
         setDepartmentFilter(draftDept);
@@ -381,7 +380,7 @@ const FilterDrawer = ({
         setYearFilter(draftYear);
         setStatusFilter(draftStatus);
         setSchoolYearFilter(draftSchoolYear);
-        setSectionFilter(draftSection);
+        setSectionFilter?.('All');
         setHasNoteFilter(draftHasNote);
         setAtRiskFilter(draftAtRisk);
         setBackgroundFilter(draftBackground);
@@ -395,13 +394,12 @@ const FilterDrawer = ({
         setDraftYear('All');
         setDraftStatus('All');
         setDraftSchoolYear('All');
-        setDraftSection('All');
         setDraftHasNote(false);
         setDraftAtRisk(false);
         setDraftBackground([]);
     };
 
-    const draftActiveCount = [draftDept, draftCourse, draftYear, draftStatus, draftSchoolYear, draftSection]
+    const draftActiveCount = [draftDept, draftCourse, draftYear, draftStatus, draftSchoolYear]
         .filter(v => v !== 'All').length + (draftHasNote ? 1 : 0) + (draftAtRisk ? 1 : 0) + (draftBackground.length ? 1 : 0);
 
     const drawerContent = (
@@ -467,7 +465,6 @@ const FilterDrawer = ({
                                         setDraftDept(e.target.value);
                                         setDraftCourse('All');
                                         setDraftYear('All');
-                                        setDraftSection('All');
                                     }}
                                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 text-xs font-semibold focus:outline-none focus:border-purple-500 focus:bg-white transition-colors"
                                 >
@@ -484,7 +481,6 @@ const FilterDrawer = ({
                                     onChange={(e) => {
                                         setDraftCourse(e.target.value);
                                         setDraftYear('All');
-                                        setDraftSection('All');
                                     }}
                                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 text-xs font-semibold focus:outline-none focus:border-purple-500 focus:bg-white transition-colors"
                                 >
@@ -499,7 +495,7 @@ const FilterDrawer = ({
                                     <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Year Level</label>
                                     <select
                                         value={draftYear}
-                                        onChange={(e) => { setDraftYear(e.target.value); setDraftSection('All'); }}
+                                        onChange={(e) => setDraftYear(e.target.value)}
                                         className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 text-xs font-semibold focus:outline-none focus:border-purple-500 focus:bg-white transition-colors"
                                     >
                                         <option value="All">All Years</option>
@@ -525,31 +521,17 @@ const FilterDrawer = ({
                                 </div>
                             </div>
 
-                            {/* School Year & Section */}
-                            <div className="grid grid-cols-2 gap-3">
-                                <div className="space-y-1.5">
-                                    <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">School Year</label>
-                                    <select
-                                        value={draftSchoolYear}
-                                        onChange={(e) => { setDraftSchoolYear(e.target.value); setDraftSection('All'); }}
-                                        className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 text-xs font-semibold focus:outline-none focus:border-purple-500 focus:bg-white transition-colors"
-                                    >
-                                        <option value="All">All SY</option>
-                                        {schoolYearOptions.map((sy: string) => <option key={sy} value={sy}>{sy}</option>)}
-                                    </select>
-                                </div>
-
-                                <div className="space-y-1.5">
-                                    <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Section</label>
-                                    <select
-                                        value={draftSection}
-                                        onChange={(e) => setDraftSection(e.target.value)}
-                                        className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 text-xs font-semibold focus:outline-none focus:border-purple-500 focus:bg-white transition-colors"
-                                    >
-                                        <option value="All">All Sections</option>
-                                        {availableSections.map((s: string) => <option key={s} value={s}>{s}</option>)}
-                                    </select>
-                                </div>
+                            {/* School Year */}
+                            <div className="space-y-1.5">
+                                <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">School Year</label>
+                                <select
+                                    value={draftSchoolYear}
+                                    onChange={(e) => setDraftSchoolYear(e.target.value)}
+                                    className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 text-xs font-semibold focus:outline-none focus:border-purple-500 focus:bg-white transition-colors"
+                                >
+                                    <option value="All">All SY</option>
+                                    {schoolYearOptions.map((sy: string) => <option key={sy} value={sy}>{sy}</option>)}
+                                </select>
                             </div>
 
                             {/* Annotations Toggle */}
@@ -639,11 +621,13 @@ const PopulationTable = ({
     sortConfig, handleSort, isStudentTableLoading, effectiveTotal, paginatedStudents,
     studentAnnotationsById, schoolYearFilter, canArchiveRecords,
     openProfileModal, openEditModal, setStudentToDelete, setShowDeleteModal,
-    renderCareStudentPaddingRows, startIndex, endIndex, currentPage, setCurrentPage,
-    totalPages, paginationItems, itemsPerPage, overviewLoading, populationOverview
+    startIndex, endIndex, currentPage, setCurrentPage,
+    totalPages, paginationItems, itemsPerPage, onFitItemsPerPage, overviewLoading, populationOverview
 }: any) => {
     const [openActionMenuId, setOpenActionMenuId] = useState<string | number | null>(null);
     const actionMenuRef = useRef<HTMLDivElement | null>(null);
+    const desktopScrollRef = useRef<HTMLDivElement | null>(null);
+    useCareFitRowsObserver(desktopScrollRef, onFitItemsPerPage, true);
 
     useEffect(() => {
         if (openActionMenuId === null) return;
@@ -683,22 +667,22 @@ const PopulationTable = ({
 
                     <div className="flex items-center gap-1.5 shrink-0">
                         {/* Active Counter */}
-                        <div className="flex items-center gap-1 px-2 py-1 rounded-xl bg-[#f0fdf4] border border-emerald-100/80">
-                            <CheckCircle2 size={12} className="text-emerald-600 shrink-0" />
+                        <div className="flex items-center gap-1 px-2 py-1 rounded-xl bg-slate-50/80 border border-slate-200/80">
+                            <CheckCircle2 size={12} className="text-[#0c2348] shrink-0" />
                             <div>
                                 <p className="text-[8px] font-extrabold uppercase tracking-wide text-slate-500 leading-none">ACTIVE</p>
-                                <p className="text-[11px] font-extrabold text-emerald-600 leading-tight mt-0.5">
+                                <p className="text-[11px] font-extrabold text-slate-900 leading-tight mt-0.5">
                                     {overviewLoading ? '…' : (populationOverview?.activeStudents || 0).toLocaleString()}
                                 </p>
                             </div>
                         </div>
 
                         {/* Archived Counter */}
-                        <div className="flex items-center gap-1 px-2 py-1 rounded-xl bg-[#fffbeb] border border-amber-100/80">
-                            <Archive size={12} className="text-amber-500 shrink-0" />
+                        <div className="flex items-center gap-1 px-2 py-1 rounded-xl bg-slate-50/80 border border-slate-200/80">
+                            <Archive size={12} className="text-[#0c2348] shrink-0" />
                             <div>
                                 <p className="text-[8px] font-extrabold uppercase tracking-wide text-slate-500 leading-none">ARCHIVED</p>
-                                <p className="text-[11px] font-extrabold text-amber-500 leading-tight mt-0.5">
+                                <p className="text-[11px] font-extrabold text-slate-900 leading-tight mt-0.5">
                                     {overviewLoading ? '…' : (populationOverview?.archivedStudents || 0).toLocaleString()}
                                 </p>
                             </div>
@@ -724,6 +708,8 @@ const PopulationTable = ({
                             const filteredSnapshot = schoolYearFilter === 'All'
                                 ? null
                                 : getArchivedSnapshotForSchoolYear(student, schoolYearFilter);
+                            const displayDept = filteredSnapshot?.department || student.department || '';
+                            const shortDept = formatShortDepartment(displayDept, '');
                             const displayCourse = filteredSnapshot?.course || student.course || '-';
                             const shortCourse = abbreviateCourseName(displayCourse);
                             const displayYear = filteredSnapshot?.year_level || student.year_level || '-';
@@ -734,7 +720,8 @@ const PopulationTable = ({
                             return (
                                 <div
                                     key={student.id}
-                                    className="relative rounded-xl border border-slate-200/80 bg-white px-2.5 py-2 shadow-2xs transition-colors hover:border-purple-200/80"
+                                    onClick={() => openProfileModal(student)}
+                                    className="relative rounded-xl border border-slate-200/80 bg-white px-3 py-2.5 shadow-2xs transition-colors hover:border-slate-300 cursor-pointer"
                                 >
                                     <div className="flex items-center justify-between gap-1.5">
                                         <p className="min-w-0 flex-1 text-[12.5px] sm:text-[13px] font-extrabold text-slate-900 leading-snug break-words">
@@ -832,6 +819,15 @@ const PopulationTable = ({
                                             {student.student_id}
                                         </span>
 
+                                        {shortDept && (
+                                            <span
+                                                className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 text-[#0c2348] border border-slate-200/80 text-[10px] font-bold leading-none"
+                                                title={displayDept}
+                                            >
+                                                {shortDept}
+                                            </span>
+                                        )}
+
                                         <span
                                             className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-100/80 text-[10px] font-bold leading-none"
                                             title={displayCourse}
@@ -840,7 +836,7 @@ const PopulationTable = ({
                                         </span>
 
                                         <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                                            {displayYear}{student.section ? ` — Sec ${student.section}` : ''}
+                                            {displayYear}
                                             {filteredSnapshot && <span className="ml-1 text-[9.5px] text-indigo-600">({schoolYearFilter})</span>}
                                         </span>
 
@@ -899,44 +895,85 @@ const PopulationTable = ({
                 </div>
             </div>
 
-            {/* Desktop Table Scrollable Body */}
-            <div className="hidden md:block flex-1 min-h-0 overflow-y-auto overflow-x-auto custom-scrollbar">
-                <table className="w-full border-collapse text-left text-[13px]">
-                    <thead className="sticky top-0 z-10 bg-white border-b border-slate-200/80 text-[10.5px] uppercase text-slate-400 font-bold tracking-wider">
+            {/* Desktop Multi-Column Vertically Aligned Table */}
+            <div ref={desktopScrollRef} className="hidden md:block flex-1 min-h-0 overflow-y-auto overflow-x-auto custom-scrollbar">
+                <table role="table" aria-label="Student population list" className="w-full border-collapse text-left text-[13px]">
+                    <thead className="sticky top-0 z-10 border-b border-slate-200/85 bg-slate-50/95 backdrop-blur-sm">
                         <tr>
-                            <th scope="col" aria-sort={sortConfig.key === 'name' ? (sortConfig.direction === 'asc' ? 'ascending' : 'descending') : 'none'} className="py-3 px-6">
-                                <button type="button" className="inline-flex items-center gap-1 font-bold text-slate-400 hover:text-purple-600 transition-colors uppercase tracking-wider" onClick={() => handleSort('name')}>
-                                    STUDENT <ArrowUpDown size={11} className="text-slate-300" />
+                            <th scope="col" className="px-4 py-2.5 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500 whitespace-nowrap align-middle">
+                                <button
+                                    type="button"
+                                    onClick={() => handleSort('last_name')}
+                                    className={`inline-flex items-center gap-1 uppercase tracking-wider cursor-pointer transition-colors hover:text-[#0c2348] ${
+                                        sortConfig?.key === 'last_name' ? 'text-[#0c2348] font-black' : 'text-slate-500 font-extrabold'
+                                    }`}
+                                >
+                                    <span>Student</span>
+                                    <ArrowUpDown size={11} className={sortConfig?.key === 'last_name' ? 'text-[#0c2348]' : 'text-slate-400'} />
                                 </button>
                             </th>
-                            <th scope="col" aria-sort={sortConfig.key === 'student_id' ? (sortConfig.direction === 'asc' ? 'ascending' : 'descending') : 'none'} className="py-3 px-6">
-                                <button type="button" className="inline-flex items-center gap-1 font-bold text-slate-400 hover:text-purple-600 transition-colors uppercase tracking-wider" onClick={() => handleSort('student_id')}>
-                                    ID <ArrowUpDown size={11} className="text-slate-300" />
+                            <th scope="col" className="px-4 py-2.5 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500 whitespace-nowrap align-middle">
+                                <button
+                                    type="button"
+                                    onClick={() => handleSort('student_id')}
+                                    className={`inline-flex items-center gap-1 uppercase tracking-wider cursor-pointer transition-colors hover:text-[#0c2348] ${
+                                        sortConfig?.key === 'student_id' ? 'text-[#0c2348] font-black' : 'text-slate-500 font-extrabold'
+                                    }`}
+                                >
+                                    <span>Student ID</span>
+                                    <ArrowUpDown size={11} className={sortConfig?.key === 'student_id' ? 'text-[#0c2348]' : 'text-slate-400'} />
                                 </button>
                             </th>
-                            <th scope="col" aria-sort={sortConfig.key === 'course' ? (sortConfig.direction === 'asc' ? 'ascending' : 'descending') : 'none'} className="py-3 px-6">
-                                <button type="button" className="inline-flex items-center gap-1 font-bold text-slate-400 hover:text-purple-600 transition-colors uppercase tracking-wider" onClick={() => handleSort('course')}>
-                                    COURSE &amp; YEAR <ArrowUpDown size={11} className="text-slate-300" />
+                            <th scope="col" className="px-4 py-2.5 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500 whitespace-nowrap align-middle">
+                                <button
+                                    type="button"
+                                    onClick={() => handleSort('department')}
+                                    className={`inline-flex items-center gap-1 uppercase tracking-wider cursor-pointer transition-colors hover:text-[#0c2348] ${
+                                        sortConfig?.key === 'department' ? 'text-[#0c2348] font-black' : 'text-slate-500 font-extrabold'
+                                    }`}
+                                >
+                                    <span>Department</span>
+                                    <ArrowUpDown size={11} className={sortConfig?.key === 'department' ? 'text-[#0c2348]' : 'text-slate-400'} />
                                 </button>
                             </th>
-                            <th scope="col" aria-sort={sortConfig.key === 'status' ? (sortConfig.direction === 'asc' ? 'ascending' : 'descending') : 'none'} className="py-3 px-6">
-                                <button type="button" className="inline-flex items-center gap-1 font-bold text-slate-400 hover:text-purple-600 transition-colors uppercase tracking-wider" onClick={() => handleSort('status')}>
-                                    STATUS <ArrowUpDown size={11} className="text-slate-300" />
+                            <th scope="col" className="px-4 py-2.5 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500 whitespace-nowrap align-middle">
+                                <button
+                                    type="button"
+                                    onClick={() => handleSort('course')}
+                                    className={`inline-flex items-center gap-1 uppercase tracking-wider cursor-pointer transition-colors hover:text-[#0c2348] ${
+                                        sortConfig?.key === 'course' ? 'text-[#0c2348] font-black' : 'text-slate-500 font-extrabold'
+                                    }`}
+                                >
+                                    <span>Program</span>
+                                    <ArrowUpDown size={11} className={sortConfig?.key === 'course' ? 'text-[#0c2348]' : 'text-slate-400'} />
                                 </button>
                             </th>
-                            <th className="py-3 px-6 text-right font-bold text-slate-400 uppercase tracking-wider">
-                                ACTIONS
+                            <th scope="col" className="px-4 py-2.5 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500 whitespace-nowrap align-middle">
+                                <button
+                                    type="button"
+                                    onClick={() => handleSort('year_level')}
+                                    className={`inline-flex items-center gap-1 uppercase tracking-wider cursor-pointer transition-colors hover:text-[#0c2348] ${
+                                        sortConfig?.key === 'year_level' ? 'text-[#0c2348] font-black' : 'text-slate-500 font-extrabold'
+                                    }`}
+                                >
+                                    <span>Year</span>
+                                    <ArrowUpDown size={11} className={sortConfig?.key === 'year_level' ? 'text-[#0c2348]' : 'text-slate-400'} />
+                                </button>
                             </th>
+                            <th scope="col" className="px-4 py-2.5 text-right text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500 whitespace-nowrap align-middle">
+                                Status
+                            </th>
+                            <th scope="col" className="w-8 px-2.5 py-2.5" aria-hidden="true" />
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
                         {isStudentTableLoading ? (
                             <tr>
-                                <td colSpan={5} className="h-64 p-12 text-center text-slate-400 font-medium">Loading students...</td>
+                                <td colSpan={7} className="h-64 p-12 text-center text-slate-400 font-medium">Loading students...</td>
                             </tr>
                         ) : effectiveTotal === 0 ? (
                             <tr>
-                                <td colSpan={5} className="h-64 p-12 text-center text-slate-400 font-medium">No students found.</td>
+                                <td colSpan={7} className="h-64 p-12 text-center text-slate-400 font-medium">No students found.</td>
                             </tr>
                         ) : (
                             <AnimatePresence mode="wait">
@@ -947,111 +984,111 @@ const PopulationTable = ({
                                     const filteredSnapshot = schoolYearFilter === 'All'
                                         ? null
                                         : getArchivedSnapshotForSchoolYear(student, schoolYearFilter);
+                                    const displayDept = filteredSnapshot?.department || student.department || '';
+                                    const shortDept = formatShortDepartment(displayDept);
                                     const displayCourse = filteredSnapshot?.course || student.course || '-';
-                                    const displayYear = filteredSnapshot?.year_level || student.year_level || '-';
+                                    const shortCourse = abbreviateCourseName(displayCourse);
+                                    const displayYear = filteredSnapshot?.year_level || student.year_level || '—';
                                     const isInactive = student.status === 'Inactive' || student.profile_completed !== true;
+                                    const fullName = toTitleCase(`${student.first_name || ''} ${student.last_name || ''}`);
+                                    const initials = `${(student.first_name || 'S')[0] || ''}${(student.last_name || '')[0] || ''}`.toUpperCase() || 'ST';
 
                                     return (
                                         <m.tr
                                             key={student.id}
+                                            data-care-row=""
                                             initial={{ opacity: 0 }}
                                             animate={{ opacity: 1 }}
                                             exit={{ opacity: 0 }}
                                             transition={{ duration: 0.15, delay: idx * 0.015 }}
-                                            className="group odd:bg-white even:bg-slate-50/40 hover:bg-purple-50/25 transition-colors"
+                                            onClick={() => openProfileModal(student)}
+                                            onKeyDown={(e) => {
+                                                if (e.target !== e.currentTarget) return;
+                                                if (e.key === 'Enter' || e.key === ' ') {
+                                                    e.preventDefault();
+                                                    openProfileModal(student);
+                                                }
+                                            }}
+                                            tabIndex={0}
+                                            className="group odd:bg-white even:bg-slate-50/35 hover:bg-blue-50/45 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500"
                                         >
-                                            {/* Student Name */}
-                                            <td className="py-3.5 px-6 font-bold text-slate-800 text-[13.5px]">
-                                                {toTitleCase(`${student.first_name || ''} ${student.last_name || ''}`)}
-                                            </td>
-
-                                            {/* Student ID */}
-                                            <td className="py-3.5 px-6 font-mono text-xs font-semibold text-slate-500">
-                                                {student.student_id}
-                                            </td>
-
-                                            {/* Course & Year */}
-                                            <td className="py-3.5 px-6">
-                                                <div className="text-[13px] font-medium text-slate-800 truncate max-w-[280px] 2xl:max-w-[420px]" title={displayCourse}>
-                                                    {displayCourse}
-                                                </div>
-                                                <div className="text-[10.5px] font-bold uppercase tracking-wider text-purple-600 mt-0.5">
-                                                    {displayYear}{student.section ? ` — Sec ${student.section}` : ''}
-                                                    {filteredSnapshot && <span className="ml-1 text-[10px] text-indigo-600">({schoolYearFilter})</span>}
-                                                </div>
-                                            </td>
-
-                                            {/* Status */}
-                                            <td className="py-3.5 px-6">
-                                                <div className="flex flex-wrap items-center gap-1.5">
-                                                    {isInactive ? (
-                                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10.5px] font-bold uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200/60 shadow-2xs">
-                                                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                                                            INCOMPLETE
+                                            {/* Column 1: Student */}
+                                            <td className="align-middle px-4 py-3">
+                                                <div className="flex items-center gap-3 min-w-0">
+                                                    <div className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-xl border border-slate-200/80 bg-slate-50/90 text-[#0c2348] text-[11px] font-extrabold transition-colors group-hover:bg-[#0c2348] group-hover:border-[#0c2348] group-hover:text-white">
+                                                        {initials}
+                                                    </div>
+                                                    <div className="min-w-0 flex flex-wrap items-center gap-1.5">
+                                                        <span className="font-bold text-slate-900 text-[13px] truncate group-hover:text-[#0c2348] transition-colors">
+                                                            {fullName}
                                                         </span>
-                                                    ) : (
-                                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10.5px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200/60 shadow-2xs">
-                                                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                                                            ACTIVE
-                                                        </span>
-                                                    )}
-
-                                                    {hasDeptNote && (
-                                                        <span className="inline-flex items-center gap-1 rounded-full border border-purple-200/60 bg-purple-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-purple-700">
-                                                            <MessageSquareMore size={11} />
-                                                            Note
-                                                        </span>
-                                                    )}
-
-                                                    {isDeptFlagged && (
-                                                        <span className="inline-flex items-center gap-1 rounded-full border border-amber-200/60 bg-amber-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-700">
-                                                            <Flag size={11} />
-                                                            At-Risk
-                                                        </span>
-                                                    )}
+                                                        {hasDeptNote && (
+                                                            <span className="inline-flex items-center gap-1 rounded-full border border-blue-200/70 bg-blue-50 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-blue-700">
+                                                                <MessageSquareMore size={10} />
+                                                                Note
+                                                            </span>
+                                                        )}
+                                                        {isDeptFlagged && (
+                                                            <span className="inline-flex items-center gap-1 rounded-full border border-amber-200/70 bg-amber-50 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-amber-700">
+                                                                <Flag size={10} />
+                                                                At-Risk
+                                                            </span>
+                                                        )}
+                                                    </div>
                                                 </div>
                                             </td>
 
-                                            {/* Actions - Floating Pill Card on Hover */}
-                                            <td className="py-3.5 px-6 text-right">
-                                                <div className="inline-flex items-center gap-1 opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 bg-white/95 backdrop-blur-sm border border-slate-200/80 shadow-xs rounded-full px-2 py-1">
-                                                    <button
-                                                        type="button"
-                                                        aria-label={`View profile for ${student.first_name} ${student.last_name}`}
-                                                        onClick={() => openProfileModal(student)}
-                                                        className="p-1.5 text-purple-600 hover:text-purple-800 hover:bg-purple-50 rounded-full transition-colors"
-                                                        title="View Profile"
-                                                    >
-                                                        <Eye size={15} />
-                                                    </button>
+                                            {/* Column 2: Student ID */}
+                                            <td className="align-middle px-4 py-3 font-mono text-xs font-semibold text-slate-500 tabular-nums whitespace-nowrap">
+                                                {student.student_id || '—'}
+                                            </td>
 
-                                                    <button
-                                                        type="button"
-                                                        aria-label={`Edit ${student.first_name} ${student.last_name}`}
-                                                        onClick={(e) => { e.stopPropagation(); openEditModal(student); }}
-                                                        className="p-1.5 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-full transition-colors"
-                                                        title="Edit Student"
-                                                    >
-                                                        <Edit size={15} />
-                                                    </button>
+                                            {/* Column 3: Department (Abbreviated) */}
+                                            <td className="align-middle px-4 py-3 whitespace-nowrap" title={displayDept || undefined}>
+                                                <span className="inline-flex items-center rounded-lg bg-slate-100/90 border border-slate-200/80 px-2 py-0.5 text-[11px] font-bold text-[#0c2348]">
+                                                    {shortDept}
+                                                </span>
+                                            </td>
 
-                                                    {canArchiveRecords && (
-                                                        <button
-                                                            type="button"
-                                                            aria-label={`Archive ${student.first_name} ${student.last_name}`}
-                                                            onClick={(e) => { e.stopPropagation(); setStudentToDelete(student); setShowDeleteModal(true); }}
-                                                            className="p-1.5 text-amber-600 hover:text-amber-800 hover:bg-amber-50 rounded-full transition-colors"
-                                                            title="Archive Student"
-                                                        >
-                                                            <Archive size={15} />
-                                                        </button>
-                                                    )}
-                                                </div>
+                                            {/* Column 4: Program / Course (Abbreviated) */}
+                                            <td className="align-middle px-4 py-3 whitespace-nowrap" title={displayCourse !== '-' ? displayCourse : undefined}>
+                                                <span className="inline-flex items-center rounded-lg bg-blue-50/75 border border-blue-200/60 px-2.5 py-0.5 text-[11px] font-bold text-[#0c2348]">
+                                                    {shortCourse === '-' ? '—' : shortCourse}
+                                                </span>
+                                            </td>
+
+                                            {/* Column 5: Year Level */}
+                                            <td className="align-middle px-4 py-3 text-xs font-semibold text-slate-600 whitespace-nowrap">
+                                                {displayYear === '-' ? '—' : displayYear}
+                                                {filteredSnapshot ? ` (${schoolYearFilter})` : ''}
+                                            </td>
+
+                                            {/* Column 6: Status */}
+                                            <td className="align-middle px-4 py-3 text-right whitespace-nowrap">
+                                                {isInactive ? (
+                                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200/70">
+                                                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                                                        INCOMPLETE
+                                                    </span>
+                                                ) : (
+                                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                                                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                                                        ACTIVE
+                                                    </span>
+                                                )}
+                                            </td>
+
+                                            {/* Trailing Chevron */}
+                                            <td className="align-middle w-8 px-2.5 py-3 text-right">
+                                                <ChevronRight
+                                                    size={15}
+                                                    aria-hidden="true"
+                                                    className="inline-block text-slate-300 group-hover:text-[#0c2348] group-hover:translate-x-0.5 transition-all"
+                                                />
                                             </td>
                                         </m.tr>
                                     );
                                 })}
-                                {renderCareStudentPaddingRows(5, paginatedStudents.length, itemsPerPage)}
                             </AnimatePresence>
                         )}
                     </tbody>
@@ -1073,7 +1110,7 @@ const PopulationTable = ({
                         type="button"
                         onClick={() => setCurrentPage(1)}
                         disabled={isStudentTableLoading || currentPage === 1}
-                        className="inline-flex h-7 min-w-7 items-center justify-center rounded-lg border border-slate-200 bg-white px-1.5 text-xs font-semibold text-slate-600 transition hover:border-purple-200 hover:text-purple-700 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="inline-flex h-7 min-w-7 items-center justify-center rounded-lg border border-slate-200 bg-white px-1.5 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:text-[#0c2348] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
                         aria-label="First page"
                     >
                         <ChevronsLeft size={13} />
@@ -1082,7 +1119,7 @@ const PopulationTable = ({
                         type="button"
                         onClick={() => setCurrentPage((p: number) => Math.max(1, p - 1))}
                         disabled={isStudentTableLoading || currentPage === 1}
-                        className="inline-flex h-7 min-w-7 items-center justify-center rounded-lg border border-slate-200 bg-white px-1.5 text-xs font-semibold text-slate-600 transition hover:border-purple-200 hover:text-purple-700 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="inline-flex h-7 min-w-7 items-center justify-center rounded-lg border border-slate-200 bg-white px-1.5 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:text-[#0c2348] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
                         aria-label="Previous page"
                     >
                         <ChevronLeft size={13} />
@@ -1095,9 +1132,9 @@ const PopulationTable = ({
                                 type="button"
                                 onClick={() => setCurrentPage(item)}
                                 disabled={isStudentTableLoading}
-                                className={`inline-flex h-7 min-w-7 items-center justify-center rounded-lg border px-2 text-xs font-bold transition ${item === currentPage
-                                    ? 'border-purple-600 bg-purple-600 text-white shadow-2xs'
-                                    : 'border-slate-200 bg-white text-slate-600 hover:border-purple-200 hover:text-purple-700'
+                                className={`inline-flex h-7 min-w-7 items-center justify-center rounded-lg border px-2 text-xs font-bold transition tabular-nums cursor-pointer ${item === currentPage
+                                    ? 'border-[#0c2348] bg-[#0c2348] text-white shadow-2xs'
+                                    : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-[#0c2348]'
                                     }`}
                                 aria-current={item === currentPage ? 'page' : undefined}
                             >
@@ -1114,7 +1151,7 @@ const PopulationTable = ({
                         type="button"
                         onClick={() => setCurrentPage((p: number) => Math.min(totalPages, p + 1))}
                         disabled={isStudentTableLoading || currentPage === totalPages}
-                        className="inline-flex h-7 min-w-7 items-center justify-center rounded-lg border border-slate-200 bg-white px-1.5 text-xs font-semibold text-slate-600 transition hover:border-purple-200 hover:text-purple-700 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="inline-flex h-7 min-w-7 items-center justify-center rounded-lg border border-slate-200 bg-white px-1.5 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:text-[#0c2348] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
                         aria-label="Next page"
                     >
                         <ChevronRight size={13} />
@@ -1123,7 +1160,7 @@ const PopulationTable = ({
                         type="button"
                         onClick={() => setCurrentPage(totalPages)}
                         disabled={isStudentTableLoading || currentPage === totalPages}
-                        className="inline-flex h-7 min-w-7 items-center justify-center rounded-lg border border-slate-200 bg-white px-1.5 text-xs font-semibold text-slate-600 transition hover:border-purple-200 hover:text-purple-700 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="inline-flex h-7 min-w-7 items-center justify-center rounded-lg border border-slate-200 bg-white px-1.5 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:text-[#0c2348] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
                         aria-label="Last page"
                     >
                         <ChevronsRight size={13} />
@@ -1231,10 +1268,10 @@ const PopulationStatsView = ({
 
 const RefreshingOverlay = () => (
     <div className="pointer-events-none fixed left-1/2 top-24 z-[60] w-[min(28rem,calc(100vw-2rem))] -translate-x-1/2 lg:left-auto lg:right-8 lg:translate-x-0" role="status" aria-live="polite">
-        <div className="care-refresh-card relative overflow-hidden rounded-xl border border-violet-100 bg-white/95 p-4 shadow-2xl shadow-violet-200/40 backdrop-blur-md">
+        <div className="care-refresh-card relative overflow-hidden rounded-xl border border-slate-200 bg-white/95 p-4 shadow-2xl shadow-slate-300/40 backdrop-blur-md">
             <div className="care-refresh-scan" aria-hidden="true" />
             <div className="relative flex items-center gap-3">
-                <div className="care-refresh-core relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-600 text-white shadow-lg shadow-violet-300/60">
+                <div className="care-refresh-core relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0c2348] text-white shadow-md">
                     <span className="care-refresh-ring care-refresh-ring-one" aria-hidden="true" />
                     <span className="care-refresh-ring care-refresh-ring-two" aria-hidden="true" />
                     <RefreshCw size={20} className="care-refresh-icon" />
@@ -1272,7 +1309,7 @@ const CareStaffPopulationPage = ({ functions, pendingProfileId, onProfileOpened,
         setCourseFilter, departmentFilter, setDepartmentFilter, courseDeptFilter, setCourseDeptFilter, yearFilter,
         setYearFilter, statusFilter, setStatusFilter, schoolYearFilter, setSchoolYearFilter, sectionFilter,
         setSectionFilter, hasNoteFilter, setHasNoteFilter, atRiskFilter, setAtRiskFilter, backgroundFilter,
-        setBackgroundFilter, activeFilterCount, viewMode, setViewMode, itemsPerPage,
+        setBackgroundFilter, activeFilterCount, viewMode, setViewMode, itemsPerPage, onFitItemsPerPage,
         isRefreshingData, sortConfig,
         enrollmentKeys, courseForm, setCourseForm, bulkWindowForm, setBulkWindowForm, isApplyingBulkWindow,
         isSyncingBulkKeys, settingsTab, setSettingsTab, showIdSwapModal,
@@ -1353,7 +1390,6 @@ const CareStaffPopulationPage = ({ functions, pendingProfileId, onProfileOpened,
                             openEditModal={openEditModal}
                             setStudentToDelete={setStudentToDelete}
                             setShowDeleteModal={setShowDeleteModal}
-                            renderCareStudentPaddingRows={renderCareStudentPaddingRows}
                             startIndex={startIndex}
                             endIndex={endIndex}
                             currentPage={currentPage}
@@ -1361,6 +1397,7 @@ const CareStaffPopulationPage = ({ functions, pendingProfileId, onProfileOpened,
                             totalPages={totalPages}
                             paginationItems={paginationItems}
                             itemsPerPage={itemsPerPage}
+                            onFitItemsPerPage={onFitItemsPerPage}
                             overviewLoading={overviewLoading}
                             populationOverview={populationOverview}
                         />
@@ -1417,7 +1454,7 @@ const CareStaffPopulationPage = ({ functions, pendingProfileId, onProfileOpened,
                         className="absolute inset-0 bg-transparent focus:outline-none cursor-default"
                     />
                     <div className="relative z-10 bg-white rounded-3xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.28)] w-full max-w-md overflow-hidden border border-slate-200/90 animate-scale-in">
-                        <div className="bg-gradient-to-r from-[#0a192f] via-[#112a5c] to-[#0a192f] p-5 px-6 flex justify-between items-center text-white border-b border-purple-900/40">
+                        <div className="bg-gradient-to-r from-[#0a192f] via-[#112a5c] to-[#0a192f] p-5 px-6 flex justify-between items-center text-white border-b border-white/10">
                             <div>
                                 <h3 className="font-extrabold text-base text-white">Archive Student</h3>
                                 <p className="text-purple-200/80 text-xs mt-0.5">Move student to archived storage.</p>
@@ -1514,6 +1551,12 @@ const CareStaffPopulationPage = ({ functions, pendingProfileId, onProfileOpened,
             />
 
             <StudentProfileModal
+                canArchiveRecords={canArchiveRecords}
+                onArchiveStudent={(student: any) => {
+                    setProfileViewStudent(null);
+                    setStudentToDelete(student);
+                    setShowDeleteModal(true);
+                }}
                 openEditModal={openEditModal}
                 profileCategoryIndex={profileCategoryIndex}
                 profileLoading={profileLoading}

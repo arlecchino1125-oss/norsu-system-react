@@ -20,6 +20,11 @@ import { requirePermission } from './permissionCheck.ts';
 import { sanitizePlainText } from './plainText.ts';
 import { enforceRateLimit } from '../_shared/rateLimit.ts';
 import { writeStaffAuditLog } from './staffAuditLog.ts';
+import {
+    fetchFullStudentByStudentId,
+    splitStudentProfilePatch,
+    upsertSatelliteTablesForStudent
+} from '../_shared/studentProfileData.ts';
 
 const corsHeaders = {
     'Access-Control-Allow-Origin': '*',
@@ -1335,7 +1340,8 @@ const updateCurrentStudent = async (
 
     // Only 'update-profile-completion' can still reach this: student_id is not in
     // STUDENT_PROFILE_EDIT_FIELDS, so an edit of a finished profile never renames.
-    if (newStudentId && newStudentId !== oldStudentId) {
+    const renamed = Boolean(newStudentId && newStudentId !== oldStudentId);
+    if (renamed && newStudentId) {
         const { count } = await adminClient.from('students').select('*', { count: 'exact', head: true }).eq('student_id', newStudentId);
         if (count && count > 0) throw new Error(`The Student ID ${newStudentId} is already in use.`);
 
@@ -1346,14 +1352,24 @@ const updateCurrentStudent = async (
         if (authError) throw new Error(`Failed to update authentication session with new Student ID. ${authError.message}`);
     }
 
-    const { data: updatedStudent, error } = await adminClient
-        .from('students')
-        .update(sanitizedPatch)
-        .eq('student_id', oldStudentId)
-        .select('*')
-        .maybeSingle();
+    const targetStudentId = renamed && newStudentId ? newStudentId : oldStudentId;
+    const { corePatch, satellitePatches } = splitStudentProfilePatch(sanitizedPatch);
+    if (renamed) {
+        delete corePatch.student_id;
+    }
 
-    if (error) throw error;
+    if (Object.keys(corePatch).length > 0) {
+        const { error } = await adminClient
+            .from('students')
+            .update(corePatch)
+            .eq('student_id', targetStudentId);
+
+        if (error) throw error;
+    }
+
+    await upsertSatelliteTablesForStudent(adminClient, targetStudentId, satellitePatches);
+
+    const updatedStudent = await fetchFullStudentByStudentId(adminClient, targetStudentId);
 
     if (createNotification) {
         await createProfileUpdateNotification(adminClient, student, updatedStudent, sanitizedPatch);
@@ -1361,7 +1377,7 @@ const updateCurrentStudent = async (
 
     return {
         success: true,
-        studentId: updatedStudent?.student_id || student.student_id,
+        studentId: updatedStudent?.student_id || targetStudentId,
         student: updatedStudent
     };
 };
@@ -1374,13 +1390,7 @@ const updateStudentProfileCompletion = async (adminClient: any, request: Request
     }
 
     const { student } = await getLinkedStudentForRequest(adminClient, request);
-    const { data: beforeProfile, error: beforeProfileError } = await adminClient
-        .from('students')
-        .select('*')
-        .eq('student_id', student.student_id)
-        .maybeSingle();
-
-    if (beforeProfileError) throw beforeProfileError;
+    const beforeProfile = await fetchFullStudentByStudentId(adminClient, student.student_id);
 
     let emailSynced = false;
     if (requestedEmail) {

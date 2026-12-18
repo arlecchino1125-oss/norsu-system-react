@@ -43,9 +43,9 @@ export const applySupportCategoryFilter = (query: any, category: string) => {
 
 // The paginated list for the selected tab/category only. Keyed by tab + category
 // + page upstream, so it legitimately refetches on those — but nothing else does.
-export async function fetchSupportListPage(tab: string, category: string, page: number) {
-    const from = (page - 1) * SUPPORT_REQUESTS_PAGE_SIZE;
-    const to = from + SUPPORT_REQUESTS_PAGE_SIZE - 1;
+export async function fetchSupportListPage(tab: string, category: string, page: number, pageSize: number = SUPPORT_REQUESTS_PAGE_SIZE) {
+    const from = (page - 1) * pageSize;
+    const to = from + pageSize - 1;
     let query: any = supabase
         .from('support_requests')
         .select(SUPPORT_REQUEST_COLUMNS, { count: 'exact' });

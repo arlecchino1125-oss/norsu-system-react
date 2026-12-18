@@ -4,9 +4,9 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createDeferredChannelCleanup } from '../../../../../lib/realtime';
 import { supabase } from '../../../../../lib/supabase';
 import {
-    Activity, Bell, Calendar, CheckCircle, ClipboardList,
-    Users, GraduationCap, HelpCircle, Send, BarChart2, ChevronRight, Zap
-} from 'lucide-react';
+    Activity, Bell, Calendar, CalendarCheck, CheckCircle, ClipboardList,
+    Users, GraduationCap, HeartHandshake, MessageSquare, Send, BarChart2, ChevronRight, LayoutDashboard
+} from '../../../../../components/icons/solarIcons';
 import LoadingSkeleton from '../../../../../components/ui/LoadingSkeleton';
 import {
     CARE_STAFF_ACTIVE_COUNSELING_STATUSES,
@@ -252,19 +252,19 @@ const renderActivityDetail = (detail: string, type: string) => {
 // Stat card typography/icon. Base classes are the desktop look; `max-lg:` overrides
 // give the compact two-column mobile grid stronger labels and smaller icons.
 const STAT_LABEL_CLASS =
-    'text-[11px] font-bold uppercase tracking-wider text-slate-400 max-lg:text-[10.5px] max-lg:tracking-wide max-lg:leading-tight max-lg:text-slate-700';
+    'text-[11px] font-bold uppercase tracking-wider text-slate-600 max-lg:text-[10.5px] max-lg:tracking-wide max-lg:leading-tight max-lg:text-slate-700';
 const STAT_VALUE_CLASS =
     'text-3xl font-extrabold text-slate-900 tracking-tight mt-1 max-lg:text-2xl';
 const STAT_ICON_CLASS =
-    'w-12 h-12 rounded-2xl text-white flex items-center justify-center shadow-xs shrink-0 max-lg:w-10 max-lg:h-10 max-lg:rounded-xl';
+    'w-11 h-11 rounded-2xl border border-white/95 bg-white/85 text-[#0c2348] shadow-[inset_0_1px_0_rgba(255,255,255,1),0_4px_10px_rgba(15,38,84,0.06)] flex items-center justify-center shrink-0 max-lg:w-10 max-lg:h-10 transition-colors duration-200 group-hover:bg-[#0c2348] group-hover:border-[#0c2348] group-hover:text-white';
 
 const renderActivityRow = (act: DashboardActivityItem) => (
     <div
         key={act.id}
-        className="flex items-center justify-between gap-3 p-3.5 max-lg:items-start max-lg:gap-2.5 max-lg:p-3 rounded-2xl bg-white border border-slate-200/60 border-l-[3.5px] border-l-[#2563EB] hover:bg-purple-50/20 hover:border-purple-200 transition-all duration-200 group"
+        className="flex items-center justify-between gap-3 p-3.5 max-lg:items-start max-lg:gap-2.5 max-lg:p-3 rounded-2xl bg-white border border-slate-200/80 hover:bg-slate-50/70 hover:border-slate-300 transition-colors duration-200 group"
     >
         <div className="flex items-center gap-3 max-lg:gap-2.5 min-w-0 flex-1">
-            <div className="w-9 h-9 max-lg:w-8 max-lg:h-8 rounded-xl bg-purple-50 flex items-center justify-center text-purple-600 shrink-0 group-hover:scale-105 transition-transform">
+            <div className="w-9 h-9 max-lg:w-8 max-lg:h-8 rounded-xl border border-slate-200/80 bg-slate-50 flex items-center justify-center text-[#0c2348] shrink-0 transition-colors group-hover:bg-[#0c2348] group-hover:border-[#0c2348] group-hover:text-white">
                 {act.icon}
             </div>
             <div className="min-w-0 flex-1">
@@ -277,7 +277,7 @@ const renderActivityRow = (act: DashboardActivityItem) => (
             </div>
         </div>
         <div className="text-right shrink-0 flex flex-col items-end gap-0.5 max-lg:gap-1">
-            <span className="text-[10px] font-extrabold uppercase tracking-widest text-purple-600 max-lg:text-[9.5px] max-lg:tracking-wider max-lg:rounded-full max-lg:bg-purple-50 max-lg:px-2 max-lg:py-0.5">
+            <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-600 max-lg:text-[9.5px] max-lg:tracking-wider max-lg:rounded-full max-lg:bg-slate-100 max-lg:px-2 max-lg:py-0.5">
                 {act.type === 'Profile' ? 'PROFILE' : act.type.toUpperCase()}
             </span>
             <span className="text-[11px] font-medium text-slate-400">
@@ -389,11 +389,11 @@ const CareStaffDashboardView: React.FC<CareStaffDashboardViewProps> = ({ setActi
                 initial={{ opacity: 0, y: -8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3, ease: 'easeOut' }}
-                className="lg:hidden bg-white rounded-3xl border border-slate-200/60 shadow-2xs p-4 shrink-0"
+                className="lg:hidden bg-white rounded-3xl border border-slate-200/80 shadow-2xs p-4 shrink-0"
             >
                 <div className="flex items-center gap-2.5 mb-3">
-                    <div className="w-7 h-7 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
-                        <Zap size={16} />
+                    <div className="w-7 h-7 rounded-lg border border-slate-200/80 bg-slate-50 text-[#0c2348] flex items-center justify-center shrink-0">
+                        <LayoutDashboard size={15} />
                     </div>
                     <h2 className="text-base font-bold text-slate-900 tracking-tight">Quick Actions</h2>
                 </div>
@@ -401,12 +401,12 @@ const CareStaffDashboardView: React.FC<CareStaffDashboardViewProps> = ({ setActi
                 <div className="grid grid-cols-2 gap-3">
                     <m.button
                         type="button"
-                        whileTap={{ scale: 0.97 }}
+                        whileTap={{ scale: 0.98 }}
                         onClick={() => setActiveTab('events')}
-                        className="flex flex-col items-center justify-center gap-2 min-h-[96px] p-3 rounded-2xl bg-[#EFF6FF]/80 border border-purple-100/80 active:bg-purple-100/70 transition-colors"
+                        className="group flex flex-col items-center justify-center gap-2 min-h-[96px] p-3 rounded-2xl bg-slate-50/70 border border-slate-200/80 hover:border-slate-300 active:bg-slate-100 transition-colors"
                     >
-                        <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-[#0284C7] shadow-2xs">
-                            <Calendar size={20} />
+                        <div className="w-10 h-10 bg-white border border-slate-200/80 rounded-xl flex items-center justify-center text-[#0c2348] shadow-2xs transition-colors group-hover:bg-[#0c2348] group-hover:text-white">
+                            <CalendarCheck size={20} />
                         </div>
                         <span className="text-[12.5px] font-bold text-slate-700 text-center leading-tight">
                             Schedule Event
@@ -415,11 +415,11 @@ const CareStaffDashboardView: React.FC<CareStaffDashboardViewProps> = ({ setActi
 
                     <m.button
                         type="button"
-                        whileTap={{ scale: 0.97 }}
+                        whileTap={{ scale: 0.98 }}
                         onClick={() => setActiveTab('events')}
-                        className="flex flex-col items-center justify-center gap-2 min-h-[96px] p-3 rounded-2xl bg-[#EFF6FF]/80 border border-purple-100/80 active:bg-purple-100/70 transition-colors"
+                        className="group flex flex-col items-center justify-center gap-2 min-h-[96px] p-3 rounded-2xl bg-slate-50/70 border border-slate-200/80 hover:border-slate-300 active:bg-slate-100 transition-colors"
                     >
-                        <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-[#2563EB] shadow-2xs">
+                        <div className="w-10 h-10 bg-white border border-slate-200/80 rounded-xl flex items-center justify-center text-[#0c2348] shadow-2xs transition-colors group-hover:bg-[#0c2348] group-hover:text-white">
                             <Send size={20} />
                         </div>
                         <span className="text-[12.5px] font-bold text-slate-700 text-center leading-tight">
@@ -430,9 +430,9 @@ const CareStaffDashboardView: React.FC<CareStaffDashboardViewProps> = ({ setActi
 
                 <m.button
                     type="button"
-                    whileTap={{ scale: 0.98 }}
+                    whileTap={{ scale: 0.99 }}
                     onClick={() => setActiveTab('analytics')}
-                    className="w-full mt-3 flex items-center justify-between gap-3 px-4 min-h-[48px] rounded-2xl bg-[#059669] active:bg-[#047857] text-white font-bold text-[13.5px] shadow-2xs transition-colors"
+                    className="w-full mt-3 flex items-center justify-between gap-3 px-4 min-h-[48px] rounded-2xl bg-[#0c2348] active:bg-[#163263] text-white font-bold text-[13.5px] shadow-2xs transition-colors"
                 >
                     <span className="flex items-center gap-2.5 min-w-0">
                         <BarChart2 size={18} className="shrink-0" />
@@ -460,7 +460,7 @@ const CareStaffDashboardView: React.FC<CareStaffDashboardViewProps> = ({ setActi
                 <m.div
                     variants={cardVariants}
                     whileHover={{ y: -3, transition: { duration: 0.2 } }}
-                    className="flex items-center justify-between max-lg:gap-2 rounded-2xl bg-white p-5 max-lg:p-3.5 border border-slate-200/60 border-t-[3.5px] border-t-[#10B981] shadow-2xs hover:shadow-md transition-all duration-200"
+                    className="care-glass-refract group flex items-center justify-between max-lg:gap-2 rounded-3xl p-5 max-lg:p-3.5 hover:shadow-md transition-all duration-200"
                 >
                     <div className="flex flex-col max-lg:min-w-0">
                         <span className={STAT_LABEL_CLASS}>
@@ -470,8 +470,8 @@ const CareStaffDashboardView: React.FC<CareStaffDashboardViewProps> = ({ setActi
                             {counts.students.toLocaleString()}
                         </span>
                     </div>
-                    <div className={`${STAT_ICON_CLASS} bg-[#10B981]`}>
-                        <GraduationCap size={22} />
+                    <div className={STAT_ICON_CLASS}>
+                        <GraduationCap size={21} />
                     </div>
                 </m.div>
 
@@ -479,7 +479,7 @@ const CareStaffDashboardView: React.FC<CareStaffDashboardViewProps> = ({ setActi
                 <m.div
                     variants={cardVariants}
                     whileHover={{ y: -3, transition: { duration: 0.2 } }}
-                    className="flex items-center justify-between max-lg:gap-2 rounded-2xl bg-white p-5 max-lg:p-3.5 border border-slate-200/60 border-t-[3.5px] border-t-[#2563EB] shadow-2xs hover:shadow-md transition-all duration-200"
+                    className="care-glass-refract group flex items-center justify-between max-lg:gap-2 rounded-3xl p-5 max-lg:p-3.5 hover:shadow-md transition-all duration-200"
                 >
                     <div className="flex flex-col max-lg:min-w-0">
                         <span className={`${STAT_LABEL_CLASS} mb-1`}>
@@ -490,7 +490,7 @@ const CareStaffDashboardView: React.FC<CareStaffDashboardViewProps> = ({ setActi
                                 <span className="text-2xl max-lg:text-xl font-extrabold text-slate-900 leading-none">
                                     {counts.counselingActive.toLocaleString()}
                                 </span>
-                                <span className="text-[9.5px] font-bold uppercase tracking-wider text-slate-400 max-lg:text-slate-500 mt-1">
+                                <span className="text-[9.5px] font-bold uppercase tracking-wider text-slate-500 mt-1">
                                     ACTIVE
                                 </span>
                             </div>
@@ -499,14 +499,14 @@ const CareStaffDashboardView: React.FC<CareStaffDashboardViewProps> = ({ setActi
                                 <span className="text-2xl max-lg:text-xl font-extrabold text-slate-900 leading-none">
                                     {counts.counselingCases.toLocaleString()}
                                 </span>
-                                <span className="text-[9.5px] font-bold uppercase tracking-wider text-slate-400 max-lg:text-slate-500 mt-1">
+                                <span className="text-[9.5px] font-bold uppercase tracking-wider text-slate-500 mt-1">
                                     CASES
                                 </span>
                             </div>
                         </div>
                     </div>
-                    <div className={`${STAT_ICON_CLASS} bg-[#2563EB]`}>
-                        <Users size={22} />
+                    <div className={STAT_ICON_CLASS}>
+                        <MessageSquare size={21} />
                     </div>
                 </m.div>
 
@@ -514,7 +514,7 @@ const CareStaffDashboardView: React.FC<CareStaffDashboardViewProps> = ({ setActi
                 <m.div
                     variants={cardVariants}
                     whileHover={{ y: -3, transition: { duration: 0.2 } }}
-                    className="flex items-center justify-between max-lg:gap-2 rounded-2xl bg-white p-5 max-lg:p-3.5 border border-slate-200/60 border-t-[3.5px] border-t-[#F59E0B] shadow-2xs hover:shadow-md transition-all duration-200"
+                    className="care-glass-refract group flex items-center justify-between max-lg:gap-2 rounded-3xl p-5 max-lg:p-3.5 hover:shadow-md transition-all duration-200"
                 >
                     <div className="flex flex-col max-lg:min-w-0">
                         <span className={STAT_LABEL_CLASS}>
@@ -524,8 +524,8 @@ const CareStaffDashboardView: React.FC<CareStaffDashboardViewProps> = ({ setActi
                             {counts.support.toLocaleString()}
                         </span>
                     </div>
-                    <div className={`${STAT_ICON_CLASS} bg-[#F59E0B]`}>
-                        <HelpCircle size={22} />
+                    <div className={STAT_ICON_CLASS}>
+                        <HeartHandshake size={21} />
                     </div>
                 </m.div>
 
@@ -533,7 +533,7 @@ const CareStaffDashboardView: React.FC<CareStaffDashboardViewProps> = ({ setActi
                 <m.div
                     variants={cardVariants}
                     whileHover={{ y: -3, transition: { duration: 0.2 } }}
-                    className="flex items-center justify-between max-lg:gap-2 rounded-2xl bg-white p-5 max-lg:p-3.5 border border-slate-200/60 border-t-[3.5px] border-t-[#0284C7] shadow-2xs hover:shadow-md transition-all duration-200"
+                    className="care-glass-refract group flex items-center justify-between max-lg:gap-2 rounded-3xl p-5 max-lg:p-3.5 hover:shadow-md transition-all duration-200"
                 >
                     <div className="flex flex-col max-lg:min-w-0">
                         <span className={STAT_LABEL_CLASS}>
@@ -543,8 +543,8 @@ const CareStaffDashboardView: React.FC<CareStaffDashboardViewProps> = ({ setActi
                             {counts.events.toLocaleString()}
                         </span>
                     </div>
-                    <div className={`${STAT_ICON_CLASS} bg-[#0284C7]`}>
-                        <Calendar size={22} />
+                    <div className={STAT_ICON_CLASS}>
+                        <CalendarCheck size={21} />
                     </div>
                 </m.div>
             </m.div>
@@ -557,12 +557,12 @@ const CareStaffDashboardView: React.FC<CareStaffDashboardViewProps> = ({ setActi
                 className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-5 lg:flex-1 lg:min-h-0"
             >
                 {/* Left: Recent Activity List */}
-                <div className="lg:col-span-2 bg-white rounded-3xl border border-slate-200/60 shadow-2xs p-4 sm:p-5 lg:p-6 flex flex-col min-h-0 overflow-hidden">
+                <div className="lg:col-span-2 bg-white rounded-3xl border border-slate-200/80 shadow-2xs p-4 sm:p-5 lg:p-6 flex flex-col min-h-0 overflow-hidden">
                     {/* Header */}
                     <div className="flex items-center justify-between max-lg:flex-wrap max-lg:gap-2 mb-4 shrink-0">
                         <div className="flex items-center gap-2.5 max-lg:min-w-0">
-                            <div className="w-7 h-7 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center max-lg:shrink-0">
-                                <Activity size={16} />
+                            <div className="w-7 h-7 rounded-lg border border-slate-200/80 bg-slate-50 text-[#0c2348] flex items-center justify-center max-lg:shrink-0">
+                                <Activity size={15} />
                             </div>
                             <h2 className="text-base font-bold text-slate-900 tracking-tight max-lg:truncate">Recent Activity</h2>
                         </div>
@@ -572,15 +572,15 @@ const CareStaffDashboardView: React.FC<CareStaffDashboardViewProps> = ({ setActi
                         {/* Mobile: Priority Alerts card is folded into this badge (same destination). */}
                         <m.button
                             type="button"
-                            whileTap={{ scale: 0.96 }}
+                            whileTap={{ scale: 0.98 }}
                             onClick={() => setActiveTab('population')}
                             aria-label={`${roleAlerts.profileUpdates.toLocaleString()} profile updates pending system review`}
-                            className="lg:hidden inline-flex items-center gap-1.5 shrink-0 min-h-[32px] px-3 rounded-full bg-purple-50 border border-purple-100 active:bg-purple-100 transition-colors"
+                            className="lg:hidden inline-flex items-center gap-1.5 shrink-0 min-h-[32px] px-3 rounded-full bg-slate-100 border border-slate-200 active:bg-slate-200 transition-colors"
                         >
-                            <span className="text-[12px] font-extrabold text-purple-700 leading-none">
+                            <span className="text-[12px] font-extrabold text-slate-900 leading-none">
                                 {roleAlerts.profileUpdates.toLocaleString()}
                             </span>
-                            <span className="text-[10px] font-bold uppercase tracking-wide text-purple-600 leading-none">
+                            <span className="text-[10px] font-bold uppercase tracking-wide text-slate-600 leading-none">
                                 Profile Updates
                             </span>
                         </m.button>
@@ -637,69 +637,69 @@ const CareStaffDashboardView: React.FC<CareStaffDashboardViewProps> = ({ setActi
                     renders at the top and Profile Updates moves into the Recent Activity header) */}
                 <div className="hidden lg:flex flex-col gap-4 lg:gap-5 min-h-0">
                     {/* Priority Alerts */}
-                    <div className="bg-white rounded-3xl border border-slate-200/60 shadow-2xs p-5 shrink-0">
+                    <div className="bg-white rounded-3xl border border-slate-200/80 shadow-2xs p-5 shrink-0">
                         <div className="flex items-center gap-2.5 mb-3.5">
-                            <div className="w-7 h-7 rounded-lg bg-rose-50 text-rose-500 flex items-center justify-center">
-                                <Bell size={16} />
+                            <div className="w-7 h-7 rounded-lg border border-slate-200/80 bg-slate-50 text-[#0c2348] flex items-center justify-center">
+                                <Bell size={15} />
                             </div>
                             <h2 className="text-base font-bold text-slate-900 tracking-tight">Priority Alerts</h2>
                         </div>
 
                         <m.button
-                            whileHover={{ scale: 1.01, x: 2 }}
+                            whileHover={{ y: -2, transition: { duration: 0.2 } }}
                             whileTap={{ scale: 0.99 }}
                             onClick={() => setActiveTab('population')}
-                            className="w-full flex items-center justify-between p-3.5 rounded-2xl border border-purple-200/70 border-l-[3.5px] border-l-[#2563EB] bg-purple-50/50 hover:bg-purple-100/50 transition-all text-left group"
+                            className="w-full flex items-center justify-between p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/70 hover:bg-slate-100/80 hover:border-slate-300 transition-colors text-left group"
                         >
                             <div>
-                                <p className="text-[14px] font-bold text-purple-900 group-hover:text-purple-950 transition-colors">
+                                <p className="text-[14px] font-bold text-slate-900 transition-colors">
                                     Profile Updates
                                 </p>
                                 <p className="text-[12px] font-medium text-slate-500 mt-0.5">
                                     Pending system review
                                 </p>
                             </div>
-                            <div className="px-3 py-1 rounded-lg bg-[#2563EB] text-white font-bold text-xs shadow-xs">
+                            <div className="px-3 py-1 rounded-lg bg-[#0c2348] text-white font-bold text-xs shadow-xs">
                                 {roleAlerts.profileUpdates.toLocaleString()}
                             </div>
                         </m.button>
                     </div>
 
                     {/* Quick Actions */}
-                    <div className="bg-white rounded-3xl border border-slate-200/60 shadow-2xs p-5 flex flex-col justify-between flex-1 min-h-0">
+                    <div className="bg-white rounded-3xl border border-slate-200/80 shadow-2xs p-5 flex flex-col justify-between flex-1 min-h-0">
                         <div>
                             <div className="flex items-center gap-2.5 mb-3.5">
-                                <div className="w-7 h-7 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
-                                    <Activity size={16} />
+                                <div className="w-7 h-7 rounded-lg border border-slate-200/80 bg-slate-50 text-[#0c2348] flex items-center justify-center">
+                                    <LayoutDashboard size={15} />
                                 </div>
                                 <h2 className="text-base font-bold text-slate-900 tracking-tight">Quick Actions</h2>
                             </div>
 
                             <div className="grid grid-cols-2 gap-3.5">
                                 <m.button
-                                    whileHover={{ y: -2 }}
-                                    whileTap={{ scale: 0.97 }}
+                                    whileHover={{ y: -2, transition: { duration: 0.2 } }}
+                                    whileTap={{ scale: 0.98 }}
                                     onClick={() => setActiveTab('events')}
-                                    className="flex flex-col items-center justify-center gap-2.5 p-4 rounded-2xl bg-slate-50/80 border border-slate-100 hover:border-purple-200 hover:bg-purple-50/40 hover:shadow-xs transition-all group cursor-pointer"
+                                    className="flex flex-col items-center justify-center gap-2.5 p-4 rounded-2xl bg-slate-50/70 border border-slate-200/80 hover:border-slate-300 hover:bg-slate-100/70 hover:shadow-xs transition-all group cursor-pointer"
                                 >
-                                    <div className="w-11 h-11 bg-white rounded-xl flex items-center justify-center text-[#0284C7] shadow-2xs group-hover:scale-110 group-hover:text-purple-600 transition-all duration-200">
-                                        <Calendar size={20} />
+                                    <div className="w-11 h-11 bg-white border border-slate-200/80 rounded-xl flex items-center justify-center text-[#0c2348] shadow-2xs group-hover:bg-[#0c2348] group-hover:border-[#0c2348] group-hover:text-white transition-colors duration-200">
+                                        <CalendarCheck size={20} />
                                     </div>
-                                    <span className="text-xs font-bold text-slate-700 group-hover:text-purple-900 transition-colors text-center">
+                                    <span className="text-xs font-bold text-slate-700 group-hover:text-slate-900 transition-colors text-center">
                                         Schedule Event
                                     </span>
                                 </m.button>
 
                                 <m.button
-                                    whileHover={{ y: -2 }}
-                                    whileTap={{ scale: 0.97 }}
+                                    whileHover={{ y: -2, transition: { duration: 0.2 } }}
+                                    whileTap={{ scale: 0.98 }}
                                     onClick={() => setActiveTab('events')}
-                                    className="flex flex-col items-center justify-center gap-2.5 p-4 rounded-2xl bg-slate-50/80 border border-slate-100 hover:border-purple-200 hover:bg-purple-50/40 hover:shadow-xs transition-all group cursor-pointer"
+                                    className="flex flex-col items-center justify-center gap-2.5 p-4 rounded-2xl bg-slate-50/70 border border-slate-200/80 hover:border-slate-300 hover:bg-slate-100/70 hover:shadow-xs transition-all group cursor-pointer"
                                 >
-                                    <div className="w-11 h-11 bg-white rounded-xl flex items-center justify-center text-[#2563EB] shadow-2xs group-hover:scale-110 group-hover:text-purple-600 transition-all duration-200">
+                                    <div className="w-11 h-11 bg-white border border-slate-200/80 rounded-xl flex items-center justify-center text-[#0c2348] shadow-2xs group-hover:bg-[#0c2348] group-hover:border-[#0c2348] group-hover:text-white transition-colors duration-200">
                                         <Send size={20} />
                                     </div>
-                                    <span className="text-xs font-bold text-slate-700 group-hover:text-purple-900 transition-colors text-center">
+                                    <span className="text-xs font-bold text-slate-700 group-hover:text-slate-900 transition-colors text-center">
                                         Send Notice
                                     </span>
                                 </m.button>
@@ -708,10 +708,10 @@ const CareStaffDashboardView: React.FC<CareStaffDashboardViewProps> = ({ setActi
 
                         {/* Open System Analytics CTA Button */}
                         <m.button
-                            whileHover={{ scale: 1.01 }}
-                            whileTap={{ scale: 0.98 }}
+                            whileHover={{ y: -1, transition: { duration: 0.2 } }}
+                            whileTap={{ scale: 0.99 }}
                             onClick={() => setActiveTab('analytics')}
-                            className="w-full mt-3.5 flex items-center justify-between px-4 py-3 rounded-2xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-[13.5px] shadow-2xs hover:shadow-md transition-all group cursor-pointer"
+                            className="w-full mt-3.5 flex items-center justify-between px-4 py-3 rounded-2xl bg-[#0c2348] hover:bg-[#163263] text-white font-bold text-[13.5px] shadow-2xs hover:shadow-md transition-all group cursor-pointer"
                         >
                             <div className="flex items-center gap-2.5">
                                 <BarChart2 size={18} />

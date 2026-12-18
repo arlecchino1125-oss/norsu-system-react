@@ -88,12 +88,16 @@ describe('CareStaffCounselingPage', () => {
         });
     });
 
-    it('presents counseling requests as a compact semantic list with their actions', () => {
+    it('presents counseling requests as a compact semantic list and opens actions in the detail modal on row click', () => {
         render(<CareStaffCounselingPage functions={{} as any} />);
 
         expect(screen.getByRole('table', { name: 'Counseling requests' })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Profile' })).not.toBeInTheDocument();
+
+        fireEvent.click(screen.getByText('Alex Reyes'));
+        expect(screen.getByRole('dialog')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Profile' })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'View Form' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Schedule Session' })).toBeInTheDocument();
     });
 
     it('renders the status pills toolbar with all v2 tabs and displays the pagination footer', () => {
@@ -121,8 +125,7 @@ describe('CareStaffCounselingPage', () => {
         expect(screen.getByText(/42010001/)).toBeInTheDocument();
 
         // Pagination footer
-        expect(screen.getByText(/Showing/i)).toBeInTheDocument();
-        expect(screen.getByText('1–1')).toBeInTheDocument();
+        expect(screen.getByText('Showing 1-1 of 1 request')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled();
         expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
     });

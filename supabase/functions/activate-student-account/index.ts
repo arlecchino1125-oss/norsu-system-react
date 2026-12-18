@@ -8,6 +8,10 @@ import {
     classifyNatActivationCompletion,
     requireApprovedNatActivation
 } from './natActivation.ts';
+import {
+    splitStudentProfilePatch,
+    upsertSatelliteTablesForStudent
+} from '../_shared/studentProfileData.ts';
 
 const STUDENT_ACTIVATION_SETTINGS_ROW_ID = 1;
 const DEFAULT_REQUIRE_ENROLLMENT_KEY = true;
@@ -394,12 +398,19 @@ const upsertStudentRow = async (
             ...(shouldPreserveExistingFlags && existingStudent.has_seen_tour ? { has_seen_tour: true } : {})
         };
 
-        const { error: updateError } = await adminClient
-            .from('students')
-            .update(updatePayload)
-            .eq('student_id', studentId);
+        const { corePatch, satellitePatches } = splitStudentProfilePatch(updatePayload);
+        delete corePatch.student_id;
 
-        if (updateError) throw updateError;
+        if (Object.keys(corePatch).length > 0) {
+            const { error: updateError } = await adminClient
+                .from('students')
+                .update(corePatch)
+                .eq('student_id', studentId);
+
+            if (updateError) throw updateError;
+        }
+
+        await upsertSatelliteTablesForStudent(adminClient, studentId, satellitePatches);
         return existingStudent;
     }
 
@@ -415,11 +426,17 @@ const upsertStudentRow = async (
             : false
     };
 
+    const { corePatch, satellitePatches } = splitStudentProfilePatch(insertPayload);
+
     const { error: insertError } = await adminClient
         .from('students')
-        .insert([insertPayload]);
+        .insert([{ ...corePatch, student_id: studentId }]);
 
     if (insertError) throw insertError;
+
+    await upsertSatelliteTablesForStudent(adminClient, studentId, satellitePatches, {
+        ensureAllActiveTables: true
+    });
     return null;
 };
 

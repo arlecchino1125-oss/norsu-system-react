@@ -1,4 +1,5 @@
 import { supabase } from '../../../../lib/supabase';
+import { flattenStudentProfileRow } from '../../../../lib/studentProfileRecord';
 
 // The counseling_evaluation_* tables were added after src/types/database.ts was
 // last generated, so the typed client does not know them yet. Route through an
@@ -199,17 +200,20 @@ export const getCounselingEvaluations = async (): Promise<CounselingEvaluationRe
             `id, form_id, counseling_request_id, student_id, student_name, department, course, year_level, submitted_at,
              counseling_requests(id, created_at, scheduled_date),
              counseling_evaluation_answers(question_id, answer_value, answer_text),
-             students(sex, gender_identity)`
+             students(student_profile_personal(sex, gender_identity))`
         )
         .order('submitted_at', { ascending: false })
         .limit(10000);
 
     if (error) throw error;
     // ponytail: flatten students join into top-level sex/gender_identity
-    return ((data ?? []) as any[]).map(row => ({
-        ...row,
-        sex: row.students?.sex ?? null,
-        gender_identity: row.students?.gender_identity ?? null,
-        students: undefined
-    })) as CounselingEvaluationResponse[];
+    return ((data ?? []) as any[]).map(row => {
+        const flatStudent = flattenStudentProfileRow(row.students);
+        return {
+            ...row,
+            sex: flatStudent?.sex ?? null,
+            gender_identity: flatStudent?.gender_identity ?? null,
+            students: undefined
+        };
+    }) as CounselingEvaluationResponse[];
 };

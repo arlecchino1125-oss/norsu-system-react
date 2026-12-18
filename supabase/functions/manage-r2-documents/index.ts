@@ -209,20 +209,33 @@ const resolveViewResource = async (
     if (locator.category === 'profile-photo' || locator.category.startsWith('claim-')) {
         const field = PROFILE_FIELDS[locator.category as R2DocumentCategory];
         if (!field) throw new Error('Unsupported profile document.');
+        const trimmedStudentId = String(locator.studentId || '').trim();
         const { data, error } = await adminClient
             .from('students')
-            .select(`id, department, ${field}`)
-            .eq('student_id', String(locator.studentId || '').trim())
+            .select('id, department, profile_picture_url')
+            .eq('student_id', trimmedStudentId)
             .maybeSingle();
         if (error) throw error;
         if (!data?.id) throw new Error('Student document not found.');
+
+        let storedReference = String(data.profile_picture_url || '');
+        if (locator.category !== 'profile-photo') {
+            const { data: claimRow, error: claimError } = await adminClient
+                .from('student_profile_socio_economic')
+                .select(field)
+                .eq('student_id', trimmedStudentId)
+                .maybeSingle();
+            if (claimError) throw claimError;
+            storedReference = String((claimRow as Record<string, unknown> | null)?.[field] || '');
+        }
+
         return {
             resource: {
                 category: locator.category as R2DocumentCategory,
                 studentDbId: Number(data.id),
                 department: data.department || null
             },
-            storedReference: String(data[field] || ''),
+            storedReference,
             legacyBucket: locator.category === 'profile-photo' ? 'profile-pictures' : 'support_documents'
         };
     }

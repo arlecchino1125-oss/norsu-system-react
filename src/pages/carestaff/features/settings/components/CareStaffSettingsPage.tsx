@@ -42,10 +42,10 @@ const CareStaffSettingsPage = ({
             updateStaffProfileName={updateStaffProfileName}
             showToast={showToastMessage}
         />
-        <div className="rounded-xl md:rounded-3xl border border-purple-100/80 bg-white md:bg-white/90 p-3.5 md:p-6 shadow-2xs md:shadow-sm backdrop-blur-sm">
+        <div className="rounded-xl md:rounded-3xl border border-slate-200/80 bg-white md:bg-white/90 p-3.5 md:p-6 shadow-2xs md:shadow-sm backdrop-blur-sm">
             <div className="flex flex-row items-start justify-between gap-3 md:gap-4">
                 <div className="max-w-3xl min-w-0 flex-1">
-                    <p className="text-[9.5px] md:text-[11px] font-bold uppercase tracking-[0.16em] md:tracking-[0.2em] text-purple-500/80">Student Activation Policy</p>
+                    <p className="text-[9.5px] md:text-[11px] font-bold uppercase tracking-[0.16em] md:tracking-[0.2em] text-slate-500">Student Activation Policy</p>
                     <h2 className="mt-1 md:mt-2 text-sm md:text-xl font-extrabold md:font-bold text-slate-900 leading-snug">Require enrollment keys before Student Portal activation</h2>
                     <p className="mt-1.5 md:mt-2 text-[11px] md:text-sm leading-snug md:leading-relaxed text-slate-500">
                         When this is turned on, students must match an uploaded enrollment key before their Student Portal account can be activated.
@@ -73,11 +73,7 @@ const CareStaffSettingsPage = ({
                     </span>
                 </button>
             </div>
-            <div className={`mt-3 md:mt-5 rounded-xl md:rounded-2xl border px-3 py-2.5 md:p-4 ${
-                studentActivationPolicy.requireEnrollmentKey
-                    ? 'border-emerald-100 bg-emerald-50/70'
-                    : 'border-amber-100 bg-amber-50/80'
-            }`}>
+            <div className="mt-3 md:mt-5 rounded-xl md:rounded-2xl border border-slate-200/80 bg-slate-50/80 px-3 py-2.5 md:p-4">
                 <p className="text-xs md:text-sm font-semibold text-slate-800 leading-snug">
                     Current mode:{' '}
                     <span className={studentActivationPolicy.requireEnrollmentKey ? 'text-emerald-700' : 'text-amber-700'}>

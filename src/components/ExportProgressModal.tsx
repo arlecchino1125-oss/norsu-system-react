@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle2, FileArchive, FileSpreadsheet, FileText, Loader2 } from 'lucide-react';
+import { CheckCircle2, FileArchive, FileSpreadsheet, FileText, Loader2 } from './icons/solarIcons';
 
 export interface ExportProgressState {
     isExporting: boolean;

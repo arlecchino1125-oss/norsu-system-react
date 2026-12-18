@@ -5,13 +5,13 @@ import SelectFilter from './SelectFilter';
 export interface CascadeFilterBarProps {
   courseOptions: string[];
   yearOptions: string[];
-  sectionOptions: string[];
+  sectionOptions?: string[];
   selectedCourse: string;
   selectedYear: string;
-  selectedSection: string;
+  selectedSection?: string;
   onCourseChange: (value: string) => void;
   onYearChange: (value: string) => void;
-  onSectionChange: (value: string) => void;
+  onSectionChange?: (value: string) => void;
   onReset: () => void;
   courseLabel?: string;
   yearLabel?: string;
@@ -24,22 +24,17 @@ export interface CascadeFilterBarProps {
 export default function CascadeFilterBar({
   courseOptions,
   yearOptions,
-  sectionOptions,
   selectedCourse,
   selectedYear,
-  selectedSection,
   onCourseChange,
   onYearChange,
-  onSectionChange,
   onReset,
   courseLabel = 'Course',
   yearLabel = 'Year',
-  sectionLabel = 'Section',
   allCourseLabel = 'All Courses',
-  allYearLabel = 'All Years',
-  allSectionLabel = 'All Sections'
+  allYearLabel = 'All Years'
 }: CascadeFilterBarProps) {
-  const hasActiveFilters = selectedCourse !== 'All' || selectedYear !== 'All' || selectedSection !== 'All';
+  const hasActiveFilters = selectedCourse !== 'All' || selectedYear !== 'All';
 
   return (
     <FilterBar className="rounded-2xl border border-slate-200 bg-white/90 px-4 py-3 shadow-sm">
@@ -63,15 +58,6 @@ export default function CascadeFilterBar({
         options={[
           { label: allYearLabel, value: 'All' },
           ...yearOptions.map((value) => ({ label: value, value }))
-        ]}
-      />
-      <SelectFilter
-        label={sectionLabel}
-        value={selectedSection}
-        onChange={onSectionChange}
-        options={[
-          { label: allSectionLabel, value: 'All' },
-          ...sectionOptions.map((value) => ({ label: `Sec ${value}`, value }))
         ]}
       />
       {hasActiveFilters ? (

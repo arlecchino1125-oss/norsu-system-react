@@ -48,7 +48,7 @@ describe('deptService.getStudentsPage', () => {
 
         expect(fromMock).toHaveBeenCalledWith('students_directory');
         expect(queryMock.select).toHaveBeenCalledWith(
-            'id, student_id, first_name, middle_name, last_name, suffix, email, mobile, sex, address, street, city, province, zip_code, year_level, status, profile_completed, profile_picture_url, department, course, section',
+            'id, student_id, first_name, middle_name, last_name, suffix, email, mobile, sex, address, street, city, province, zip_code, year_level, status, profile_completed, profile_picture_url, department, course',
             { count: 'exact' }
         );
         expect(queryMock.eq).toHaveBeenCalledWith('department', 'CAS');

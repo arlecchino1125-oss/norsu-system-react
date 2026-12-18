@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Download, NotebookPen, NotebookText, Undo2 } from 'lucide-react';
+import { Download, NotebookPen, NotebookText, Undo2 } from '../../../../../components/icons/solarIcons';
 import { supabase } from '../../../../../lib/supabase';
 import { Button } from '../../../../../components/ui/Button';
 import Modal from '../../../../../components/ui/Modal';

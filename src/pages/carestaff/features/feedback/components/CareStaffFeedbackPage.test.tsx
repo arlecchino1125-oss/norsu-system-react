@@ -31,6 +31,8 @@ describe('CareStaffFeedbackPage', () => {
             {
                 id: 'csm-1',
                 student: 'Angely Tijares',
+                student_id: '2026-0001',
+                client_type: 'Student',
                 rating: 4,
                 comment: 'It very helps to the students',
                 date: '2026-10-07T08:00:00.000Z',
@@ -40,6 +42,8 @@ describe('CareStaffFeedbackPage', () => {
             {
                 id: 'csm-2',
                 student: 'Dannah Kate Vallespin',
+                student_id: '2026-0002',
+                client_type: 'Student',
                 rating: 4,
                 comment: 'N/A',
                 date: '2026-10-07T09:00:00.000Z',
@@ -56,6 +60,8 @@ describe('CareStaffFeedbackPage', () => {
             {
                 id: 'csm-1',
                 student_name: 'Angely Tijares',
+                student_id: '2026-0001',
+                email: 'angely@example.com',
                 service_availed: 'Scholarship Inquiry',
                 client_type: 'Student',
                 sex: 'Female',
@@ -92,19 +98,28 @@ describe('CareStaffFeedbackPage', () => {
         mockUseCareStaffFeedback.mockReturnValue(baseHookData);
     });
 
-    it('renders General (CSM) feedback cards and compact rating summary', () => {
+    it('keeps General (CSM) feedback anonymous with only Client Type, Service Availed, Submitted, and Rating columns', () => {
         render(<CareStaffFeedbackPage functions={{ showToast: vi.fn() }} />);
 
         expect(screen.getByText('Feedback Center')).toBeInTheDocument();
-        expect(screen.getByText('3.5')).toBeInTheDocument();
-        expect(screen.getByText('Angely Tijares')).toBeInTheDocument();
-        expect(screen.getByText('Scholarship Inquiry')).toBeInTheDocument();
+        const headers = screen.getAllByRole('columnheader').map((el) => el.textContent?.trim()).filter(Boolean);
+        expect(headers).toEqual(['Client Type', 'Service Availed', 'Submitted', 'Rating']);
 
-        fireEvent.click(screen.getByText('Angely Tijares'));
+        expect(screen.queryByText('Angely Tijares')).not.toBeInTheDocument();
+        expect(screen.queryByText('Dannah Kate Vallespin')).not.toBeInTheDocument();
+        expect(screen.queryByText('2026-0001')).not.toBeInTheDocument();
+        expect(screen.queryByText('2026-0002')).not.toBeInTheDocument();
+        expect(screen.getByText('Scholarship Inquiry')).toBeInTheDocument();
+        expect(screen.queryByText('It very helps to the students')).not.toBeInTheDocument();
+
+        fireEvent.click(screen.getByText('Scholarship Inquiry'));
         expect(setViewingCSM).toHaveBeenCalledWith(baseHookData.rawGeneralData[0]);
+        expect(screen.getByText('Anonymous Respondent')).toBeInTheDocument();
+        expect(screen.queryByText('Angely Tijares')).not.toBeInTheDocument();
+        expect(screen.queryByText('angely@example.com')).not.toBeInTheDocument();
     });
 
-    it('toggles mobile Criteria & Qualitative Insights in Events view', () => {
+    it('tucks rating distribution and Likert criteria statistics inside the View Insights modal', () => {
         mockUseCareStaffFeedback.mockReturnValue({
             ...baseHookData,
             currentView: 'Events'
@@ -112,15 +127,19 @@ describe('CareStaffFeedbackPage', () => {
 
         render(<CareStaffFeedbackPage functions={{ showToast: vi.fn() }} />);
 
-        const toggleBtn = screen.getByRole('button', { name: /Criteria & Qualitative Insights/i });
-        expect(toggleBtn).toHaveAttribute('aria-expanded', 'false');
+        const headers = screen.getAllByRole('columnheader').map((el) => el.textContent?.trim()).filter(Boolean);
+        expect(headers).toEqual(['Event / Activity', 'Program', 'Submitted', 'Rating']);
+        expect(screen.queryByText('Angely Tijares')).not.toBeInTheDocument();
+        expect(screen.queryByText('2026-0001')).not.toBeInTheDocument();
+        expect(screen.queryByText(/Likert Criteria Statistics/i)).not.toBeInTheDocument();
 
-        fireEvent.click(toggleBtn);
-        expect(toggleBtn).toHaveAttribute('aria-expanded', 'true');
+        fireEvent.click(screen.getByRole('button', { name: /View Insights/i }));
+        expect(screen.getByRole('dialog')).toBeInTheDocument();
+        expect(screen.getByText('3.5')).toBeInTheDocument();
         expect(screen.getByText(/Likert Criteria Statistics/i)).toBeInTheDocument();
     });
 
-    it('shortens course name on mobile inside EvaluationFormModal', () => {
+    it('keeps EvaluationFormModal anonymous while shortening course name on mobile', () => {
         mockUseCareStaffFeedback.mockReturnValue({
             ...baseHookData,
             currentView: 'Events',
@@ -137,6 +156,7 @@ describe('CareStaffFeedbackPage', () => {
 
         render(<CareStaffFeedbackPage functions={{ showToast: vi.fn() }} />);
 
+        expect(screen.queryByText('Jenivic Fabillar')).not.toBeInTheDocument();
         expect(screen.getByText('BSED - Math')).toBeInTheDocument();
         expect(screen.getByText('Bachelor of Secondary Education - Major in Mathematics (BSED - Math)')).toBeInTheDocument();
     });

@@ -1,19 +1,22 @@
 import {
-    Activity,
     Award,
     BarChart2,
     BookOpen,
-    Calendar,
-    CheckCircle,
+    CalendarCheck,
+    CalendarDays,
+    ClipboardCheck,
     ClipboardList,
     Download,
-    FileText,
     HeartHandshake,
+    Home,
     LayoutDashboard,
+    MessageSquare,
+    MessageSquareMore,
+    Settings,
     Shield,
-    Star,
-    Users
-} from 'lucide-react';
+    Users,
+    Users2
+} from '../../components/icons/solarIcons';
 import type { ActiveTab, NavSection } from './types';
 
 export const PROFILE_NOTIFICATION_ACTIONS = [
@@ -53,8 +56,8 @@ export const CARE_STAFF_REFRESHABLE_TABS = new Set<ActiveTab>([
 export const NAV_SECTIONS: NavSection[] = [
     {
         items: [
-            { tab: 'home', icon: LayoutDashboard, label: 'Home' },
-            { tab: 'dashboard', icon: Activity, label: 'Dashboard' }
+            { tab: 'home', icon: Home, label: 'Home' },
+            { tab: 'dashboard', icon: LayoutDashboard, label: 'Dashboard' }
         ]
     },
     {
@@ -69,11 +72,11 @@ export const NAV_SECTIONS: NavSection[] = [
         title: 'Services',
         withDivider: true,
         items: [
-            { tab: 'nat', icon: FileText, label: 'NAT Management' },
-            { tab: 'counseling', icon: Users, label: 'Counseling' },
-            { tab: 'support', icon: CheckCircle, label: 'Support Requests' },
-            { tab: 'events', icon: Calendar, label: 'Events' },
-            { tab: 'calendar', icon: Calendar, label: 'Calendar' },
+            { tab: 'nat', icon: ClipboardCheck, label: 'NAT Management' },
+            { tab: 'counseling', icon: MessageSquare, label: 'Counseling' },
+            { tab: 'support', icon: HeartHandshake, label: 'Support Requests' },
+            { tab: 'events', icon: CalendarCheck, label: 'Events' },
+            { tab: 'calendar', icon: CalendarDays, label: 'Calendar' },
             { tab: 'scholarship', icon: Award, label: 'Scholarships' },
             { tab: 'export_center', icon: Download, label: 'Export Center' }
         ]
@@ -83,9 +86,9 @@ export const NAV_SECTIONS: NavSection[] = [
         withDivider: true,
         items: [
             { tab: 'forms', icon: ClipboardList, label: 'Forms' },
-            { tab: 'peer_facilitators', icon: HeartHandshake, label: 'Peer Facilitators' },
-            { tab: 'feedback', icon: Star, label: 'Feedback' },
-            { tab: 'settings', icon: Shield, label: 'Settings' },
+            { tab: 'peer_facilitators', icon: Users2, label: 'Peer Facilitators' },
+            { tab: 'feedback', icon: MessageSquareMore, label: 'Feedback' },
+            { tab: 'settings', icon: Settings, label: 'Settings' },
             { tab: 'audit', icon: Shield, label: 'Audit Logs' },
             { tab: 'logbook', icon: BookOpen, label: 'Office Logbook' }
         ]

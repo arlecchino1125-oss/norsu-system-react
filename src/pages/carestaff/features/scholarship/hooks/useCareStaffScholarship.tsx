@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { supabase } from '../../../../../lib/supabase';
+import { flattenStudentProfileRow } from '../../../../../lib/studentProfileRecord';
 import { exportToExcel } from '../../../../../utils/dashboardUtils';
 import { useSupabaseData } from '../../../../../hooks/useSupabaseData';
 import { Scholarship } from '../../../../../types/models';
@@ -64,13 +65,29 @@ const fetchApplicantsByScholarship = async (scholarshipId: string) => {
 
     const { data: students, error: studentsError } = await supabase
         .from('students')
-        .select('student_id, first_name, last_name, middle_name, suffix, sex, dob, course, year_level, father_name, father_last_name, father_given_name, father_middle_name, mother_name, mother_last_name, mother_given_name, mother_middle_name, street, address, zip_code, mobile, email, is_pwd, pwd_type, indigenous_group')
+        .select([
+            'student_id',
+            'first_name',
+            'last_name',
+            'middle_name',
+            'suffix',
+            'course',
+            'year_level',
+            'email',
+            'student_profile_personal(sex, dob, street, zip_code, mobile)',
+            'student_profile_family(father_last_name, father_given_name, father_middle_name, mother_last_name, mother_given_name, mother_middle_name)',
+            'student_profile_socio_economic(is_pwd, pwd_type, indigenous_group)',
+            'student_profile_legacy(address, father_name, mother_name)'
+        ].join(', '))
         .in('student_id', studentIds);
     if (studentsError) throw studentsError;
 
     const studentMap = new Map<string, ScholarshipApplicantStudent>();
-    ((students || []) as ScholarshipApplicantStudent[]).forEach((student) => {
-        studentMap.set(student.student_id, student);
+    ((students || []) as any[]).forEach((student) => {
+        const flattened = flattenStudentProfileRow<ScholarshipApplicantStudent>(student);
+        if (flattened) {
+            studentMap.set(flattened.student_id, flattened);
+        }
     });
 
     return applications.map((application) => ({

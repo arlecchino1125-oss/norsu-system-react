@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react';
+import type { LucideIcon } from '../../components/icons/solarIcons';
 
 type ToastType = 'success' | 'error' | 'info';
 export type ToastHandler = (msg: string, type?: ToastType) => void;

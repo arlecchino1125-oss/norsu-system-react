@@ -49,7 +49,7 @@ export default function StaffAccountSecurityPage({
 
     return (
         <div data-care-theme="blue" className="space-y-2.5 md:space-y-6 animate-fade-in">
-            <div className="rounded-xl md:rounded-3xl bg-gradient-to-r md:bg-gradient-to-br from-[#0a192f] via-[#112a5c] to-[#0a192f] md:from-slate-900 md:via-blue-900 md:to-indigo-950 px-3.5 py-3 md:p-6 text-white shadow-sm md:shadow-lg md:shadow-blue-900/20 border border-blue-900/40 md:border-0">
+            <div className="rounded-xl md:rounded-3xl bg-gradient-to-r md:bg-gradient-to-br from-[#0a192f] via-[#112a5c] to-[#0a192f] md:from-slate-900 md:via-blue-900 md:to-indigo-950 px-3.5 py-3 md:p-6 text-white shadow-sm md:shadow-lg md:shadow-blue-900/20 border border-white/10 md:border-0">
                 <div className="flex items-center justify-between gap-2">
                     <p className="text-[9.5px] md:text-[11px] font-bold uppercase tracking-[0.18em] md:tracking-[0.2em] text-blue-200/75 md:text-blue-200/70">Profile &amp; Settings</p>
                 </div>
