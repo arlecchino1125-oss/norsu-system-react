@@ -28,7 +28,6 @@ export const useStudentEventsData = ({ personalInfo }: UseStudentEventsDataArgs)
                 course: personalInfo?.course,
                 year: personalInfo?.year,
                 year_level: personalInfo?.year_level,
-                section: personalInfo?.section,
                 status: personalInfo?.status
             };
             const activeEvents = rawEvents.filter((ev: any) => (
@@ -43,7 +42,6 @@ export const useStudentEventsData = ({ personalInfo }: UseStudentEventsDataArgs)
         rawEvents,
         personalInfo?.course,
         personalInfo?.department,
-        personalInfo?.section,
         personalInfo?.status,
         personalInfo?.year,
         personalInfo?.year_level

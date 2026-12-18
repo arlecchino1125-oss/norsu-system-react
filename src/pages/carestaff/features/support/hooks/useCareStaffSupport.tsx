@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useCareFitPageSize } from '../../../components/CareUnifiedList';
 import { supabase } from '../../../../../lib/supabase';
+import { flattenStudentProfileRow } from '../../../../../lib/studentProfileRecord';
 import { createDeferredChannelCleanup } from '../../../../../lib/realtime';
 import { invokeEdgeFunction } from '../../../../../lib/invokeEdgeFunction';
 import { sendTransactionalEmailNotification } from '../../../../../lib/transactionalEmail';
@@ -45,20 +46,11 @@ const SUPPORT_STUDENT_COLUMNS = [
     'last_name',
     'middle_name',
     'suffix',
-    'dob',
-    'mobile',
     'email',
-    'address',
-    'street',
-    'city',
-    'province',
-    'zip_code',
-    'region',
     'course',
     'year_level',
-    'priority_course',
-    'alt_course_1',
-    'alt_course_2'
+    'student_profile_personal(dob, mobile, street, city, province, zip_code, region)',
+    'student_profile_legacy(address, priority_course, alt_course_1, alt_course_2)'
 ].join(', ');
 
 const sortSupportByCreatedAt = (rows: any[]) =>
@@ -242,7 +234,7 @@ export function useCareStaffSupport({ functions, refreshSignal = 0 }: any) {
         setSelectedStudent(null);
         if (req.student_id) {
             const { data } = await supabase.from('students').select(SUPPORT_STUDENT_COLUMNS).eq('student_id', req.student_id).maybeSingle();
-            setSelectedStudent(data);
+            setSelectedStudent(flattenStudentProfileRow(data));
         }
         setLetterFile(null);
         setShowSupportModal(true);

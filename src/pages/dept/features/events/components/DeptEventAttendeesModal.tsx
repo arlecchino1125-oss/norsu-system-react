@@ -21,7 +21,7 @@ export function DeptEventAttendeesModal(props: any) {
         showEventAttendees, setShowEventAttendees, deptAttendees = [],
         yearLevelFilter, setYearLevelFilter,
         deptCourseFilter, setDeptCourseFilter,
-        deptSectionFilter, setDeptSectionFilter,
+        setDeptSectionFilter,
         exportToExcel, showToastMessage
     } = props;
 
@@ -40,7 +40,7 @@ export function DeptEventAttendeesModal(props: any) {
             }
             return [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0]));
         };
-        return { years: tally('year_level'), courses: tally('course'), sections: tally('section') };
+        return { years: tally('year_level'), courses: tally('course') };
     }, [deptAttendees]);
 
     const filtered = useMemo(() => {
@@ -48,18 +48,17 @@ export function DeptEventAttendeesModal(props: any) {
         return (deptAttendees as any[]).filter((row) => {
             if (yearLevelFilter !== 'All' && row.year_level !== yearLevelFilter) return false;
             if (deptCourseFilter !== 'All' && row.course !== deptCourseFilter) return false;
-            if (deptSectionFilter !== 'All' && row.section !== deptSectionFilter) return false;
             if (!term) return true;
             return `${row.student_name ?? ''} ${row.student_id ?? ''}`.toLowerCase().includes(term);
         });
-    }, [deptAttendees, yearLevelFilter, deptCourseFilter, deptSectionFilter, search]);
+    }, [deptAttendees, yearLevelFilter, deptCourseFilter, search]);
 
     const completedCount = useMemo(
         () => (deptAttendees as any[]).filter((row) => row.time_out).length,
         [deptAttendees]
     );
 
-    const hasFilters = yearLevelFilter !== 'All' || deptCourseFilter !== 'All' || deptSectionFilter !== 'All' || search.trim() !== '';
+    const hasFilters = yearLevelFilter !== 'All' || deptCourseFilter !== 'All' || search.trim() !== '';
     const totalPages = Math.max(1, Math.ceil(filtered.length / ATTENDEES_PER_PAGE));
     const currentPage = Math.min(page, totalPages);
     const pageStart = (currentPage - 1) * ATTENDEES_PER_PAGE;
@@ -81,14 +80,13 @@ export function DeptEventAttendeesModal(props: any) {
 
     const handleExport = () => {
         if (filtered.length === 0) return;
-        const headers = ['Student ID', 'Student Name', 'College', 'Course', 'Year Level', 'Section', 'Time In', 'Time Out', 'Status'];
+        const headers = ['Student ID', 'Student Name', 'College', 'Course', 'Year Level', 'Time In', 'Time Out', 'Status'];
         const rows = filtered.map((a: any) => [
             a.student_id || '',
             a.student_name || '',
             a.department || '',
             a.course || '',
             a.year_level || '',
-            a.section || '',
             a.time_in ? new Date(a.time_in).toLocaleString() : '',
             a.time_out ? new Date(a.time_out).toLocaleString() : '-',
             a.time_out ? 'Completed' : 'Still In'
@@ -164,11 +162,6 @@ export function DeptEventAttendeesModal(props: any) {
                             {options.courses.map(([value, count]) => <option key={value} value={value}>{value} ({count})</option>)}
                         </select>
 
-                        <select aria-label="Filter by section" className={selectClass} value={deptSectionFilter} onChange={(e) => { setDeptSectionFilter(e.target.value); setPage(1); }}>
-                            <option value="All">All sections</option>
-                            {options.sections.map(([value, count]) => <option key={value} value={value}>Sec {value} ({count})</option>)}
-                        </select>
-
                         {hasFilters && (
                             <button type="button" onClick={resetFilters} className="rounded-lg px-2.5 py-1.5 text-xs font-bold text-gray-500 underline-offset-2 hover:underline dark:text-gray-400">
                                 Clear
@@ -188,7 +181,7 @@ export function DeptEventAttendeesModal(props: any) {
                                 <tr>
                                     <th scope="col" className={th}>Student</th>
                                     <th scope="col" className={th}>Course</th>
-                                    <th scope="col" className={th}>Year / Sec</th>
+                                    <th scope="col" className={th}>Year Level</th>
                                     <th scope="col" className={th}>Time In</th>
                                     <th scope="col" className={th}>Time Out</th>
                                     <th scope="col" className={th}>Status</th>
@@ -209,7 +202,7 @@ export function DeptEventAttendeesModal(props: any) {
                                             <span className="block truncate" title={att.course || undefined}>{att.course || '-'}</span>
                                         </td>
                                         <td className="whitespace-nowrap px-4 py-2.5 text-xs font-medium text-gray-600 dark:text-gray-400">
-                                            {att.year_level || '-'}{att.section ? ` — ${att.section}` : ''}
+                                            {att.year_level || '-'}
                                         </td>
                                         <td className="whitespace-nowrap px-4 py-2.5 tabular-nums text-gray-600 dark:text-gray-400">{formatClock(att.time_in) || '-'}</td>
                                         <td className="whitespace-nowrap px-4 py-2.5 tabular-nums text-gray-600 dark:text-gray-400">{formatClock(att.time_out) || '-'}</td>

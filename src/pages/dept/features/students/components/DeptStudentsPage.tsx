@@ -173,8 +173,6 @@ const DeptStudentRow = ({
                     <p className="truncate text-sm font-semibold text-slate-700">{student?.course || 'Program not provided'}</p>
                     <p className="mt-1 text-xs text-slate-500">
                         {student?.year_level || student?.year || 'Year not provided'}
-                        <span className="mx-1.5 text-slate-300">&bull;</span>
-                        Section {student?.section || 'N/A'}
                     </p>
                 </div>
 
@@ -519,7 +517,6 @@ const exportDeptStudents = async ({
             'Email',
             'Course',
             'Year Level',
-            'Section',
             'Status',
             'Counseling History',
             'At Risk',
@@ -542,7 +539,6 @@ const exportDeptStudents = async ({
                     Email: student?.email || 'No email',
                     Course: student?.course || 'N/A',
                     'Year Level': student?.year_level || student?.year || 'N/A',
-                    Section: student?.section || 'N/A',
                     Status: student?.status || 'Unknown',
                     'Counseling History': historyCountMap.get(historyKey) || 0,
                     'At Risk': annotation?.is_at_risk ? 'Yes' : 'No',

@@ -141,7 +141,7 @@ export default function VolunteerView({
                     <PeerLogbook
                         studentId={personalInfo.studentId}
                         peerName={[personalInfo.firstName, personalInfo.lastName].filter(Boolean).join(' ')}
-                        programYearSection={[personalInfo.course, personalInfo.year, personalInfo.section].filter(Boolean).join(' / ')}
+                        programYearSection={[personalInfo.course, personalInfo.year].filter(Boolean).join(' / ')}
                         showToast={showToast}
                     />
                 </Suspense>
@@ -150,7 +150,7 @@ export default function VolunteerView({
                     <CareActivitiesLogbook
                         studentId={personalInfo.studentId}
                         peerName={[personalInfo.firstName, personalInfo.lastName].filter(Boolean).join(' ')}
-                        programYearSection={[personalInfo.course, personalInfo.year, personalInfo.section].filter(Boolean).join(' / ')}
+                        programYearSection={[personalInfo.course, personalInfo.year].filter(Boolean).join(' / ')}
                         showToast={showToast}
                     />
                 </Suspense>

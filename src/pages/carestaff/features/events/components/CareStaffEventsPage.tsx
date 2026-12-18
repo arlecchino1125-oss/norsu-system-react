@@ -20,7 +20,6 @@ import { SystemEvent } from '../../../../../types/models';
 import { getCoursesWithDepartments, getDepartments } from '../../../../../services/careStaffService';
 import {
     EVENT_ACTIVITY_TYPES,
-    SECTION_OPTIONS,
     YEAR_LEVEL_OPTIONS,
     applyEventAudienceQuery,
     cleanAudienceValues,
@@ -493,7 +492,6 @@ const EventFormModal = ({
                                                     {renderAudienceCheckboxGroup('Colleges', 'audience_departments', departmentOptions)}
                                                     {renderAudienceCheckboxGroup('Courses', 'audience_courses', courseOptions)}
                                                     {renderAudienceCheckboxGroup('Year levels', 'audience_year_levels', YEAR_LEVEL_OPTIONS)}
-                                                    {renderAudienceCheckboxGroup('Sections', 'audience_sections', SECTION_OPTIONS, value => `Section ${value}`)}
                                                 </div>
                                             )}
                                         </section>
@@ -534,7 +532,7 @@ const EventFormModal = ({
 };
 
 const AttendeesModal = ({
-    showToast, isLoading, attendees, expectedStudents, selectedAttendanceEvent, attendeeFilter, setAttendeeFilter, yearLevelFilter, setYearLevelFilter, attendeeCourseFilter, setAttendeeCourseFilter, attendeeSectionFilter, setAttendeeSectionFilter, setShowAttendeesModal, selectedEventTitle, setExpectedStudents, setSelectedAttendanceEvent, handleVoidAttendance
+    showToast, isLoading, attendees, expectedStudents, selectedAttendanceEvent, attendeeFilter, setAttendeeFilter, yearLevelFilter, setYearLevelFilter, attendeeCourseFilter, setAttendeeCourseFilter, setAttendeeSectionFilter, setShowAttendeesModal, selectedEventTitle, setExpectedStudents, setSelectedAttendanceEvent, handleVoidAttendance
 }: any) => {
     const [attendeeSearch, setAttendeeSearch] = useState('');
     const [attendeeGenderFilter, setAttendeeGenderFilter] = useState('All');
@@ -544,12 +542,10 @@ const AttendeesModal = ({
     const depts = [...new Set(attendees.flatMap((a: any) => a.department ? [a.department] : []))].sort() as string[];
     const yearLevels = [...new Set(attendees.flatMap((a: any) => a.year_level ? [a.year_level] : []))].sort() as string[];
     const courses = [...new Set(attendees.flatMap((a: any) => a.course ? [a.course] : []))].sort() as string[];
-    const sections = [...new Set(attendees.flatMap((a: any) => a.section ? [a.section] : []))].sort() as string[];
     const demographics = useMemo(() => computeGenderDemographics(attendees), [attendees]);
     let filtered = attendeeFilter === 'All' ? attendees : attendees.filter(a => a.department === attendeeFilter);
     if (attendeeCourseFilter !== 'All') filtered = filtered.filter(a => a.course === attendeeCourseFilter);
     if (yearLevelFilter !== 'All') filtered = filtered.filter(a => a.year_level === yearLevelFilter);
-    if (attendeeSectionFilter !== 'All') filtered = filtered.filter(a => a.section === attendeeSectionFilter);
     if (attendeeGenderFilter !== 'All') {
         const target = attendeeGenderFilter.toLowerCase();
         filtered = filtered.filter((a: any) => {
@@ -569,8 +565,8 @@ const AttendeesModal = ({
     const attendanceRate = expectedStudents.length > 0
         ? Math.round((attendees.length / expectedStudents.length) * 100)
         : null;
-    const resetFilters = () => { setAttendeeFilter('All'); setYearLevelFilter('All'); setAttendeeCourseFilter('All'); setAttendeeSectionFilter('All'); setAttendeeGenderFilter('All'); setAttendeeSearch(''); setPage(1); };
-    const hasActiveFilters = attendeeFilter !== 'All' || yearLevelFilter !== 'All' || attendeeCourseFilter !== 'All' || attendeeSectionFilter !== 'All' || attendeeGenderFilter !== 'All' || Boolean(attendeeQuery);
+    const resetFilters = () => { setAttendeeFilter('All'); setYearLevelFilter('All'); setAttendeeCourseFilter('All'); setAttendeeSectionFilter?.('All'); setAttendeeGenderFilter('All'); setAttendeeSearch(''); setPage(1); };
+    const hasActiveFilters = attendeeFilter !== 'All' || yearLevelFilter !== 'All' || attendeeCourseFilter !== 'All' || attendeeGenderFilter !== 'All' || Boolean(attendeeQuery);
     const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
     const safePage = Math.min(page, totalPages);
     const pageItems = filtered.slice((safePage - 1) * ITEMS_PER_PAGE, safePage * ITEMS_PER_PAGE);
@@ -596,7 +592,7 @@ const AttendeesModal = ({
                         )}
                         <Button variant="secondary" size="sm" onClick={() => {
                             if (filtered.length === 0 && expectedStudents.length === 0) return;
-                            const headers = ['Student ID', 'Student Name', 'Sex Assigned at Birth', 'Gender Identity', 'College', 'Course', 'Year Level', 'Section', 'Time In', 'Time Out', 'Status'];
+                            const headers = ['Student ID', 'Student Name', 'Sex Assigned at Birth', 'Gender Identity', 'College', 'Course', 'Year Level', 'Time In', 'Time Out', 'Status'];
                             // When filters are active export only what's visible; otherwise use the
                             // full expected-students roster (includes absent rows).
                             const rows = !hasActiveFilters && expectedStudents.length > 0
@@ -610,7 +606,6 @@ const AttendeesModal = ({
                                         student.department || attendance?.department || '',
                                         student.course || attendance?.course || '',
                                         student.year_level || attendance?.year_level || '',
-                                        student.section || attendance?.section || '',
                                         attendance?.time_in ? new Date(attendance.time_in).toLocaleString() : '-',
                                         attendance?.time_out ? new Date(attendance.time_out).toLocaleString() : '-',
                                         attendance ? (attendance.time_out ? 'Completed' : 'Still In') : (selectedAttendanceEvent?.attendance_required ? 'Absent' : 'Not attended')
@@ -624,7 +619,6 @@ const AttendeesModal = ({
                                     a.department || '',
                                     a.course || '',
                                     a.year_level || '',
-                                    a.section || '',
                                     a.time_in ? new Date(a.time_in).toLocaleString() : '-',
                                     a.time_out ? new Date(a.time_out).toLocaleString() : '-',
                                     a.time_out ? 'Completed' : 'Still In'
@@ -821,12 +815,6 @@ const AttendeesModal = ({
                                         {courses.map((c) => <option key={c} value={c}>{c} ({attendees.filter(a => a.course === c).length})</option>)}
                                     </select>
                                 )}
-                                {sections.length > 0 && (
-                                    <select aria-label="Filter by section" value={attendeeSectionFilter} onChange={(e) => { setAttendeeSectionFilter(e.target.value); setPage(1); }} className={selectClass}>
-                                        <option value="All">All Sections</option>
-                                        {sections.map((s) => <option key={s} value={s}>Sec {s} ({attendees.filter(a => a.section === s).length})</option>)}
-                                    </select>
-                                )}
                                 <select aria-label="Filter by gender" value={attendeeGenderFilter} onChange={(e) => { setAttendeeGenderFilter(e.target.value); setPage(1); }} className={selectClass}>
                                     <option value="All">All Genders</option>
                                     <option value="Female">Female ({demographics.sexCounts.female})</option>
@@ -910,7 +898,7 @@ const AttendeesModal = ({
                                                         {att.course || 'Unknown Course'}
                                                     </div>
                                                     <div className="text-[10.5px] font-bold text-purple-700 mt-0.5 uppercase tracking-wider">
-                                                        {att.year_level || 'YEAR NOT SET'}{att.section ? ` — SEC ${att.section}` : ''}
+                                                        {att.year_level || 'YEAR NOT SET'}
                                                     </div>
                                                 </td>
                                                 <td className="whitespace-nowrap px-6 py-4">
@@ -1151,14 +1139,13 @@ const RegistrantsModal = ({
                                 variant="secondary"
                                 size="sm"
                                 onClick={() => {
-                                    const headers = ['Student Name', 'Student ID', 'College', 'Course', 'Year Level', 'Section', 'Registration Status', 'Registered At', 'Time In', 'Time Out'];
+                                    const headers = ['Student Name', 'Student ID', 'College', 'Course', 'Year Level', 'Registration Status', 'Registered At', 'Time In', 'Time Out'];
                                     const rows = filteredRegistrations.map((registration: any) => [
                                         registration.student_name || '',
                                         registration.student_id || '',
                                         registration.department || '',
                                         registration.course || '',
                                         registration.year_level || '',
-                                        registration.section || '',
                                         registration.attendance_status || registration.status || '',
                                         registration.registered_at ? new Date(registration.registered_at).toLocaleString() : '',
                                         registration.attendance?.time_in ? new Date(registration.attendance.time_in).toLocaleString() : '-',
@@ -1206,7 +1193,7 @@ const RegistrantsModal = ({
                                 <tr>
                                     <th className="px-6 py-3">Student</th>
                                     <th className="px-6 py-3">Course</th>
-                                    <th className="px-6 py-3">Year / Sec</th>
+                                    <th className="px-6 py-3">Year Level</th>
                                     <th className="px-6 py-3">Registered</th>
                                     <th className="px-6 py-3">Attendance Status</th>
                                 </tr>
@@ -1219,7 +1206,7 @@ const RegistrantsModal = ({
                                             <p className="text-xs text-gray-500">{registration.student_id} | {registration.department || '-'}</p>
                                         </td>
                                         <td className="px-6 py-3 text-gray-600 text-xs font-medium">{registration.course || '-'}</td>
-                                        <td className="px-6 py-3 text-gray-600 text-xs font-medium">{registration.year_level || '-'}{registration.section ? ` - ${registration.section}` : ''}</td>
+                                        <td className="px-6 py-3 text-gray-600 text-xs font-medium">{registration.year_level || '-'}</td>
                                         <td className="px-6 py-3 text-gray-600 text-xs">{registration.registered_at ? new Date(registration.registered_at).toLocaleString() : '-'}</td>
                                         <td className="px-6 py-3">
                                             <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${getRegistrationStatusClass(registration.attendance_status)}`}>

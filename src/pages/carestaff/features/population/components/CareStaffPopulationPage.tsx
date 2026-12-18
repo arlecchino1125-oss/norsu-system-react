@@ -345,9 +345,9 @@ const FilterDrawer = ({
     isOpen, onClose, departmentFilter, setDepartmentFilter,
     courseFilter, setCourseFilter, yearFilter, setYearFilter,
     statusFilter, setStatusFilter, schoolYearFilter, setSchoolYearFilter,
-    sectionFilter, setSectionFilter, hasNoteFilter, setHasNoteFilter,
+    setSectionFilter, hasNoteFilter, setHasNoteFilter,
     atRiskFilter, setAtRiskFilter, backgroundFilter, setBackgroundFilter,
-    departmentNames, filteredCourseOptions, schoolYearOptions, availableSections,
+    departmentNames, filteredCourseOptions, schoolYearOptions,
     setCurrentPage
 }: any) => {
     // Local draft state for explicit confirm / clear
@@ -356,7 +356,6 @@ const FilterDrawer = ({
     const [draftYear, setDraftYear] = useState(yearFilter);
     const [draftStatus, setDraftStatus] = useState(statusFilter);
     const [draftSchoolYear, setDraftSchoolYear] = useState(schoolYearFilter);
-    const [draftSection, setDraftSection] = useState(sectionFilter);
     const [draftHasNote, setDraftHasNote] = useState(hasNoteFilter);
     const [draftAtRisk, setDraftAtRisk] = useState(atRiskFilter);
     const [draftBackground, setDraftBackground] = useState<string[]>(backgroundFilter);
@@ -369,12 +368,11 @@ const FilterDrawer = ({
             setDraftYear(yearFilter);
             setDraftStatus(statusFilter);
             setDraftSchoolYear(schoolYearFilter);
-            setDraftSection(sectionFilter);
             setDraftHasNote(hasNoteFilter);
             setDraftAtRisk(atRiskFilter);
             setDraftBackground(backgroundFilter);
         }
-    }, [isOpen, departmentFilter, courseFilter, yearFilter, statusFilter, schoolYearFilter, sectionFilter, hasNoteFilter, atRiskFilter, backgroundFilter]);
+    }, [isOpen, departmentFilter, courseFilter, yearFilter, statusFilter, schoolYearFilter, hasNoteFilter, atRiskFilter, backgroundFilter]);
 
     const handleApply = () => {
         setDepartmentFilter(draftDept);
@@ -382,7 +380,7 @@ const FilterDrawer = ({
         setYearFilter(draftYear);
         setStatusFilter(draftStatus);
         setSchoolYearFilter(draftSchoolYear);
-        setSectionFilter(draftSection);
+        setSectionFilter?.('All');
         setHasNoteFilter(draftHasNote);
         setAtRiskFilter(draftAtRisk);
         setBackgroundFilter(draftBackground);
@@ -396,13 +394,12 @@ const FilterDrawer = ({
         setDraftYear('All');
         setDraftStatus('All');
         setDraftSchoolYear('All');
-        setDraftSection('All');
         setDraftHasNote(false);
         setDraftAtRisk(false);
         setDraftBackground([]);
     };
 
-    const draftActiveCount = [draftDept, draftCourse, draftYear, draftStatus, draftSchoolYear, draftSection]
+    const draftActiveCount = [draftDept, draftCourse, draftYear, draftStatus, draftSchoolYear]
         .filter(v => v !== 'All').length + (draftHasNote ? 1 : 0) + (draftAtRisk ? 1 : 0) + (draftBackground.length ? 1 : 0);
 
     const drawerContent = (
@@ -468,7 +465,6 @@ const FilterDrawer = ({
                                         setDraftDept(e.target.value);
                                         setDraftCourse('All');
                                         setDraftYear('All');
-                                        setDraftSection('All');
                                     }}
                                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 text-xs font-semibold focus:outline-none focus:border-purple-500 focus:bg-white transition-colors"
                                 >
@@ -485,7 +481,6 @@ const FilterDrawer = ({
                                     onChange={(e) => {
                                         setDraftCourse(e.target.value);
                                         setDraftYear('All');
-                                        setDraftSection('All');
                                     }}
                                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 text-xs font-semibold focus:outline-none focus:border-purple-500 focus:bg-white transition-colors"
                                 >
@@ -500,7 +495,7 @@ const FilterDrawer = ({
                                     <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Year Level</label>
                                     <select
                                         value={draftYear}
-                                        onChange={(e) => { setDraftYear(e.target.value); setDraftSection('All'); }}
+                                        onChange={(e) => setDraftYear(e.target.value)}
                                         className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 text-xs font-semibold focus:outline-none focus:border-purple-500 focus:bg-white transition-colors"
                                     >
                                         <option value="All">All Years</option>
@@ -526,31 +521,17 @@ const FilterDrawer = ({
                                 </div>
                             </div>
 
-                            {/* School Year & Section */}
-                            <div className="grid grid-cols-2 gap-3">
-                                <div className="space-y-1.5">
-                                    <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">School Year</label>
-                                    <select
-                                        value={draftSchoolYear}
-                                        onChange={(e) => { setDraftSchoolYear(e.target.value); setDraftSection('All'); }}
-                                        className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 text-xs font-semibold focus:outline-none focus:border-purple-500 focus:bg-white transition-colors"
-                                    >
-                                        <option value="All">All SY</option>
-                                        {schoolYearOptions.map((sy: string) => <option key={sy} value={sy}>{sy}</option>)}
-                                    </select>
-                                </div>
-
-                                <div className="space-y-1.5">
-                                    <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Section</label>
-                                    <select
-                                        value={draftSection}
-                                        onChange={(e) => setDraftSection(e.target.value)}
-                                        className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 text-xs font-semibold focus:outline-none focus:border-purple-500 focus:bg-white transition-colors"
-                                    >
-                                        <option value="All">All Sections</option>
-                                        {availableSections.map((s: string) => <option key={s} value={s}>{s}</option>)}
-                                    </select>
-                                </div>
+                            {/* School Year */}
+                            <div className="space-y-1.5">
+                                <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">School Year</label>
+                                <select
+                                    value={draftSchoolYear}
+                                    onChange={(e) => setDraftSchoolYear(e.target.value)}
+                                    className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 text-xs font-semibold focus:outline-none focus:border-purple-500 focus:bg-white transition-colors"
+                                >
+                                    <option value="All">All SY</option>
+                                    {schoolYearOptions.map((sy: string) => <option key={sy} value={sy}>{sy}</option>)}
+                                </select>
                             </div>
 
                             {/* Annotations Toggle */}
@@ -855,7 +836,7 @@ const PopulationTable = ({
                                         </span>
 
                                         <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                                            {displayYear}{student.section ? ` — Sec ${student.section}` : ''}
+                                            {displayYear}
                                             {filteredSnapshot && <span className="ml-1 text-[9.5px] text-indigo-600">({schoolYearFilter})</span>}
                                         </span>
 
@@ -1079,7 +1060,6 @@ const PopulationTable = ({
                                             {/* Column 5: Year Level */}
                                             <td className="align-middle px-4 py-3 text-xs font-semibold text-slate-600 whitespace-nowrap">
                                                 {displayYear === '-' ? '—' : displayYear}
-                                                {student.section ? ` · Sec ${student.section}` : ''}
                                                 {filteredSnapshot ? ` (${schoolYearFilter})` : ''}
                                             </td>
 

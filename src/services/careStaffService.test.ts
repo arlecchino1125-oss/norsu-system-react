@@ -21,6 +21,8 @@ vi.mock('../lib/supabase', () => ({
 }));
 
 import {
+    getActiveStudentsForLocalFiltering,
+    getCareStudentBulkTargets,
     getCareStudentCourseYearCounts,
     getCareStudentPopulationOverview,
     getStudentSearchTokens,
@@ -168,6 +170,112 @@ describe('careStaffService.getStudentsPage', () => {
         expect(rpcMock).not.toHaveBeenCalled();
         expect(queryMock.eq).toHaveBeenCalledWith('status', 'Active');
         expect(queryMock.eq).toHaveBeenCalledWith('profile_completed', true);
+    });
+
+    it('filters background flags via student_profile_socio_economic!inner and strips the nested relation', async () => {
+        queryMock.range.mockResolvedValueOnce({
+            data: [
+                {
+                    id: 7,
+                    student_id: '2024-0007',
+                    first_name: 'Ana',
+                    last_name: 'Cruz',
+                    student_profile_socio_economic: { student_id: '2024-0007' }
+                }
+            ],
+            error: null,
+            count: 1
+        });
+
+        const result = await getStudentsPage(
+            { backgroundFlags: ['is_pwd', 'is_indigenous'] },
+            { page: 1, pageSize: 10 }
+        );
+
+        expect(rpcMock).not.toHaveBeenCalled();
+        expect(queryMock.select).toHaveBeenCalledWith(
+            `${STUDENT_TABLE_COLUMNS}, student_profile_socio_economic!inner(student_id)`,
+            { count: 'exact' }
+        );
+        expect(queryMock.or).toHaveBeenCalledWith(
+            'is_pwd.eq.true,is_indigenous.eq.true',
+            { referencedTable: 'student_profile_socio_economic' }
+        );
+        expect(result.rows).toEqual([
+            {
+                id: 7,
+                student_id: '2024-0007',
+                first_name: 'Ana',
+                last_name: 'Cruz'
+            }
+        ]);
+    });
+
+    it('filters bulk student targets via student_profile_socio_economic!inner when background flags are set', async () => {
+        queryMock.range.mockResolvedValueOnce({
+            data: [
+                {
+                    id: 9,
+                    student_id: '2024-0009',
+                    course: 'BSCS',
+                    year_level: '2nd Year',
+                    student_profile_socio_economic: { student_id: '2024-0009' }
+                }
+            ],
+            error: null
+        });
+
+        const rows = await getCareStudentBulkTargets({ backgroundFlags: ['is_working_student'] });
+
+        expect(queryMock.select).toHaveBeenCalledWith(
+            'id, student_id, course, year_level, student_profile_socio_economic!inner(student_id)'
+        );
+        expect(queryMock.or).toHaveBeenCalledWith(
+            'is_working_student.eq.true',
+            { referencedTable: 'student_profile_socio_economic' }
+        );
+        expect(rows).toEqual([
+            {
+                id: 9,
+                student_id: '2024-0009',
+                course: 'BSCS',
+                year_level: '2nd Year'
+            }
+        ]);
+    });
+
+    it('embeds and flattens socio-economic flags when loading students for historical local filtering', async () => {
+        queryMock.range.mockResolvedValueOnce({
+            data: [
+                {
+                    id: 11,
+                    student_id: '2024-0011',
+                    first_name: 'Leo',
+                    last_name: 'Reyes',
+                    student_profile_socio_economic: {
+                        is_pwd: true,
+                        is_working_student: false
+                    }
+                }
+            ],
+            error: null
+        });
+
+        const rows = await getActiveStudentsForLocalFiltering();
+
+        expect(queryMock.select).toHaveBeenCalledWith(
+            expect.stringContaining('student_profile_socio_economic(is_pwd,')
+        );
+        expect(rows).toEqual([
+            {
+                id: 11,
+                student_id: '2024-0011',
+                first_name: 'Leo',
+                last_name: 'Reyes',
+                is_pwd: true,
+                is_working_student: false
+            }
+        ]);
     });
 
     it('sanitizes punctuation that would break Supabase OR syntax', () => {

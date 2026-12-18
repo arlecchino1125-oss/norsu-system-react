@@ -96,7 +96,6 @@ export const isStudentEligibleForEvent = (event: AudienceEvent, student: Audienc
     const departments = getAudienceValues(event, 'audience_departments');
     const courses = getAudienceValues(event, 'audience_courses');
     const yearLevels = getAudienceValues(event, 'audience_year_levels');
-    const sections = getAudienceValues(event, 'audience_sections');
 
     if (audienceType === 'graduating_students' && !isGraduatingStudent(student)) {
         return false;
@@ -106,7 +105,6 @@ export const isStudentEligibleForEvent = (event: AudienceEvent, student: Audienc
         matchesCriterion(student?.department, departments)
         && matchesCriterion(student?.course, courses)
         && matchesCriterion(student?.year_level || student?.year, yearLevels)
-        && matchesCriterion(student?.section, sections)
     );
 };
 
@@ -140,13 +138,11 @@ export const getAudienceLabel = (event: AudienceEvent) => {
     const departments = getAudienceValues(event, 'audience_departments');
     const courses = getAudienceValues(event, 'audience_courses');
     const yearLevels = getAudienceValues(event, 'audience_year_levels');
-    const sections = getAudienceValues(event, 'audience_sections');
 
     if (audienceType === 'graduating_students') parts.push('Graduating students');
     if (departments.length > 0) parts.push(`Dept: ${departments.join(', ')}`);
     if (courses.length > 0) parts.push(`Course: ${courses.join(', ')}`);
     if (yearLevels.length > 0) parts.push(`Year: ${yearLevels.join(', ')}`);
-    if (sections.length > 0) parts.push(`Section: ${sections.join(', ')}`);
 
     return parts.length > 0 ? parts.join(' | ') : 'Selected students';
 };
@@ -164,12 +160,10 @@ export const applyEventAudienceQuery = <T extends {
     const departments = getAudienceValues(event, 'audience_departments');
     const courses = getAudienceValues(event, 'audience_courses');
     const yearLevels = getAudienceValues(event, 'audience_year_levels');
-    const sections = getAudienceValues(event, 'audience_sections');
 
     if (departments.length > 0) next = next.in('department', departments);
     if (courses.length > 0) next = next.in('course', courses);
     if (yearLevels.length > 0) next = next.in('year_level', yearLevels);
-    if (sections.length > 0) next = next.in('section', sections);
 
     return next;
 };

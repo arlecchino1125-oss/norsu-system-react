@@ -148,7 +148,6 @@ export function useDeptData(session: any, isAuthenticated: boolean) {
                 email: student.email || 'No Email',
                 year: student.year_level,
                 status: student.status,
-                section: student.section,
                 department: student.department || map[String(student.course || '').trim().toLowerCase()] || 'Unassigned',
                 course: student.course
             }));

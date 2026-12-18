@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../../../../../lib/supabase';
 import { invokeEdgeFunction } from '../../../../../lib/invokeEdgeFunction';
+import { flattenStudentProfileRow } from '../../../../../lib/studentProfileRecord';
 import { STUDENT_LIST_COLUMNS } from '../../../../../services/careStaffService';
 import { uploadProfileDocument } from '../profileDocumentStorage';
 import { fetchDepartmentNameForCourse } from '../../../../../utils/courseDepartment';
@@ -695,7 +696,7 @@ export function useStudentProfileForm({
                         .select(STUDENT_LIST_COLUMNS)
                         .eq('auth_user_id', authUserId)
                         .maybeSingle();
-                    latest = data;
+                    latest = flattenStudentProfileRow(data);
                 }
                 if (!latest && studentId) {
                     const { data } = await supabaseClient
@@ -703,7 +704,7 @@ export function useStudentProfileForm({
                         .select(STUDENT_LIST_COLUMNS)
                         .eq('student_id', studentId)
                         .maybeSingle();
-                    latest = data;
+                    latest = flattenStudentProfileRow(data);
                 }
                 return latest ?? null;
             }
@@ -764,10 +765,11 @@ export function useStudentProfileForm({
                     .select(STUDENT_LIST_COLUMNS)
                     .eq('student_id', studentData.student_id)
                     .maybeSingle();
-                if (refreshedStudent) {
-                    studentData = refreshedStudent;
+                const flattenedStudent = flattenStudentProfileRow(refreshedStudent);
+                if (flattenedStudent) {
+                    studentData = flattenedStudent;
                     // Keep the cached row coherent after the archive RPC mutated it.
-                    queryClient.setQueryData(['student_profile', profileKey], refreshedStudent);
+                    queryClient.setQueryData(['student_profile', profileKey], flattenedStudent);
                 }
             }
 
@@ -1242,7 +1244,6 @@ export function useStudentProfileForm({
                 is_senior_citizen: Boolean(nextPersonalInfo.isSeniorCitizen),
                 senior_citizen_document_url: nextPersonalInfo.seniorCitizenDocumentUrl || null,
                 work_experiences: nextPersonalInfo.workExperiences || null,
-                section: nextPersonalInfo.section || null,
                 // New fields
                 religion: nextPersonalInfo.religion || null,
                 mother_name: joinNameParts({

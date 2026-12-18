@@ -24,8 +24,7 @@ export function DeptViewFormModal(props: any) {
                     const enrollmentRows = [
                         { label: 'College', value: selectedStudent.department },
                         { label: 'Program', value: selectedStudent.course },
-                        { label: 'Year Level', value: selectedStudent.year_level || selectedStudent.year },
-                        { label: 'Section', value: selectedStudent.section }
+                        { label: 'Year Level', value: selectedStudent.year_level || selectedStudent.year }
                     ];
                     const personalRows = [
                         { label: 'Contact Number', value: selectedStudent.mobile || selectedStudent.contact_number },

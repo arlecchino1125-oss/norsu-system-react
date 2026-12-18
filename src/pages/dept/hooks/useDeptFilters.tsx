@@ -28,7 +28,6 @@ export function useDeptFilters(data: any, filteredData: any) {
         if (!student) return true;
         if (deptCourseFilter !== 'All' && student.course?.toLowerCase() !== deptCourseFilter.toLowerCase()) return false;
         if (deptYearFilter !== 'All' && student.year !== deptYearFilter) return false;
-        if (deptSectionFilter !== 'All' && student.section !== deptSectionFilter) return false;
         return true;
     };
 

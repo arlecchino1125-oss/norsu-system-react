@@ -27,8 +27,7 @@ const DEPT_STUDENT_COLUMNS = [
     'profile_completed',
     'profile_picture_url',
     'department',
-    'course',
-    'section'
+    'course'
 ].join(', ');
 
 const DEPT_REQUEST_COLUMNS = [
@@ -188,10 +187,6 @@ const applyStudentFilters = (query: any, filters?: StudentFilters) => {
 
     if (filters.yearLevel && filters.yearLevel !== 'All') {
         next = next.eq('year_level', filters.yearLevel);
-    }
-
-    if (filters.section && filters.section !== 'All') {
-        next = next.eq('section', filters.section);
     }
 
     if (filters.status && filters.status !== 'All') {

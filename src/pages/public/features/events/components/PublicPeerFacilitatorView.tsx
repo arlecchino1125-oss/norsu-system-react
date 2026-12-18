@@ -110,7 +110,7 @@ export default function PublicPeerFacilitatorView({
     });
 
     const peerName = toTitleCase([attendanceData?.first_name || identity.student.first_name, attendanceData?.last_name || identity.student.last_name].filter(Boolean).join(' ')) || 'CARE Peer Facilitator';
-    const programYearSection = [attendanceData?.course || identity.student.course, attendanceData?.year_level || identity.student.year_level, attendanceData?.section || identity.student.section].filter(Boolean).join(' / ') || 'NORSU Student';
+    const programYearSection = [attendanceData?.course || identity.student.course, attendanceData?.year_level || identity.student.year_level].filter(Boolean).join(' / ') || 'NORSU Student';
     const peerBadgeYear = attendanceData?.peer_year || identity.student.peer_year || 'Active';
 
     const sessions = attendanceData?.sessions || [];

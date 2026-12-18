@@ -23,7 +23,6 @@ import {
     getCareStudentBulkTargets,
     getCareStudentCourseYearCounts,
     getCareStudentPopulationOverview,
-    getCareStudentSections,
     getCoursesWithDepartments,
     getDepartments,
     getNatApplicationCourseCounts,

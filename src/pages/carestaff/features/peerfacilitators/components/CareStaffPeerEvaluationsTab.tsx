@@ -14,6 +14,7 @@ import {
     Users
 } from '../../../../../components/icons/solarIcons';
 import { supabase } from '../../../../../lib/supabase';
+import { flattenStudentProfileRow } from '../../../../../lib/studentProfileRecord';
 import { Button } from '../../../../../components/ui/Button';
 import Modal from '../../../../../components/ui/Modal';
 import {
@@ -185,8 +186,10 @@ export default function CareStaffPeerEvaluationsTab({
                             department,
                             course,
                             year_level,
-                            sex,
-                            gender_identity
+                            student_profile_personal (
+                                sex,
+                                gender_identity
+                            )
                         ),
                         event_evaluation_answers (
                             response_id,
@@ -217,7 +220,7 @@ export default function CareStaffPeerEvaluationsTab({
                 course: r.course || r.students?.course || null,
                 year_level: r.year_level || r.students?.year_level || null,
                 submitted_at: r.submitted_at,
-                students: r.students || null
+                students: flattenStudentProfileRow(r.students) || null
             }));
 
             const answers = rawResponses.flatMap(r =>

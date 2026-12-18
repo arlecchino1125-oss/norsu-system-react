@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase';
+import { FULL_STUDENT_PROFILE_SELECT, flattenStudentProfileRow } from '../lib/studentProfileRecord';
 import { applySort, resolvePageParams, toPageResult } from './pagedQuery';
 import type { PageResult } from '../types/pagination';
 import type { PageParams, SortParams, StudentFilters } from '../types/query';
@@ -38,139 +39,20 @@ export interface CareStudentBulkTarget {
     year_level?: string | null;
 }
 
-export const STUDENT_LIST_COLUMNS = [
+export const STUDENT_LIST_COLUMNS = FULL_STUDENT_PROFILE_SELECT;
+
+export const STUDENT_TABLE_COLUMNS = [
     'id',
     'created_at',
     'student_id',
     'first_name',
     'last_name',
-    'middle_name',
-    'suffix',
-    'dob',
-    'age',
-    'place_of_birth',
-    'nationality',
-    'sex',
-    'gender_identity',
-    'civil_status',
-    'address',
-    'street',
-    'city',
-    'province',
-    'zip_code',
-    'region',
-    'mobile',
-    'email',
-    'emergency_contact',
-    'facebook_url',
-    'religion',
-    'school_last_attended',
     'course',
     'year_level',
-    'section',
     'department',
     'status',
-    'priority_course',
-    'alt_course_1',
-    'alt_course_2',
-    'profile_picture_url',
-    'supporter',
-    'supporter_contact',
-    'is_working_student',
-    'working_student_type',
-    'employer_name',
-    'employer_address',
-    'is_pwd',
-    'pwd_number',
-    'pwd_type',
-    'disability_cause',
-    'pwd_document_url',
-    'is_indigenous',
-    'indigenous_group',
-    'ip_document_url',
-    'is_four_ps_member',
-    'four_ps_document_url',
-    'is_rebel_returnee',
-    'witnessed_conflict',
-    'is_safe_in_community',
-    'is_solo_parent',
-    'is_child_of_solo_parent',
-    'solo_parent_document_url',
-    'is_orphan',
-    'orphan_cause',
-    'is_homeless_citizen',
-    'is_senior_citizen',
-    'senior_citizen_document_url',
-    'work_experiences',
-    'mother_name',
-    'mother_last_name',
-    'mother_given_name',
-    'mother_middle_name',
-    'mother_occupation',
-    'mother_status',
-    'mother_contact',
-    'mother_address',
-    'father_name',
-    'father_last_name',
-    'father_given_name',
-    'father_middle_name',
-    'father_occupation',
-    'father_status',
-    'father_contact',
-    'father_address',
-    'parent_address',
-    'num_brothers',
-    'num_sisters',
-    'parents_num_children',
-    'birth_order',
-    'birth_order_other',
-    'spouse_name',
-    'spouse_occupation',
-    'spouse_employer_name',
-    'spouse_employer_address',
-    'spouse_contact',
-    'num_children',
-    'children_names_birthdates',
-    'currently_pregnant',
-    'guardian_name',
-    'guardian_address',
-    'guardian_contact',
-    'guardian_relation',
-    'emergency_name',
-    'emergency_address',
-    'emergency_relationship',
-    'emergency_number',
-    'elem_school',
-    'elem_year_graduated',
-    'junior_high_school',
-    'junior_high_year_graduated',
-    'senior_high_school',
-    'senior_high_year_graduated',
-    'college_school',
-    'college_year_graduated',
-    'honors_awards',
-    'tesda_nc2_acquired',
-    'eligibility_acquired',
-    'special_trainings_attended',
-    'extracurricular_activities',
-    'holds_public_service_position',
-    'public_service_position',
-    'organizations_memberships',
-    'sports_skills',
-    'other_talents',
-    'scholarships_availed',
-    'has_been_criminally_charged',
-    'has_been_convicted_of_crime',
-    'criminal_charge_details',
-    'crime_conviction_details',
-    'region_other',
-    'year_level_other',
-    'working_student_type_other',
-    'pwd_type_other',
-    'indigenous_group_other',
-    'orphan_cause_other',
+    'email',
     'profile_completed',
-    'has_seen_tour',
     'course_year_update_required',
     'course_year_window_start',
     'course_year_window_end',
@@ -184,31 +66,36 @@ export const STUDENT_LIST_COLUMNS = [
     'archive_note'
 ].join(', ');
 
-export const STUDENT_TABLE_COLUMNS = [
-    'id',
-    'created_at',
-    'student_id',
-    'first_name',
-    'last_name',
-    'course',
-    'year_level',
-    'section',
-    'department',
-    'status',
-    'email',
-    'profile_completed',
-    'course_year_update_required',
-    'course_year_window_start',
-    'course_year_window_end',
-    'course_year_confirmed_at',
-    'course_year_archive',
-    'course_year_profile_edited',
-    'is_archived',
-    'archived_at',
-    'archived_reason',
-    'archived_by',
-    'archive_note'
+const SOCIO_ECONOMIC_BACKGROUND_COLUMNS = [
+    'is_pwd',
+    'is_indigenous',
+    'is_four_ps_member',
+    'is_rebel_returnee',
+    'is_child_of_solo_parent',
+    'is_solo_parent',
+    'is_orphan',
+    'is_homeless_citizen',
+    'is_senior_citizen',
+    'is_working_student'
+] as const;
+
+const HISTORICAL_STUDENT_COLUMNS = [
+    STUDENT_TABLE_COLUMNS,
+    `student_profile_socio_economic(${SOCIO_ECONOMIC_BACKGROUND_COLUMNS.join(', ')})`
 ].join(', ');
+
+const getNormalizedBackgroundFlags = (filters?: StudentFilters) =>
+    (filters?.backgroundFlags || []).map((flag) => String(flag || '').trim()).filter(Boolean);
+
+const withBackgroundFilterSelect = (baseSelect: string, filters?: StudentFilters) => {
+    const flags = getNormalizedBackgroundFlags(filters);
+    if (flags.length === 0) return baseSelect;
+    if (baseSelect.includes('student_profile_socio_economic!inner')) return baseSelect;
+    if (baseSelect.includes('student_profile_socio_economic(')) {
+        return baseSelect.replace('student_profile_socio_economic(', 'student_profile_socio_economic!inner(');
+    }
+    return `${baseSelect}, student_profile_socio_economic!inner(student_id)`;
+};
 
 export const getStudentSearchTokens = (search?: string): string[] => {
     return String(search || '')
@@ -295,24 +182,21 @@ const applyStudentFilters = (query: any, filters?: StudentFilters) => {
         next = next.eq('year_level', filters.yearLevel);
     }
 
-    if (filters.section && filters.section !== 'All') {
-        next = next.eq('section', filters.section);
-    }
-
-    if (filters.backgroundFlags && filters.backgroundFlags.length > 0) {
-        const flags = filters.backgroundFlags.filter(Boolean);
-        if (flags.length > 0) {
-            next = next.or(flags.map(col => `${col}.eq.true`).join(','));
-        }
+    const flags = getNormalizedBackgroundFlags(filters);
+    if (flags.length > 0) {
+        next = next.or(flags.map(col => `${col}.eq.true`).join(','), {
+            referencedTable: 'student_profile_socio_economic'
+        });
     }
 
     return next;
 };
 
 const createStudentsQuery = (filters?: StudentFilters, countMode?: 'exact') => {
+    const selectColumns = withBackgroundFilterSelect(STUDENT_TABLE_COLUMNS, filters);
     const query: any = countMode
-        ? supabase.from('students').select(STUDENT_TABLE_COLUMNS, { count: countMode })
-        : supabase.from('students').select(STUDENT_TABLE_COLUMNS);
+        ? supabase.from('students').select(selectColumns, { count: countMode })
+        : supabase.from('students').select(selectColumns);
     return applyStudentFilters(query, filters);
 };
 
@@ -338,7 +222,10 @@ const getRestStudentsPage = async (
 
     const { data, error, count } = await query;
     if (error) throw error;
-    return toPageResult(data, count, pageParams);
+    const rows = getNormalizedBackgroundFlags(filters).length > 0 && Array.isArray(data)
+        ? data.map((row: any) => flattenStudentProfileRow(row))
+        : data;
+    return toPageResult(rows, count, pageParams);
 };
 
 const getRpcStudentsPage = async (
@@ -353,7 +240,7 @@ const getRpcStudentsPage = async (
         p_department: filters?.department || null,
         p_course: filters?.course || null,
         p_year_level: filters?.yearLevel || null,
-        p_section: filters?.section || null,
+        p_section: null,
         p_status: filters?.status || null,
         p_page: page,
         p_page_size: pageSize,
@@ -393,11 +280,12 @@ const getStudentRowsByFilters = async (
     let allRows: any[] = [];
     let start = 0;
     const limit = 1000;
+    const effectiveSelect = withBackgroundFilterSelect(select, filters);
 
     while (true) {
         let query: any = supabase
             .from('students')
-            .select(select);
+            .select(effectiveSelect);
         query = applyStudentFilters(query, filters);
         if (order) {
             query = query.order(order.column, { ascending: order.ascending ?? true });
@@ -407,7 +295,11 @@ const getStudentRowsByFilters = async (
 
         if (!data || data.length === 0) break;
 
-        allRows = allRows.concat(data);
+        const normalizedRows = effectiveSelect.includes('student_profile_')
+            ? data.map((row: any) => flattenStudentProfileRow(row))
+            : data;
+
+        allRows = allRows.concat(normalizedRows);
 
         if (data.length < limit) break;
         start += limit;
@@ -421,7 +313,7 @@ export const getCareStudentBulkTargets = async (filters?: StudentFilters): Promi
 };
 
 export const getActiveStudentsForLocalFiltering = async () => {
-    return getStudentRowsByFilters(STUDENT_TABLE_COLUMNS, undefined, { column: 'created_at', ascending: false });
+    return getStudentRowsByFilters(HISTORICAL_STUDENT_COLUMNS, undefined, { column: 'created_at', ascending: false });
 };
 
 export const getArchivedCareStudents = async () => {
@@ -448,28 +340,9 @@ export const getArchivedCareStudents = async () => {
     return allRows;
 };
 
-export const getCareStudentSections = async (filters?: Pick<StudentFilters, 'course' | 'yearLevel'>): Promise<string[]> => {
-    let query: any = supabase
-        .from('students')
-        .select('section')
-        .eq('is_archived', false);
-
-    if (filters?.course && filters.course !== 'All') {
-        query = query.eq('course', filters.course);
-    }
-    if (filters?.yearLevel && filters.yearLevel !== 'All') {
-        query = query.eq('year_level', filters.yearLevel);
-    }
-
-    const { data, error } = await query
-        .order('section', { ascending: true })
-        .range(0, 9999);
-    if (error) throw error;
-
-    return [...new Set<string>((data || []).flatMap((row: any) => {
-        const section = String(row.section || '').trim();
-        return section ? [section] : [];
-    }))].sort();
+export const getCareStudentSections = async (_filters?: Pick<StudentFilters, 'course' | 'yearLevel'>): Promise<string[]> => {
+    // Section is retired into student_profile_legacy and hidden from the UI.
+    return [];
 };
 
 const normalizeOverviewRow = (row: any): CareStudentPopulationOverview => ({
@@ -625,7 +498,7 @@ export const getAllStudentsForExport = async () => {
         for (const res of results) {
             if (res.error) throw res.error;
             if (res.data) {
-                allStudents.push(...res.data);
+                allStudents.push(...res.data.map((row: any) => flattenStudentProfileRow(row)));
             }
         }
     }
@@ -647,7 +520,7 @@ export const getStudentByStudentId = async (studentId: string) => {
         .eq('student_id', studentId)
         .maybeSingle();
     if (error) throw error;
-    return data;
+    return flattenStudentProfileRow(data);
 };
 
 export const getCoursesWithDepartments = async () => {

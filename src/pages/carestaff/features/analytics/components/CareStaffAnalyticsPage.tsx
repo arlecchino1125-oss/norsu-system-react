@@ -7,6 +7,7 @@ import {
     Download, FileSpreadsheet, FileText, Loader2, HelpCircle, X, CheckCircle2
 } from '../../../../../components/icons/solarIcons';
 import { supabase } from '../../../../../lib/supabase';
+import { flattenStudentProfileRow } from '../../../../../lib/studentProfileRecord';
 import LoadingSkeleton from '../../../../../components/ui/LoadingSkeleton';
 import { Button } from '../../../../../components/ui/Button';
 import Modal from '../../../../../components/ui/Modal';
@@ -1678,11 +1679,14 @@ const fetchAnalyticsSubmissions = async (selectedFormId: number | null): Promise
 
     const studentResults = await Promise.all(idChunks.map(chunk => supabase
         .from('students')
-        .select('student_id, first_name, last_name, department, course, year_level, sex, gender_identity')
+        .select('student_id, first_name, last_name, department, course, year_level, student_profile_personal(sex, gender_identity)')
         .in('student_id', chunk)));
 
     for (const { data: students } of studentResults) {
-        for (const student of students ?? []) studentMap[student.student_id] = student;
+        for (const student of students ?? []) {
+            const flattened = flattenStudentProfileRow(student);
+            if (flattened) studentMap[flattened.student_id] = flattened;
+        }
     }
 
     return (subs as any[]).map(sub => ({ ...sub, students: studentMap[sub.student_id] || {} }));

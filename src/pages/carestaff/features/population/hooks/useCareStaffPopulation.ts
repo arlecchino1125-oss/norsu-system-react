@@ -234,20 +234,54 @@ export function useCareStaffPopulation({
                 allDepartments || [],
                 editForm.department || 'Unassigned'
             );
-            const { error } = await supabase.from('students').update({
-                first_name: editForm.first_name, last_name: editForm.last_name, middle_name: editForm.middle_name,
-                suffix: editForm.suffix, dob: editForm.dob, place_of_birth: editForm.place_of_birth,
-                sex: editForm.sex, gender_identity: editForm.gender_identity, civil_status: editForm.civil_status,
-                nationality: editForm.nationality, street: editForm.street, city: editForm.city, province: editForm.province,
-                zip_code: editForm.zip_code, mobile: editForm.mobile, email: editForm.email, facebook_url: editForm.facebook_url,
-                course: editForm.course, year_level: editForm.year_level, department: nextDepartment, status: requiresUpdate ? 'Inactive' : (editForm.status || 'Active'),
-                course_year_update_required: requiresUpdate,
-                course_year_window_start: requiresUpdate && windowStart ? windowStart.toISOString() : null,
-                course_year_window_end: requiresUpdate && windowEnd ? windowEnd.toISOString() : null,
-                course_year_confirmed_at: requiresUpdate ? null : editForm.course_year_confirmed_at || null,
-            }).eq('id', editForm.id);
+            const { data: updatedCoreStudent, error } = await supabase
+                .from('students')
+                .update({
+                    first_name: editForm.first_name,
+                    last_name: editForm.last_name,
+                    middle_name: editForm.middle_name,
+                    suffix: editForm.suffix,
+                    email: editForm.email,
+                    course: editForm.course,
+                    year_level: editForm.year_level,
+                    department: nextDepartment,
+                    status: requiresUpdate ? 'Inactive' : (editForm.status || 'Active'),
+                    course_year_update_required: requiresUpdate,
+                    course_year_window_start: requiresUpdate && windowStart ? windowStart.toISOString() : null,
+                    course_year_window_end: requiresUpdate && windowEnd ? windowEnd.toISOString() : null,
+                    course_year_confirmed_at: requiresUpdate ? null : editForm.course_year_confirmed_at || null,
+                })
+                .eq('id', editForm.id)
+                .select('student_id')
+                .maybeSingle();
 
             if (error) throw error;
+
+            const resolvedStudentId = String(updatedCoreStudent?.student_id || editForm.student_id || '').trim();
+            if (resolvedStudentId) {
+                const { error: personalError } = await supabase
+                    .from('student_profile_personal')
+                    .upsert(
+                        {
+                            student_id: resolvedStudentId,
+                            dob: editForm.dob,
+                            place_of_birth: editForm.place_of_birth,
+                            sex: editForm.sex,
+                            gender_identity: editForm.gender_identity,
+                            civil_status: editForm.civil_status,
+                            nationality: editForm.nationality,
+                            street: editForm.street,
+                            city: editForm.city,
+                            province: editForm.province,
+                            zip_code: editForm.zip_code,
+                            mobile: editForm.mobile,
+                            facebook_url: editForm.facebook_url,
+                            updated_at: new Date().toISOString()
+                        },
+                        { onConflict: 'student_id' }
+                    );
+                if (personalError) throw personalError;
+            }
 
             const { error: enrollmentSyncError } = await supabase
                 .from('enrolled_students')
@@ -332,7 +366,7 @@ export function useCareStaffPopulation({
     const [backgroundFilter, setBackgroundFilter] = useState<string[]>([]);
     const [filtersExpanded, setFiltersExpanded] = useState(false);
 
-    const activeFilterCount = [departmentFilter, courseFilter, yearFilter, statusFilter, schoolYearFilter, sectionFilter]
+    const activeFilterCount = [departmentFilter, courseFilter, yearFilter, statusFilter, schoolYearFilter]
         .filter(v => v !== 'All').length + (searchTerm ? 1 : 0) + (hasNoteFilter ? 1 : 0) + (atRiskFilter ? 1 : 0) + (backgroundFilter.length ? 1 : 0);
     const [viewMode, setViewMode] = useState<'list' | 'stats' | 'export'>('list');
     const fallbackItemsPerPage = useResponsivePageSize(undefined, 15);
@@ -476,11 +510,11 @@ export function useCareStaffPopulation({
         setLookupsLoading(qLookupLoading);
     }, [qLookupData, qLookupLoading]);
 
-    // Sections Caching Query (Phase 4)
+    // Sections filter is retired (section moved to student_profile_legacy).
     const { data: qSections } = useQuery({
         queryKey: ['care_staff_population_sections', courseFilter, yearFilter],
         queryFn: () => getCareStudentSections({ course: courseFilter, yearLevel: yearFilter }),
-        enabled: schoolYearFilter === 'All'
+        enabled: false
     });
 
     // Archived Students Query
@@ -1229,35 +1263,21 @@ export function useCareStaffPopulation({
             || (statusFilter === 'Incomplete'
                 ? s.status === 'Inactive' || s.profile_completed !== true
                 : s.status === 'Active' && s.profile_completed === true);
-        const matchesSection = sectionFilter === 'All' || s.section === sectionFilter;
         const matchesSchoolYear = schoolYearFilter === 'All' || Boolean(values.snapshot);
         const matchesAnnotations = !annotationFilterActive || annotationStudentIdSet.has(Number(s.id));
         const matchesBackground = backgroundFilter.length === 0 || backgroundFilter.some(col => s[col] === true);
-        return matchesSearch && matchesDept && matchesCourse && matchesYear && matchesStatus && matchesSection && matchesSchoolYear && matchesAnnotations && matchesBackground;
+        return matchesSearch && matchesDept && matchesCourse && matchesYear && matchesStatus && matchesSchoolYear && matchesAnnotations && matchesBackground;
     });
 
     const bulkTargetCount = schoolYearFilter === 'All' ? tableStudentsTotal : filteredStudents.length;
 
     useEffect(() => {
-        if (schoolYearFilter !== 'All') {
-            const nextSections = [...new Set(
-                historicalStudents.flatMap((student: any) => {
-                    const values = getStudentCourseYearForFilter(student);
-                    const matchesSchoolYear = Boolean(values.snapshot);
-                    const matchesCourse = courseFilter === 'All' || values.course === courseFilter;
-                    const matchesYear = yearFilter === 'All' || values.yearLevel === yearFilter;
-                    const section = student.section;
-                    return matchesSchoolYear && matchesCourse && matchesYear && section ? [section] : [];
-                })
-            )].sort() as string[];
-            setAvailableSections(nextSections);
-            return;
-        }
-
         if (qSections) {
             setAvailableSections(qSections);
+            return;
         }
-    }, [courseFilter, getStudentCourseYearForFilter, historicalStudents, qSections, schoolYearFilter, yearFilter]);
+        setAvailableSections([]);
+    }, [qSections]);
 
     const filteredArchivedStudents = archivedStudentsList.filter((student: any) => {
         const needle = archivedSearchTerm.trim().toLowerCase();
@@ -1293,10 +1313,9 @@ export function useCareStaffPopulation({
                 || (statusFilter === 'Incomplete'
                     ? s.status === 'Inactive' || s.profile_completed !== true
                     : s.status === 'Active' && s.profile_completed === true);
-            const matchesSection = sectionFilter === 'All' || s.section === sectionFilter;
             const matchesAnnotations = !annotationFilterActive || annotationStudentIdSet.has(Number(s.id));
             const matchesBackground = backgroundFilter.length === 0 || backgroundFilter.some(col => s[col] === true);
-            return matchesSearch && matchesDept && matchesCourse && matchesYear && matchesStatus && matchesSection && matchesAnnotations && matchesBackground;
+            return matchesSearch && matchesDept && matchesCourse && matchesYear && matchesStatus && matchesAnnotations && matchesBackground;
         });
     };
 
